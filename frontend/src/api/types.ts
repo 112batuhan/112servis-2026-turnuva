@@ -37,8 +37,6 @@ export interface User {
   discord: DiscordAccount | null;
   /** Set when the hosts banned them from taking part; they can still sign in and look. */
   ban: UserBan | null;
-  /** The team they play in: their matches open on the room page ("Maç odası"). */
-  team_id: string | null;
 }
 
 export interface UserBan {
@@ -483,12 +481,7 @@ export type NotificationKind =
   | "reschedule_accepted"
   | "banned"
   | "teammate_banned"
-  | "player_banned"
-  | "player_report"
-  | "emergency_stop"
-  | "autoref_stopped"
-  | "no_show_forfeit"
-  | "lobby_no_show";
+  | "player_banned";
 export type MatchStaffRole = "referee" | "streamer";
 
 /**
@@ -504,11 +497,6 @@ export type MatchStaffRole = "referee" | "streamer";
  * match or team); teammate_banned says they banned the recipient's teammate (the actor; no reason).
  * For the hosts but the one who did it, player_banned says a player (the actor) was banned, with the
  * reason and their team if they're in one.
- * From the auto referee, to every host and referee: player_report is a player's !rapor (the actor,
- * their team, what they wrote), emergency_stop a player's !panik (the match went to manual), autoref_stopped that it handed the
- * match over to the staff (why, in `message`). To players: no_show_forfeit says a bracket match was
- * forfeited for the team that didn't show up (`team_id`; to both teams), lobby_no_show that their
- * team was taken out of its qualifier lobby for not showing up.
  */
 export interface AppNotification {
   id: string;
@@ -551,10 +539,6 @@ export interface AppNotification {
   limit: number | null;
   /** banned, player_banned: the reason the host gave (empty when none); null for every other kind. */
   ban_reason: string | null;
-  /** player_report: what the player wrote; autoref_stopped: why the auto referee stopped. */
-  message: string | null;
-  /** The qualifier lobby it's about, "B". */
-  lobby_name: string | null;
   /** reschedule_proposed: the opponent's proposals for the match that are still open. */
   pending_proposals: number;
   /** A confirm_time that can still be answered. */
@@ -577,18 +561,7 @@ export interface DevAccount {
   roles: Role[];
   dummy: boolean;
   in_team: boolean;
-  team_name: string | null;
   discord_linked: boolean;
-}
-
-/** What the dev switcher's auto referee test offers (`GET /api/dev/autoref-test`). */
-export interface DevAutorefTest {
-  /** Bracket stages with a best of, a pick and ban order and a pool. */
-  stages: { id: string; name: string }[];
-  /** Off, the test's room isn't opened by itself. */
-  auto_rooms: boolean;
-  /** The test's own teams, blue then red: their players can be picked again. */
-  test_teams: string[];
 }
 
 export type MatchKind = "qualifier" | "bracket";
@@ -627,8 +600,6 @@ export interface RefereeRoom {
   /** Bracket matches only: the pool maps each team banned and picked, in the order they were made. */
   bans: MapBan[];
   picks: MapPick[];
-  /** Bracket matches only: the bans and picks that ran out on the auto referee's clock, in order. */
-  missed: MissedTurn[];
   /** Bracket matches only: map wins the referee awarded by hand, oldest first. */
   manual_results: ManualResult[];
   /** Bracket matches only: the pool maps the saved score was counted from, in the order played. */
@@ -637,8 +608,6 @@ export interface RefereeRoom {
   discord_channel: boolean;
   /** What the room keeps about the match, the same for every referee and host on it. */
   settings: RoomSettings;
-  /** The hosts have the auto referee open rooms by itself (Bancho bots page). */
-  auto_rooms: boolean;
   /** The finished maps left out of the score ("Sayma"), by LiveFinished.key. */
   ignored_maps: string[];
   /** The room as its bot reads it, the same on every page; null for a match without a room. */
@@ -650,14 +619,10 @@ export interface RoomSettings {
   /** !mp set's score mode (0 score, 1 accuracy, 2 combo, 3 Score V2). */
   score_mode: number;
   no_fail: boolean;
-  auto_place: boolean;
-  auto_kick: boolean;
   /** When the results were last synced from osu!'s record of the rooms, which replaces the chat's maps; null if never. */
   osu_synced_at: string | null;
   /** The team the referee said goes next, overriding the order until the next ban or pick. */
   next_pick_team_id: string | null;
-  /** The room's bot referees the match by itself (backend/src/bancho/autoref.rs); false: manual. */
-  auto_ref: boolean;
 }
 
 /** The stage a match is played in, which sets its map pool. */
@@ -702,7 +667,6 @@ export interface PublicMatch {
   maps: PublicPoolMap[];
   bans: MapBan[];
   picks: MapPick[];
-  missed: MissedTurn[];
   manual_results: ManualResult[];
   map_results: MapResultRow[];
   /** The team the referee said goes next, overriding the order until the next ban or pick. */
@@ -712,22 +676,27 @@ export interface PublicMatch {
 
 /** Where a room's bot stands with it. */
 export type RoomAccess =
-  /** In its channel: it logs and runs the room. */
+  /** In its channel: it logs and follows the room. */
   | "in"
   /** Connected, on its way in. */
   | "joining"
-  /** Bancho won't let it in: a room made elsewhere whose maker hasn't added it as a referee. */
+  /** Bancho won't let it in: nobody has added it as a referee of the room yet. */
   | "refused"
   /** Not connected to Bancho. */
   | "offline"
-  /** No bot runs the room. */
+  /** No bot follows the room. */
   | "no_bot"
   | "closed";
 
 export interface LiveRoomBadge {
   mp_id: number;
-  /** The bot that runs it, by osu! username. */
+  /** The bot that follows it, by osu! username. */
   bot: string | null;
+  /**
+   * The account that made it, as its connection logged in: a referee of the room by default,
+   * though BanchoBot never says so. Null for a room made elsewhere.
+   */
+  maker: string | null;
   access: RoomAccess;
 }
 
@@ -815,71 +784,18 @@ export interface LiveRoom {
   tally: { team1: number; team2: number } | null;
   /** The site has that score and the maps behind it. */
   score_saved: boolean;
-  /** The results come from osu!'s record of the rooms, up to its last map. */
+  /** osu!'s record of the rooms has been read (the only source of finished maps); none are listed until then. */
   osu_synced: boolean;
-  /** Where the auto referee stands; null when the bots don't run the match. */
-  autoref: AutorefView | null;
 }
 
 /**
- * The auto referee's phase: before the match (waiting), a bracket match's warmups, roll and
- * bans/picks (draft), a map on and waiting for ready (ready), being played, its scores read from
- * osu! (scoring), between maps (next), over (done).
+ * A command for the match's latest room (POST /api/matches/:id/room/command), sent from the
+ * referee's own Bancho connection, which has to be in the room's channel. `enter` gets it in (the
+ * room's bot makes them a referee if Bancho won't let them in); `rejoin` has the bot try again.
  */
-export type AutorefPhase =
-  "waiting" | "warmup" | "roll" | "draft" | "ready" | "playing" | "scoring" | "next" | "done";
-
-export interface AutorefView {
-  /** The match is in auto mode. */
-  enabled: boolean;
-  phase: AutorefPhase;
-  /** Warmup: the team choosing its warmup; draft: the team to ban or pick. */
-  team_id: string | null;
-  step: "ban" | "pick" | null;
-  /** Ready, playing, scoring: the pool map on. */
-  map_id: string | null;
-  /**
-   * When the phase's timer runs out (waiting: the match's time, then the no-show cutoff). The bot
-   * acts AUTOREF_GRACE_MS after the end it told the room.
-   */
-  deadline: string | null;
-  /** Warmup: the beatmap the team chose on the room page (the bot put it on). */
-  warmup_beatmap_id: number | null;
-  /** Warmup: it's being played. */
-  warmup_playing: boolean;
-  /** Warmup: the teams that said they'd skip theirs before their turn. */
-  warmup_skipped: string[];
-  /** Roll: each team's first !roll so far. */
-  rolls: { team_id: string; roll: number }[];
-  /** Each team's !abort uses left. */
-  teams: { team_id: string; aborts_left: number }[];
-  /** DEV_LOGIN: the dummy accounts (negative osu! ids) count as in the room. */
-  stand_ins: boolean;
-}
-
-/** POST /api/matches/:id/player: what a match's player does on its room page. */
-export type PlayerAction =
-  | { type: "draft"; map_id: string }
-  /** A hold on that map began: the turn waits for it if it runs out meanwhile. */
-  | { type: "hold"; map_id: string }
-  | { type: "warmup"; beatmap_id: number }
-  | { type: "skip_warmup" }
-  | { type: "abort" }
-  /** A new invite to the match's room, by its bot. */
-  | { type: "invite" }
-  | { type: "stop" }
-  | { type: "report"; text: string };
-
-/** A line of the auto referee's log. */
-export interface AutorefLogEntry {
-  id: number;
-  level: "info" | "warn" | "error";
-  message: string;
-  created_at: string;
-}
-
-/** A command for the room's bot (POST /api/matches/:id/room/command). */
 export type RoomCommand =
+  | { type: "enter" }
+  | { type: "rejoin" }
   | { type: "set_up" }
   | { type: "settings" }
   | { type: "invite"; osu_id: number }
@@ -897,21 +813,21 @@ export type RoomCommand =
   | { type: "map"; map_id: string }
   | { type: "announce_score" }
   | { type: "add_ref"; username: string }
-  | { type: "remove_ref"; username: string }
-  | { type: "rejoin" }
-  /** Says something in the room through its bot, signed with the sender's name. */
-  | { type: "say"; text: string };
+  | { type: "remove_ref"; username: string };
 
 /** How a bot account is doing. */
-export type BotState = "online" | "connecting" | "off" | "login_failed" | "full";
+export type BotState = "online" | "connecting" | "off" | "login_failed";
 
 export interface BotRoomView {
   mp_id: number;
   match_id: string;
   /** "W3", "Lobi B"; null for a match that's over. */
   label: string | null;
-  /** The bot made it, rather than being added to it. */
-  made: boolean;
+  /**
+   * The bot follows it; otherwise its account is only one of the room's referees (its owner,
+   * connected with it, made the room or was let in), which Bancho counts against its limit too.
+   */
+  follows: boolean;
   access: RoomAccess;
 }
 
@@ -926,7 +842,7 @@ export interface BanchoBot {
     /** Why it's offline, when not by choice. */
     error: string | null;
     online_since: string | null;
-    /** The rooms that count against its limit. */
+    /** The rooms that count against its limit: the ones it follows and the ones it's a referee of. */
     rooms: BotRoomView[];
     queued: number;
     recent: number;
@@ -936,8 +852,6 @@ export interface BanchoBot {
 export interface BotsView {
   bots: BanchoBot[];
   limits: { rooms: number; lines: number; window_secs: number };
-  /** The auto referee opens match rooms by itself, 10 minutes before each match (app_settings). */
-  auto_rooms: boolean;
 }
 
 /** Someone who has a match's referee page open (sent live to staff). */
@@ -988,17 +902,6 @@ export interface MapPick {
   map_id: string;
   team_id: string;
   /** When the referee marked it. */
-  created_at: string;
-}
-
-/**
- * A ban or pick a team let run out on the auto referee's clock: a missed ban takes its step of the
- * order with no map banned, a missed pick passes the step to the other team (lib/draftOrder.ts).
- */
-export interface MissedTurn {
-  id: string;
-  team_id: string;
-  kind: "ban" | "pick";
   created_at: string;
 }
 

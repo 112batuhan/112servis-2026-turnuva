@@ -1,5 +1,5 @@
 //! One bot account's connection to Bancho. It logs in, answers PINGs, joins and leaves
-//! channels, and sends what the manager queues at a careful pace: a bot runs several
+//! channels, and sends what the manager queues at a careful pace: a bot follows several
 //! rooms at once, so a mute would stop all of them. Everything it hears goes to the
 //! manager, which does the rest. It reconnects by itself, except after a refused login.
 
@@ -40,11 +40,9 @@ const RETRY_MAX: Duration = Duration::from_secs(300);
 // How soon a line should go out. Within a priority, rooms take turns.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Priority {
-    // A refresh nobody is waiting on (!mp settings as a map starts).
-    Low,
-    // What the bot does by itself (placing players, kicking, adding referees).
+    // Anything nobody is waiting on.
     Normal,
-    // What a referee asked for just now.
+    // What a referee is waiting on (being added as a referee of a room).
     High,
 }
 
@@ -437,7 +435,7 @@ mod tests {
         out.push(line("!mp settings", 1, Priority::Normal));
         out.push(line("!mp move a 1", 1, Priority::Normal));
         out.push(line("!mp settings", 1, Priority::Normal));
-        out.push(line("!mp settings", 2, Priority::Low));
+        out.push(line("!mp settings", 2, Priority::Normal));
         let order: Vec<String> = out.lines.iter().map(|q| q.raw.clone()).collect();
         assert_eq!(order, ["!mp move a 1", "!mp settings", "!mp settings"]);
     }

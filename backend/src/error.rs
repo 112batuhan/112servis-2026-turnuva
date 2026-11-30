@@ -148,8 +148,6 @@ pub enum ErrorCode {
     Arg(#[from] ArgError),
     #[error(transparent)]
     Rules(#[from] RulesError),
-    #[error(transparent)]
-    Player(#[from] PlayerError),
 }
 
 impl ErrorCode {
@@ -170,7 +168,6 @@ impl ErrorCode {
             ErrorCode::Pickem(e) => e.status(),
             ErrorCode::Arg(e) => e.status(),
             ErrorCode::Rules(e) => e.status(),
-            ErrorCode::Player(e) => e.status(),
         }
     }
 }
@@ -201,8 +198,7 @@ into_app_error!(
     DiscordError,
     PickemError,
     ArgError,
-    RulesError,
-    PlayerError
+    RulesError
 );
 
 /// Not about any one feature, or a failure on our side or osu!'s.
@@ -259,10 +255,6 @@ pub enum AuthError {
     BanReasonLength,
     #[error("Sign in with a real osu! account to seed a live test for it.")]
     DevLiveNeedsRealAccount,
-    #[error("Pick four different accounts for the auto referee test.")]
-    DevAutorefPlayers,
-    #[error("That stage needs a map pool, a best of and a pick and ban order.")]
-    DevAutorefStage,
 }
 
 impl AuthError {
@@ -272,9 +264,7 @@ impl AuthError {
             | Self::OwnHostRole
             | Self::OwnBan
             | Self::BanReasonLength
-            | Self::DevLiveNeedsRealAccount
-            | Self::DevAutorefPlayers
-            | Self::DevAutorefStage => StatusCode::BAD_REQUEST,
+            | Self::DevLiveNeedsRealAccount => StatusCode::BAD_REQUEST,
             Self::Unauthenticated => StatusCode::UNAUTHORIZED,
             Self::Forbidden | Self::DiscordRequired | Self::Banned => StatusCode::FORBIDDEN,
             Self::NotInDiscordServer => StatusCode::CONFLICT,
@@ -661,14 +651,12 @@ pub enum BanchoError {
     BotSecretMissing,
     #[error("no bot is connected to Bancho")]
     NoBotConnected,
-    #[error("every bot already has as many rooms open as Bancho allows (4 each)")]
+    #[error("every bot already follows as many rooms as Bancho allows (4 each)")]
     BotsFull,
-    #[error("the bot lost its connection to Bancho")]
-    BotDisconnected,
-    #[error("the bot was turned off")]
-    BotTurnedOff,
-    #[error("BanchoBot didn't answer; look at the bot's chat")]
+    #[error("BanchoBot didn't answer; look at your private messages with it")]
     BanchobotNoAnswer,
+    #[error("Bancho won't let your account open another room; close one of your rooms first")]
+    RefereeCantMake,
     #[error("the room manager is restarting, try again")]
     Restarting,
 }
@@ -682,9 +670,8 @@ impl BanchoError {
             Self::AlreadyABot
             | Self::NoBotConnected
             | Self::BotsFull
-            | Self::BotDisconnected
-            | Self::BotTurnedOff
             | Self::BanchobotNoAnswer
+            | Self::RefereeCantMake
             | Self::Restarting => StatusCode::CONFLICT,
         }
     }
@@ -700,14 +687,26 @@ pub enum RoomError {
     Taken,
     #[error("this room is closed")]
     Closed,
-    #[error("the bots don't run this match")]
+    #[error("the bots don't follow this match")]
     MatchNotRun,
-    #[error("no bot runs this room; open a new room")]
+    #[error("no bot follows this room")]
     WithoutBot,
-    #[error("the room's bot isn't connected to Bancho; open a new room")]
+    #[error("the room's bot isn't connected to Bancho")]
     BotOffline,
     #[error("the room's bot isn't in the room yet")]
     BotNotInRoom,
+    #[error("connect to Bancho on the referee page first")]
+    NoIrcSession,
+    #[error("join the room's channel first")]
+    NotInChannel,
+    #[error("a room is already being made")]
+    MakingRoom,
+    #[error("osu!'s record of the room hasn't been read yet; try again in a few seconds")]
+    ResultsNotRead,
+    #[error(
+        "your account is one of the bots and is already in as many rooms as Bancho allows (4)"
+    )]
+    AccountFull,
     #[error("slots go from 1 to 16")]
     BadSlot,
     #[error("nobody is in that slot")]
@@ -718,14 +717,10 @@ pub enum RoomError {
     CantBeReferee,
     #[error("a player of the match can't be one of its room's referees")]
     PlayerCantReferee,
-    #[error("a bot is never added to another bot's room")]
+    #[error("a bot is only added to the room it follows")]
     BotInBotRoom,
     #[error("they aren't a referee of this room")]
     NotReferee,
-    #[error("add and remove the room's referees from its settings")]
-    RefsFromSettings,
-    #[error("write something first")]
-    EmptyMessage,
 }
 
 impl RoomError {
@@ -737,15 +732,18 @@ impl RoomError {
             | Self::CantBeReferee
             | Self::PlayerCantReferee
             | Self::BotInBotRoom
-            | Self::NotReferee
-            | Self::RefsFromSettings
-            | Self::EmptyMessage => StatusCode::BAD_REQUEST,
+            | Self::NotReferee => StatusCode::BAD_REQUEST,
             Self::Taken
             | Self::Closed
             | Self::MatchNotRun
             | Self::WithoutBot
             | Self::BotOffline
             | Self::BotNotInRoom
+            | Self::NoIrcSession
+            | Self::NotInChannel
+            | Self::MakingRoom
+            | Self::ResultsNotRead
+            | Self::AccountFull
             | Self::StaffNotLoaded => StatusCode::CONFLICT,
         }
     }
@@ -837,76 +835,6 @@ impl RulesError {
         match self {
             Self::TooLong => StatusCode::BAD_REQUEST,
             Self::Changed => StatusCode::CONFLICT,
-        }
-    }
-}
-
-/// What a match's players do from its room page (or type in the room): bans, picks,
-/// warmups, aborts, reports and the emergency stop.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Error, Serialize)]
-#[serde(rename_all = "snake_case")]
-pub enum PlayerError {
-    #[error("you aren't playing in this match")]
-    NotInMatch,
-    #[error("the room's bot isn't running this match right now")]
-    NotRunning,
-    #[error("the auto referee isn't running this match; a referee runs it")]
-    Manual,
-    #[error("it isn't your team's turn to ban or pick")]
-    NotYourTurn,
-    #[error("the tiebreaker can't be banned or picked")]
-    Tiebreaker,
-    #[error("that map is banned")]
-    MapBanned,
-    #[error("that map was already picked")]
-    MapTaken,
-    #[error("your team can't pick the same mod twice in a row (NoMod aside)")]
-    SameCategory,
-    #[error("it isn't your team's turn to choose a warmup")]
-    NotYourWarmup,
-    #[error("a warmup is being played")]
-    WarmupPlaying,
-    #[error("pool maps and their other difficulties can't be played as warmups")]
-    WarmupInPool,
-    #[error("a warmup can't be longer than 4 minutes")]
-    WarmupTooLong,
-    #[error("a warmup has to be an osu!standard map")]
-    WarmupNotStandard,
-    #[error("no map is being played")]
-    NoMapPlaying,
-    #[error("a map can only be aborted in its first 30 seconds")]
-    AbortTooLate,
-    #[error("your team has no aborts left")]
-    NoAbortsLeft,
-    #[error("write what you're reporting")]
-    ReportEmpty,
-    #[error("wait a minute before sending that again")]
-    TooSoon,
-    #[error("an invite was just sent; wait a few seconds before asking for another")]
-    InviteTooSoon,
-}
-
-impl PlayerError {
-    fn status(self) -> StatusCode {
-        match self {
-            Self::NotInMatch => StatusCode::FORBIDDEN,
-            Self::ReportEmpty => StatusCode::BAD_REQUEST,
-            Self::WarmupInPool | Self::WarmupTooLong | Self::WarmupNotStandard => {
-                StatusCode::UNPROCESSABLE_ENTITY
-            }
-            Self::TooSoon | Self::InviteTooSoon => StatusCode::TOO_MANY_REQUESTS,
-            Self::NotRunning
-            | Self::Manual
-            | Self::NotYourTurn
-            | Self::Tiebreaker
-            | Self::MapBanned
-            | Self::MapTaken
-            | Self::SameCategory
-            | Self::NotYourWarmup
-            | Self::WarmupPlaying
-            | Self::NoMapPlaying
-            | Self::AbortTooLate
-            | Self::NoAbortsLeft => StatusCode::CONFLICT,
         }
     }
 }

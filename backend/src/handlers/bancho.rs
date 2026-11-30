@@ -13,7 +13,7 @@ use crate::{
     auth::AuthUser,
     bancho::{BotLimits, BotStatus, RoomCommand, LIMITS},
     db::{self, bancho::BotRow},
-    error::{AppError, AuthError, BanchoError, GeneralError, MatchError, RoomError},
+    error::{AppError, BanchoError, GeneralError, MatchError, RoomError},
     role::Role,
     secret::BotSecret,
     services::matches::load_match,
@@ -29,7 +29,6 @@ pub fn routes() -> Router<AppState> {
             axum::routing::get(list_bots).post(create_bot),
         )
         .route("/bancho/bots/{id}", patch(update_bot).delete(delete_bot))
-        .route("/bancho/auto-rooms", axum::routing::put(set_auto_rooms))
         .route("/matches/{id}/room/create", post(create_room))
         .route("/matches/{id}/room/command", post(command))
         .route("/matches/{id}/room/save-score", post(save_score))
@@ -47,8 +46,6 @@ pub struct BotView {
 pub struct BotsView {
     bots: Vec<BotView>,
     limits: BotLimits,
-    // The auto referee opens match rooms by itself, 10 minutes before each match.
-    auto_rooms: bool,
 }
 
 // GET /api/bancho/bots — host-only. Every bot account, how it's doing and its rooms.
@@ -71,26 +68,7 @@ async fn list_bots(
             })
             .collect(),
         limits: LIMITS,
-        auto_rooms: db::settings::auto_rooms(&state.db).await?,
     }))
-}
-
-#[derive(Debug, Deserialize)]
-pub struct AutoRoomsBody {
-    enabled: bool,
-}
-
-// PUT /api/bancho/auto-rooms — host-only. Whether the auto referee opens match rooms by
-// itself (and sends the 20-minute reminder that promises it); the bots page hears it.
-async fn set_auto_rooms(
-    State(state): State<AppState>,
-    user: AuthUser,
-    Json(body): Json<AutoRoomsBody>,
-) -> Result<impl IntoResponse, AppError> {
-    user.require_role(Role::Host)?;
-    db::settings::set_auto_rooms(&state.db, body.enabled).await?;
-    state.live.bancho_changed();
-    Ok(StatusCode::NO_CONTENT)
 }
 
 // osu! usernames: 2-15 letters, digits, spaces and -_[].
@@ -222,39 +200,38 @@ pub struct CreatedRoom {
     mp_id: i64,
 }
 
-// POST /api/matches/:id/room/create — the least busy bot with room for it makes the
-// match's room (or a new one, to replace a broken room), sets it up and invites the
-// players. Refused when every bot already has as many rooms as Bancho allows.
+// POST /api/matches/:id/room/create — the referee's own Bancho connection makes the
+// match's room (or a new one, to replace a broken room) and adds the least busy bot as
+// one of its referees; once the bot is in, the connection sets the room up and invites
+// the players. Refused without a connection, or when every bot already follows as many
+// rooms as Bancho allows.
 async fn create_room(
     State(state): State<AppState>,
     user: AuthUser,
     Path(id): Path<Uuid>,
 ) -> Result<impl IntoResponse, AppError> {
     check_runs(&state, &user, id).await?;
-    let mp_id = state.bancho.create_room(id).await?;
+    let session = state
+        .irc_users
+        .link(user.id)
+        .ok_or(RoomError::NoIrcSession)?;
+    let mp_id = state.bancho.create_room(id, session).await?;
     Ok(Json(CreatedRoom { mp_id }))
 }
 
-// POST /api/matches/:id/room/command — the room's bot sends a command to the match's
-// latest room. Saying something in the room (`say`) goes through it too: referees and
-// hosts run the room from the site and don't join it.
+// POST /api/matches/:id/room/command — a command to the match's latest room, sent from
+// the referee's own Bancho connection (which has to be in the room's channel). `enter`
+// joins that channel, the room's bot first making them one of its referees if Bancho
+// wouldn't let them in; `rejoin` has the bot try the room again.
 async fn command(
     State(state): State<AppState>,
     user: AuthUser,
     Path(id): Path<Uuid>,
-    Json(mut command): Json<RoomCommand>,
+    Json(command): Json<RoomCommand>,
 ) -> Result<impl IntoResponse, AppError> {
     check_runs(&state, &user, id).await?;
-    if let RoomCommand::Say { text, by } = &mut command {
-        if text.trim().is_empty() {
-            return Err(RoomError::EmptyMessage.into());
-        }
-        let profile = db::user::find_user(&state.db, user.id)
-            .await?
-            .ok_or(AuthError::Unauthenticated)?;
-        *by = profile.osu.username;
-    }
-    state.bancho.command(id, command).await?;
+    let session = state.irc_users.link(user.id);
+    state.bancho.command(id, command, session).await?;
     Ok(StatusCode::NO_CONTENT)
 }
 

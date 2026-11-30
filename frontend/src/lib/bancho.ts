@@ -1,6 +1,6 @@
 // A multiplayer room as the pages show it. The site's bots read every room from BanchoBot's
-// lines and send its !mp commands (backend/src/bancho); the pages get the result (LiveRoom) and
-// only shape it for display here.
+// lines (backend/src/bancho), while the referees send its !mp commands from their own
+// connection; the pages get the bots' reading (LiveRoom) and only shape it for display here.
 
 import type { LiveRoomState, LiveScore } from "../api/types";
 
@@ -128,6 +128,11 @@ export function sameName(a: string, b: string): boolean {
 
 export function normalizeName(name: string): string {
   return name.trim().replace(/_/g, " ").toLowerCase();
+}
+
+/** The name to log in or address someone with on IRC. */
+export function ircName(username: string): string {
+  return username.trim().replace(/ /g, "_");
 }
 
 /** "HDHR" -> ["HD", "HR"]; "NM" and "" are no mods. */

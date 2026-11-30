@@ -10,7 +10,7 @@ import "./MatchScore.css";
  * other team.
  */
 export function AnnounceScore({ referee }: { referee: RefereeRoomState }) {
-  const { room, teams, tally, turn, controlsReady, canControl, autoLock, actions } = referee;
+  const { room, teams, tally, turn, controlsReady, canControl, actions } = referee;
   if (!room || !tally || teams.length !== 2) return null;
   const message = scoreMessage(teams, [tally.team1, tally.team2], turn);
   return (
@@ -29,7 +29,6 @@ export function AnnounceScore({ referee }: { referee: RefereeRoomState }) {
                 className={`announce-team is-team-${team.color}`}
                 aria-pressed={turn.team?.id === team.id}
                 disabled={!canControl || room.concluded_at !== null}
-                title={autoLock ?? undefined}
                 onClick={() => actions.setNextPick(team.id)}
               >
                 {team.name}
@@ -43,7 +42,7 @@ export function AnnounceScore({ referee }: { referee: RefereeRoomState }) {
         className="btn btn-secondary announce-send"
         disabled={!controlsReady}
         title={
-          controlsReady ? `Bot odaya yazacak: ${message}` : (controlBlocker(referee) ?? undefined)
+          controlsReady ? `Odaya yazılacak: ${message}` : (controlBlocker(referee) ?? undefined)
         }
         aria-description={message}
         onClick={actions.announceScore}

@@ -7,7 +7,6 @@ use serde::Serialize;
 use uuid::Uuid;
 
 use super::{
-    autoref::AutorefView,
     context::MatchContext,
     room::{MapScore, RoomState},
     tally::{
@@ -21,16 +20,15 @@ use crate::{draft::Turn, osu_api::matches::MatchGame};
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum RoomAccess {
-    // The bot is in its channel: it logs it and runs it.
+    // The bot is in its channel: it logs it and reads it.
     In,
     // The bot is connected and on its way in.
     Joining,
-    // Bancho wouldn't let the bot in: a room made elsewhere whose maker hasn't added it
-    // as a referee.
+    // Bancho wouldn't let the bot in: nobody has added it as a referee of the room yet.
     Refused,
     // The bot isn't connected to Bancho.
     Offline,
-    // No bot runs the room.
+    // No bot follows the room.
     NoBot,
     // The room was closed.
     Closed,
@@ -39,8 +37,11 @@ pub enum RoomAccess {
 #[derive(Debug, Clone, Serialize)]
 pub struct RoomBadge {
     pub mp_id: i64,
-    // The bot that runs it, by osu! username.
+    // The bot that follows it, by osu! username.
     pub bot: Option<String>,
+    // The account that made it, a referee of the room by default (BanchoBot never says
+    // so); None for a room made elsewhere.
+    pub maker: Option<String>,
     pub access: RoomAccess,
 }
 
@@ -89,22 +90,20 @@ pub struct LiveRoom {
     // the bot says it with the score.
     #[serde(skip)]
     pub next_turn: Option<Turn>,
-    // Whether the results come from osu!'s record of the rooms up to its last map.
+    // Whether osu!'s record of the rooms has been read: until then no map is listed.
     pub osu_synced: bool,
-    // Where the auto referee stands (staff pages show it); None when the bots don't run
-    // the match.
-    pub autoref: Option<AutorefView>,
 }
 
 pub struct ViewRoom<'a> {
     pub mp_id: i64,
     pub state: &'a RoomState,
     pub bot: Option<String>,
+    pub maker: Option<String>,
     pub access: RoomAccess,
 }
 
-// The match's finished maps, from each room's chat, with osu!'s record in their place
-// once the referee synced it.
+// The match's finished maps, room by room, from osu!'s record of the rooms (none until
+// it's been read; a room osu! has no record of has none).
 pub fn finished_of(
     rooms: &[ViewRoom],
     games: Option<&HashMap<i64, Vec<MatchGame>>>,
@@ -112,8 +111,8 @@ pub fn finished_of(
     rooms
         .iter()
         .flat_map(|r| {
-            let games = games.and_then(|g| g.get(&r.mp_id)).map(Vec::as_slice);
-            room_results(r.mp_id, &r.state.results, games)
+            let games = games.and_then(|g| g.get(&r.mp_id));
+            games.map_or_else(Vec::new, |g| room_results(r.mp_id, g))
         })
         .collect()
 }
@@ -174,7 +173,6 @@ pub fn build(
                 &ctx.draft_order,
                 &ctx.bans,
                 &ctx.picks,
-                &ctx.missed,
                 [a.id, b.id],
                 ctx.settings.next_pick_team_id,
             )
@@ -186,6 +184,7 @@ pub fn build(
             .map(|r| RoomBadge {
                 mp_id: r.mp_id,
                 bot: r.bot.clone(),
+                maker: r.maker.clone(),
                 access: r.access,
             })
             .collect(),
@@ -223,6 +222,5 @@ pub fn build(
         score_saved,
         next_turn,
         osu_synced: games.is_some(),
-        autoref: None,
     }
 }

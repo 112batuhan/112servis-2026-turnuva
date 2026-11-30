@@ -25,7 +25,7 @@ export function Linkified({ text }: { text: string }) {
 
 interface ChatRowProps {
   line: ChatLine;
-  /** Our osu! username, whose lines stand out: our own, or the bot's signed with our name. */
+  /** Our nick, whose lines stand out. */
   me: string | null;
   colors: Map<string, SlotTeam | null>;
   /** The match's referee, whose lines stand out on the public page. */
@@ -38,7 +38,7 @@ interface ChatRowProps {
  * and the page around it changes several times a second while a room is busy.
  */
 export const ChatRow = memo(function ChatRow({ line, me, colors, referee }: ChatRowProps) {
-  const fromMe = me !== null && (sameName(line.from, me) || line.text.startsWith(`[${me}] `));
+  const fromMe = me !== null && sameName(line.from, me);
   const fromReferee = referee != null && normalizeName(line.from) === normalizeName(referee);
   const color = colors.get(normalizeName(line.from));
   const classes = [

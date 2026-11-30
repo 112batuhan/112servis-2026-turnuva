@@ -1,23 +1,15 @@
-//! What the bots hear: Bancho's events, each line said in a room, BanchoBot's replies.
+//! What the bots hear: Bancho's events and each line said in a room.
 
-use time::{Duration as TimeDuration, OffsetDateTime};
-use tokio::time::Instant;
+use time::OffsetDateTime;
 use uuid::Uuid;
 
-use crate::bancho::{
-    autoref::{self, GRACE},
-    connection::{
-        bot::{BotCmd, BotEvent},
-        irc::{room_channel, room_id},
-    },
-    room::parse_created,
+use crate::bancho::connection::{
+    bot::{BotCmd, BotEvent},
+    irc::{room_channel, room_id},
 };
-use crate::{db, error::BanchoError};
+use crate::db;
 
-use super::{
-    is_bancho_bot, run_dirty, ChatWrite, Manager, CLOSE_AFTER_CONCLUDED, CLOSE_WARN,
-    CLOSE_WARN_TEXT, FULL_BACKOFF,
-};
+use super::{is_bancho_bot, run_dirty, ChatWrite, Manager};
 
 impl Manager {
     pub(super) async fn event(&mut self, event: BotEvent) {
@@ -61,9 +53,6 @@ impl Manager {
                     bot.online = false;
                     bot.online_since = None;
                     bot.error = Some(reason);
-                    if let Some(making) = bot.making.take() {
-                        let _ = making.reply.send(Err(BanchoError::BotDisconnected.into()));
-                    }
                     if login_failed {
                         bot.refused_password = Some(bot.login.irc_password.clone());
                         bot.conn = None;
@@ -81,17 +70,15 @@ impl Manager {
                         room.joined = true;
                         room.refused = false;
                         let match_id = room.match_id;
-                        if let Some(run) = self.runs.get_mut(&match_id) {
-                            run.dirty = true;
+                        // A room just made: its maker's connection sets it up now that the
+                        // bot is there to read it.
+                        if let Some(session) = room.setup_by.take() {
+                            self.set_up(match_id, mp_id, &session);
                         }
+                        run_dirty(&mut self.runs, match_id);
                     }
                     // Not ours to be in.
-                    Some(_) => self.bot_raw(bot_id, BotCmd::Part(channel)),
-                    None => {
-                        if let Some(bot) = self.bots.get_mut(&bot_id) {
-                            bot.joined_unknown.insert(mp_id);
-                        }
-                    }
+                    _ => self.bot_raw(bot_id, BotCmd::Part(channel)),
                 }
                 self.status_changed = true;
             }
@@ -118,8 +105,8 @@ impl Manager {
                 else {
                     return;
                 };
-                // A room the bot made that it can't get into is gone; one made elsewhere
-                // hasn't had the bot added yet, unless its match is over.
+                // A room the bot made that it can't get into is gone; any other hasn't
+                // had the bot added as a referee yet, unless its match is over.
                 if code == "403" {
                     room.joined = false;
                     let over = !self.runs.contains_key(&room.match_id);
@@ -141,12 +128,9 @@ impl Manager {
                 at,
                 ..
             } => {
+                // Private messages to the bots go unanswered: they only follow rooms.
                 if target.starts_with('#') {
-                    self.room_line(bot_id, from, target, text, action, at).await;
-                } else if is_bancho_bot(&from) {
-                    self.bancho_reply(bot_id, &text).await;
-                } else if !action && !self.is_bot_name(&from) {
-                    self.private_message(bot_id, &from, &text);
+                    self.room_line(bot_id, from, target, text, action, at);
                 }
             }
         }
@@ -158,7 +142,8 @@ impl Manager {
         };
         room.closed = true;
         room.joined = false;
-        room.close_at = None;
+        room.leave_at = None;
+        room.setup_by = None;
         let match_id = room.match_id;
         run_dirty(&mut self.runs, match_id);
         let db = self.app.db.clone();
@@ -170,7 +155,7 @@ impl Manager {
         self.status_changed = true;
     }
 
-    async fn room_line(
+    fn room_line(
         &mut self,
         bot_id: Uuid,
         from: String,
@@ -182,7 +167,6 @@ impl Manager {
         let Some(mp_id) = room_id(&target) else {
             return;
         };
-        let own = self.is_bot_name(&from);
         let Some(room) = self.rooms.get_mut(&mp_id) else {
             return;
         };
@@ -198,29 +182,7 @@ impl Manager {
             at,
         });
         let match_id = room.match_id;
-        if action {
-            return;
-        }
-        // A player's line: the auto referee's commands, in the match's latest room.
-        if own {
-            room.last_own = Some(Instant::now());
-            // One of the bot's own lines, as it went out: a countdown line that went out
-            // late moves its end back.
-            self.closing_said(mp_id, &text, at);
-            if self.auto_on(match_id) == Some(mp_id) {
-                self.drive(match_id, |auto, _, _| auto.said(&text, at))
-                    .await;
-            }
-            return;
-        }
-        if !is_bancho_bot(&from) {
-            if self.runs.contains_key(&match_id) && self.latest_room(match_id) == Some(mp_id) {
-                let enabled = self.auto_on(match_id).is_some();
-                self.drive(match_id, |auto, s, out| {
-                    auto.player(s, &from, &text, enabled, out)
-                })
-                .await;
-            }
+        if action || !is_bancho_bot(&from) {
             return;
         }
         let results = room.state.results.len();
@@ -229,74 +191,17 @@ impl Manager {
         if text == "Closed the match" {
             self.room_closed(mp_id);
         }
-        if self.runs.contains_key(&match_id) {
-            self.automate(match_id, mp_id, &text);
-            if finished {
-                self.count(match_id);
-            } else {
-                run_dirty(&mut self.runs, match_id);
-            }
-            if self.auto_on(match_id) == Some(mp_id) {
-                self.drive(match_id, |auto, s, out| auto.bancho(s, &text, out))
-                    .await;
-            }
-        }
-    }
-
-    // A closing line that went out late moves the room's close back by as long.
-    fn closing_said(&mut self, mp_id: i64, text: &str, at: OffsetDateTime) {
-        let told = if text == CLOSE_WARN_TEXT {
-            CLOSE_WARN
-        } else if text == autoref::CLOSING {
-            CLOSE_AFTER_CONCLUDED
-        } else {
-            return;
-        };
-        let Some(room) = self.rooms.get_mut(&mp_id) else {
-            return;
-        };
-        let ends = at + told;
-        if text == autoref::CLOSING {
-            room.close_told = Some(ends);
-        }
-        if room
-            .close_ends
-            .is_some_and(|e| ends - e > TimeDuration::seconds(1))
+        if let Some(name) = text
+            .strip_prefix("Added ")
+            .and_then(|t| t.strip_suffix(" to the match referees"))
         {
-            room.close_ends = Some(ends);
-            room.close_at = Some(ends + GRACE);
+            self.referee_added(mp_id, name);
         }
-    }
-
-    // BanchoBot answering the bot in private: !mp make's reply, or its refusal.
-    async fn bancho_reply(&mut self, bot_id: Uuid, text: &str) {
-        if let Some(mp_id) = parse_created(text) {
-            let Some(making) = self.bots.get_mut(&bot_id).and_then(|b| b.making.take()) else {
-                return;
-            };
-            self.status_changed = true;
-            let result = self
-                .room_made(bot_id, mp_id, making.match_id, making.auto)
-                .await;
-            let _ = making.reply.send(result.map(|()| mp_id));
-        } else if text.to_lowercase().contains("cannot create") {
-            let Some(bot) = self.bots.get_mut(&bot_id) else {
-                return;
-            };
-            bot.full_until = Some(Instant::now() + FULL_BACKOFF);
-            let Some(mut making) = bot.making.take() else {
-                return;
-            };
-            tracing::warn!(bot = %bot_id, text, "Bancho says the bot can't open more rooms");
-            making.tried.push(bot_id);
-            self.status_changed = true;
-            // Another bot may have room for it.
-            match self.pick_bot(&making.tried, true) {
-                Ok(next) => self.start_making(next, making),
-                Err(err) => {
-                    let _ = making.reply.send(Err(err));
-                }
-            }
+        // The chat only says a map finished; its scores come from osu!'s record, read a
+        // moment later.
+        if finished {
+            self.map_finished(match_id);
         }
+        run_dirty(&mut self.runs, match_id);
     }
 }

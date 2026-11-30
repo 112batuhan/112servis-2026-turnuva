@@ -15,7 +15,7 @@ use super::{
 use crate::{
     db::{
         self,
-        bracket::{BanRow, ManualResultRow, MapResultRow, MissedRow, PickRow, Side},
+        bracket::{BanRow, ManualResultRow, MapResultRow, PickRow, Side},
         matches::MatchKind,
         referee::RoomSettings,
     },
@@ -53,7 +53,6 @@ pub struct MatchTeam {
 #[derive(Debug, Clone)]
 pub struct MatchContext {
     pub kind: MatchKind,
-    pub starts_at: Option<OffsetDateTime>,
     pub concluded_at: Option<OffsetDateTime>,
     pub forfeit: bool,
     // "W3", "Lobi B": how the bots page names it.
@@ -63,9 +62,6 @@ pub struct MatchContext {
     pub room_name: String,
     // Bracket matches: team 1 (blue) and team 2 (red), once both are known.
     pub sides: Option<[MatchTeam; 2]>,
-    // Every team of the match: a bracket match's two in slot order, a lobby's in signup
-    // order.
-    pub teams: Vec<MatchTeam>,
     pub roster: Vec<RosterPlayer>,
     pub best_of: Option<i32>,
     // The stage's pick and ban order (the default when it has none).
@@ -73,8 +69,6 @@ pub struct MatchContext {
     pub entries: Vec<PoolEntry>,
     pub bans: Vec<BanRow>,
     pub picks: Vec<PickRow>,
-    // The bans and picks that ran out on the auto referee's clock.
-    pub missed: Vec<MissedRow>,
     pub manual: Vec<ManualResultRow>,
     pub ignored: HashSet<String>,
     pub settings: RoomSettings,
@@ -101,7 +95,7 @@ fn code(side: Option<Side>, number: Option<i32>) -> String {
     }
 }
 
-// The match as the bots run it; None when it doesn't exist.
+// The match as the bots follow it; None when it doesn't exist.
 pub async fn load(pool: &PgPool, id: Uuid) -> sqlx::Result<Option<MatchContext>> {
     let Some(row) = db::matches::find_room(pool, id).await? else {
         return Ok(None);
@@ -171,17 +165,15 @@ pub async fn load(pool: &PgPool, id: Uuid) -> sqlx::Result<Option<MatchContext>>
         ),
         None => Vec::new(),
     };
-    let (bans, picks, missed, manual, map_results) = if bracket {
+    let (bans, picks, manual, map_results) = if bracket {
         (
             db::bracket::list_bans(pool, id).await?,
             db::bracket::list_picks(pool, id).await?,
-            db::bracket::list_missed(pool, id).await?,
             db::bracket::list_manual_results(pool, id).await?,
             db::bracket::list_map_results(pool, id).await?,
         )
     } else {
         (
-            Vec::new(),
             Vec::new(),
             Vec::new(),
             Vec::new(),
@@ -191,7 +183,6 @@ pub async fn load(pool: &PgPool, id: Uuid) -> sqlx::Result<Option<MatchContext>>
 
     Ok(Some(MatchContext {
         kind: row.kind,
-        starts_at: row.starts_at,
         concluded_at: row.concluded_at,
         forfeit: row.forfeit_slot.is_some(),
         label: if bracket {
@@ -201,14 +192,12 @@ pub async fn load(pool: &PgPool, id: Uuid) -> sqlx::Result<Option<MatchContext>>
         },
         room_name,
         sides,
-        teams: names,
         roster,
         best_of: row.stage_best_of,
         draft_order: DraftOrder::of_stage(row.stage_draft_order.as_deref()),
         entries,
         bans,
         picks,
-        missed,
         manual,
         ignored: db::referee::list_ignored(pool, id)
             .await?

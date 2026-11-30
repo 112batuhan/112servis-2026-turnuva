@@ -1,6 +1,5 @@
-//! What both a match's referee (handlers/referee.rs) and the auto referee
-//! (bancho/manager/auto_referee.rs) do to the match's room settings, so the pages hear
-//! of it the same way whoever did it.
+//! What a match's referee (handlers/referee.rs) does to the match's room settings, and
+//! how the pages hear of it.
 
 use std::collections::HashMap;
 

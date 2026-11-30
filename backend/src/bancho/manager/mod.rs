@@ -1,10 +1,9 @@
-//! The one task that runs every room. It owns the bots' connections, every room's
+//! The one task that follows every room. It owns the bots' connections, every room's
 //! state and every running match, and takes everything in order: what the bots hear,
-//! what the pages ask, and the site's changes (over the live hub). So there is no race
-//! for who runs a room or saves a score: it does, once.
+//! what the referees' connections tell it, what the pages ask, and the site's changes
+//! (over the live hub). So there is no race for who follows a room or saves a score: it
+//! does, once.
 
-mod auto_referee;
-mod automation;
 mod bots;
 mod events;
 mod making;
@@ -12,11 +11,11 @@ mod offline;
 mod requests;
 mod runs;
 mod saving;
-mod timers;
+mod tick;
 
-pub use offline::{backfill_lobbies, read_osu_games, static_view};
+pub use offline::{backfill_lobbies, read_osu_games, static_view, OsuRecords};
 
-use std::collections::{HashMap, HashSet, VecDeque};
+use std::collections::{HashMap, HashSet};
 
 use time::{Duration as TimeDuration, OffsetDateTime};
 use tokio::{
@@ -26,17 +25,17 @@ use tokio::{
 use uuid::Uuid;
 
 use super::{
-    autoref::AutoRef,
     connection::{
         bot::{BotConn, BotEvent},
         irc::BANCHO_BOT,
     },
     context::MatchContext,
+    relay::SessionLink,
     room::RoomState,
     Request,
 };
 use crate::{
-    db::{self, autoref::LogLevel, bancho::BotLogin, stats::QualifierMapRow, user::StaffMember},
+    db::{self, bancho::BotLogin, stats::QualifierMapRow, user::StaffMember},
     error::AppError,
     live::Change,
     osu_api::matches::MatchGame,
@@ -44,46 +43,35 @@ use crate::{
     AppState,
 };
 
-use self::saving::{spawn_autoref_writer, spawn_chat_writer, spawn_saver};
+use self::saving::{spawn_chat_writer, spawn_saver};
 
 // How often timers are checked and changed rooms pushed to the pages.
 const TICK: Duration = Duration::from_millis(200);
 // Every running match is read again this often, in case a change didn't say so.
 const RESYNC_EVERY: Duration = Duration::from_secs(60);
-// How long BanchoBot gets to answer !mp make.
+// osu!'s record of a room is read this long after BanchoBot says its map finished, and
+// again after each of OSU_RETRY while it's short of the maps the chat saw finish (osu!
+// can take a moment to record a game) or the read failed; then it's left until the next
+// map, or a referee's "Maç linkinden eşitle".
+const OSU_READ_DELAY: Duration = Duration::from_secs(3);
+const OSU_RETRY: [Duration; 5] = [
+    Duration::from_secs(3),
+    Duration::from_secs(5),
+    Duration::from_secs(10),
+    Duration::from_secs(20),
+    Duration::from_secs(30),
+];
+// How long BanchoBot gets to answer a referee's !mp make.
 const MAKE_TIMEOUT: Duration = Duration::from_secs(20);
-// How long a room asked for while every bot was busy making one waits for a free bot.
-const QUEUE_TIMEOUT: Duration = Duration::from_secs(60);
-// How long a bot that Bancho says is full is left out of new rooms.
-const FULL_BACKOFF: Duration = Duration::from_secs(15 * 60);
-// A concluded match's room is closed this long after, so the last lines (a result, a
-// "gg") still reach it and a conclusion clicked by mistake can be undone; it then stops
-// counting against its bot. The players keep talking in the match's Discord channel.
-// The room is told (autoref::CLOSING, and CLOSE_WARN_TEXT CLOSE_WARN before the end),
-// and closed autoref::GRACE after the end it was told, like the auto referee's waits.
-const CLOSE_AFTER_CONCLUDED: TimeDuration = TimeDuration::seconds(30);
-const CLOSE_WARN: TimeDuration = TimeDuration::seconds(10);
-const CLOSE_WARN_TEXT: &str = "Oda 10 saniye sonra kapanacak.";
-const CLOSED_TEXT: &str = "Oda kapanıyor.";
-// A room replaced by a newer one is closed this long after, while players move over.
-const CLOSE_AFTER_REPLACED: TimeDuration = TimeDuration::minutes(15);
-// The auto referee opens a match's room this long before its time (and not for a match
-// whose time passed longer ago than OPEN_LATE), checking every OPEN_CHECK; a room it
-// couldn't make is tried again after OPEN_RETRY.
-const OPEN_BEFORE: i64 = 10 * 60;
-const OPEN_LATE: i64 = 30 * 60;
-const OPEN_CHECK: Duration = Duration::from_secs(15);
-const OPEN_RETRY: Duration = Duration::from_secs(60);
-// How often the auto referee's clock is checked.
-const AUTOREF_TICK: Duration = Duration::from_secs(1);
-// Once all of a bracket match's players are in its room, the bot checks their slots this
-// long after the last join (and once it has nothing left to send), and moves anyone still
-// out of place: up to REPOSITION_TRIES times, REPOSITION_EVERY apart.
-const REPOSITION_SETTLE: Duration = Duration::from_secs(3);
-const REPOSITION_EVERY: Duration = Duration::from_secs(10);
-const REPOSITION_TRIES: u8 = 3;
-// A player can ask for an invite (!davet) this often.
-const INVITE_EVERY: Duration = Duration::from_secs(20);
+// How long a referee asking into a room's channel waits for Bancho's refusal, and then
+// for the bot to add them.
+const ENTER_TIMEOUT: Duration = Duration::from_secs(60);
+// A concluded match's room is left by its bot this long after, so the last lines (a
+// result, a "gg") are still logged and a conclusion clicked by mistake can be undone; it
+// then stops counting against the bot. Closing the room is the referee's.
+const LEAVE_AFTER_CONCLUDED: TimeDuration = TimeDuration::seconds(30);
+// A room replaced by a newer one is left this long after, while players move over.
+const LEAVE_AFTER_REPLACED: TimeDuration = TimeDuration::minutes(15);
 
 struct Bot {
     login: BotLogin,
@@ -94,77 +82,65 @@ struct Bot {
     // The password Bancho refused; it's only tried again once it changes or the bot is
     // switched off and on.
     refused_password: Option<String>,
-    full_until: Option<Instant>,
-    // A !mp make waiting for BanchoBot's answer: one at a time, since the answer
-    // doesn't say which request it's for.
-    making: Option<Making>,
-    // Rooms it joined that aren't known yet (made just now).
-    joined_unknown: HashSet<i64>,
 }
 
+// A room a referee's connection is making: its !mp make waits for BanchoBot's answer.
 struct Making {
     match_id: Uuid,
+    // The bot that will follow it.
+    bot: Uuid,
+    session: SessionLink,
     reply: oneshot::Sender<Result<i64, AppError>>,
-    // When BanchoBot's answer is due; while queued, when a free bot is.
     deadline: Instant,
-    // Bots already tried for this room.
-    tried: Vec<Uuid>,
-    // The auto referee asked for it: Discord names the bot to the players.
-    auto: bool,
 }
 
 struct Room {
     mp_id: i64,
     match_id: Uuid,
     bot: Option<Uuid>,
+    // The bot made it (rooms from before the referees made them).
     bot_made: bool,
     added_at: OffsetDateTime,
     closed: bool,
     // The bot is in its channel.
     joined: bool,
-    // Bancho wouldn't let the bot in.
+    // Bancho wouldn't let the bot in: it hasn't been added as a referee yet.
     refused: bool,
     state: RoomState,
-    // When the bot closes it (or, if it didn't make it, leaves it).
-    close_at: Option<OffsetDateTime>,
-    // A finished match's room: the close the room was told (close_at is GRACE after it),
-    // whether its last reminder went out, and the close the auto referee's closing line
-    // told as it went out (it can go out before the match is saved as concluded).
-    close_ends: Option<OffsetDateTime>,
-    close_warned: bool,
-    close_told: Option<OffsetDateTime>,
-    // Who joined under a name no member has, waiting for !mp settings to give their id.
-    unknown: HashSet<String>,
-    // Who the bot sent !mp addref for, by normalize_name.
-    refs_asked: HashSet<String>,
-    // The score the tiebreaker was last put on for.
-    tiebreaker_done: Option<String>,
-    // When to check the players' slots again once everyone's in (None: not until someone
-    // joins), and how many times they were moved since the last join.
-    reposition_at: Option<Instant>,
-    reposition_tries: u8,
-    // When the room's bot last said something in it: a slot move soon after is the bot's.
-    last_own: Option<Instant>,
+    // When the bot leaves it.
+    leave_at: Option<OffsetDateTime>,
+    // The referee's connection that made it: it sets the room up once the bot is in.
+    setup_by: Option<SessionLink>,
+    // The account that made it, as it logged in (`match_rooms.maker`): a referee of the
+    // room without being listed in `state.refs`. None for a room made elsewhere.
+    maker: Option<String>,
 }
 
 struct Run {
     ctx: MatchContext,
-    // osu!'s record of the rooms as of the last sync, by room.
+    // osu!'s record of the rooms as last read, by room: the only source of finished maps
+    // and their scores. None until the first read, and nothing is counted or saved till
+    // then.
     osu: Option<(OffsetDateTime, HashMap<i64, Vec<MatchGame>>)>,
-    osu_loading: Option<OffsetDateTime>,
+    // When osu!'s record is read next (the run starting, or OSU_READ_DELAY after BanchoBot
+    // said a map finished), whether a read is out, and how many came back short of the
+    // maps the chat saw finish (or failed) in a row.
+    osu_read_at: Option<Instant>,
+    osu_reading: bool,
+    osu_tries: usize,
     // The score last counted, None until the first reading.
     last_key: Option<String>,
     force_save: bool,
     dirty: bool,
-    // The auto referee's state, and as it was last saved.
-    auto: AutoRef,
-    auto_saved: Option<serde_json::Value>,
-    // The auto referee was running the match when it was last driven: once it runs again
-    // (switched back to auto, the bot back in the room, a restart) it resumes first.
-    auto_live: bool,
-    // The auto referee itself switched the match to manual (a !panik or a handover) and
-    // the room was told why, so the switch isn't announced again.
-    auto_told_off: bool,
+}
+
+// A referee's connection asking into a room's channel: it tried to JOIN, and once Bancho
+// refuses, the room's bot adds it as a referee and it tries again.
+struct Entering {
+    session: SessionLink,
+    // The bot was asked to add them.
+    added: bool,
+    until: Instant,
 }
 
 struct Manager {
@@ -184,22 +160,11 @@ struct Manager {
     status_changed: bool,
     chat: mpsc::UnboundedSender<ChatWrite>,
     saver: mpsc::UnboundedSender<SaveJob>,
-    autoref: mpsc::UnboundedSender<AutoWrite>,
-    // Rooms asked for while every bot with room to spare was busy making one (a bot makes
-    // one at a time): each is made as soon as a bot is free.
-    queued: VecDeque<Making>,
-    // Matches the auto referee tried to open a room for, and when.
-    open_tried: HashMap<Uuid, Instant>,
-    last_open_check: Option<Instant>,
-    last_autoref_tick: Option<Instant>,
-    // When each player last asked for an invite, by osu! id.
-    invited: HashMap<i64, Instant>,
-}
-
-// The auto referee's state and log lines, written in order.
-enum AutoWrite {
-    State(Uuid, serde_json::Value),
-    Log(Uuid, LogLevel, String),
+    // Rooms being made, by the referee's connection: one at a time each, since
+    // BanchoBot's answer doesn't say which request it's for.
+    making: HashMap<u32, Making>,
+    // Referees' connections asking into a room's channel, by room and normalize_name.
+    entering: HashMap<(i64, String), Entering>,
 }
 
 struct ChatWrite {
@@ -249,12 +214,8 @@ pub(super) async fn run(app: AppState, inbox: SharedReceiver<Request>) {
         status_changed: false,
         chat: spawn_chat_writer(app.clone()),
         saver: spawn_saver(app.clone()),
-        autoref: spawn_autoref_writer(app.clone()),
-        queued: VecDeque::new(),
-        open_tried: HashMap::new(),
-        last_open_check: None,
-        last_autoref_tick: None,
-        invited: HashMap::new(),
+        making: HashMap::new(),
+        entering: HashMap::new(),
         app,
     };
     manager.reload_bots().await;

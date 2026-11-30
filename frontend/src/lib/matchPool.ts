@@ -22,7 +22,6 @@ export type MatchData = Pick<
   | "concluded_at"
   | "bans"
   | "picks"
-  | "missed"
   | "manual_results"
   | "map_results"
   | "rooms"
@@ -39,8 +38,6 @@ export interface PoolEntry {
   freemod: boolean;
   /** A tiebreaker: nobody picks it. */
   tiebreaker: boolean;
-  /** A team may pick from its category twice in a row (NoMod only; backend `CategoryKind::repeatable`). */
-  repeatable: boolean;
   map: PublicPoolMap;
 }
 
@@ -72,7 +69,6 @@ export function poolEntries(room: Pick<MatchData, "categories" | "slots" | "maps
         color: category.color,
         freemod: playsFreemod(map, category.kind),
         tiebreaker: isTiebreaker(map, category.kind),
-        repeatable: category.kind === "nomod",
         map,
       });
     });
@@ -102,15 +98,7 @@ export function matchDraft(room: MatchData, chosen: string | null, open: boolean
   const teams = matchTeams(room);
   if (teams.length !== 2) return null;
   const order = stageDraftOrder(room.stage?.draft_order);
-  return draftOf(
-    order,
-    room.bans,
-    room.picks,
-    room.missed,
-    [teams[0].id, teams[1].id],
-    chosen,
-    open,
-  );
+  return draftOf(order, room.bans, room.picks, [teams[0].id, teams[1].id], chosen, open);
 }
 
 /** The draft's next ban or pick with its team, for the pages that name it. */

@@ -17,8 +17,7 @@ export function RoomPlayers({ referee }: { referee: RefereeRoomState }) {
   const { room, roster, lobby, findRoster, actions, controlsReady, canRun } = referee;
   if (!room) return null;
   const concluded = room.concluded_at !== null;
-  // Invites, kicks and moves are the bot's in auto mode (it places and invites by itself); the
-  // Discord ping stays open.
+  // Invites, kicks and moves go out from the referee's connection; the Discord ping stays open.
   const ready = controlsReady && !lobby.closed;
   const why = controlBlocker(referee) ?? "Oda kapandı";
   return (

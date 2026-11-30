@@ -81,8 +81,12 @@ pub struct AppState {
     pub osu_app_token: Arc<Mutex<Option<osu_api::token::OsuAppToken>>>,
     // Held while every team member's rank is being refreshed.
     pub rank_refresh_lock: Arc<tokio::sync::Mutex<()>>,
-    // The site's bots on Bancho, which run every multiplayer room.
+    // The site's bots on Bancho, which follow every multiplayer room.
     pub bancho: bancho::Bancho,
+    // Each referee's own Bancho IRC connection, shared by their tabs, and failed logins.
+    pub irc_users: bancho::relay::IrcUsers,
+    // osu!'s record of the rooms the pages read without the bots (matches that are over).
+    pub osu_records: bancho::OsuRecords,
     // Every open page's live socket: score pushes and referee-page presence.
     pub live: live::Live,
     // The tournament server's bot, when it's configured.
@@ -145,6 +149,8 @@ async fn main() {
         osu_app_token: Arc::new(Mutex::new(None)),
         rank_refresh_lock: Arc::new(tokio::sync::Mutex::new(())),
         bancho,
+        irc_users: bancho::relay::IrcUsers::default(),
+        osu_records: bancho::OsuRecords::default(),
         live: live::Live::default(),
         discord: discord::Discord::new(&config.discord_bot),
         stats_cache: stats_cache::StatsCache::stats(),
@@ -193,7 +199,7 @@ async fn main() {
         .merge(handlers::stats::routes())
         .merge(handlers::notifications::routes())
         .merge(handlers::pickem::routes())
-        .merge(handlers::player::routes())
+        .merge(handlers::irc::routes())
         .merge(handlers::bancho::routes())
         .merge(handlers::live::routes())
         .merge(handlers::discord::routes())

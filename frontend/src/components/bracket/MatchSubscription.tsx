@@ -126,13 +126,7 @@ export function SelectedMatchBar({
         {name(match.team2_id)}
       </span>
       {hasMatchPage(match) && (
-        <MatchPageLink
-          matchId={match.id}
-          live={isLive(match)}
-          variant="text"
-          teamIds={[match.team1_id, match.team2_id]}
-          concluded={match.concluded_at !== null}
-        />
+        <MatchPageLink matchId={match.id} live={isLive(match)} variant="text" />
       )}
       {subs.linked ? (
         <button

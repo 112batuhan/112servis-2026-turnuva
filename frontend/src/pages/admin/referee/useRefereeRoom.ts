@@ -5,7 +5,6 @@ import {
   removeManualResult,
   removeMapBan,
   removeMapPick,
-  removeMissedTurn,
   setMapBan,
   setMapPick,
 } from "../../../api/bracket";
@@ -17,7 +16,6 @@ import {
   fetchRoomChat,
   roomCommand,
   saveRoomScore,
-  setAutoref as saveAutoref,
   setIgnoredMap,
   setNextPick as saveNextPick,
   setRoomOptions,
@@ -32,6 +30,7 @@ import type {
 } from "../../../api/types";
 import { useSignedInUser } from "../../../auth/AuthContext";
 import { hasRole } from "../../../auth/roles";
+import { conversationKey, useIrc } from "../../../irc/IrcContext";
 import {
   isRoomRef,
   sameName,
@@ -64,16 +63,11 @@ import { toChatLine, type ChatLine } from "../../../lib/roomChat";
 import { useRoomStaff } from "../../../lib/roomStaff";
 import { useAction } from "../../../lib/useAction";
 import { useMatchFeed } from "../../../lib/useMatchFeed";
-import { useAutorefLog } from "./useAutorefLog";
 
 export interface RoomOptions {
   scoreMode: ScoreMode;
   /** Adds NoFail to every non-freemod map. */
   noFail: boolean;
-  /** Bracket matches: the bot moves players to their slot and their team's colour as they join. */
-  autoPlace: boolean;
-  /** The bot kicks anyone who joins without being a player of the match, a host, a referee or a streamer. */
-  autoKick: boolean;
 }
 
 /** One of the match's rooms in the chat: what its bot saved, then what it saves as it comes. */
@@ -83,9 +77,11 @@ export interface RoomChatView {
   channel: string;
   url: string;
   lines: ChatLine[];
+  /** Whether the referee's own connection is in its channel, so they can run it and write there. */
+  joined: boolean;
   /** The match's latest room, where it's being played. */
   current: boolean;
-  /** The bot that runs it, by osu! username. */
+  /** The bot that follows it, by osu! username. */
   bot: string | null;
   access: RoomAccess;
 }
@@ -93,17 +89,17 @@ export interface RoomChatView {
 const DEFAULT_OPTIONS: RoomOptions = {
   scoreMode: 3,
   noFail: true,
-  autoPlace: true,
-  autoKick: true,
 };
 
 /**
  * Owns the referee page's data. The room itself (its slots, map, finished maps, score) is the
- * bots' reading of it, the same on every page and kept up to date over the live socket; every
- * command, and every line the referee writes in the room, goes to the room's bot.
+ * bots' reading of it, the same on every page and kept up to date over the live socket. The
+ * referee runs it through their own Bancho connection: it opens the room, every command goes out
+ * from it (once it's in the room's channel), and so does what they write in the room.
  */
 export function useRefereeRoom(matchId: string) {
   const user = useSignedInUser();
+  const irc = useIrc();
   const { busy, error, setError, run } = useAction();
 
   // The page follows the match over the live socket: its room as the bots read it and every line
@@ -146,18 +142,27 @@ export function useRefereeRoom(matchId: string) {
           channel,
           url: r.url,
           lines: (chat.get(r.mp_id) ?? []).map(toChatLine),
+          joined: irc.channels.has(conversationKey(channel)),
           current: i === rooms.length - 1,
           bot: badge?.bot ?? null,
           access: badge?.access ?? "no_bot",
         };
       }),
-    [rooms, badges, chat],
+    [rooms, badges, chat, irc.channels],
   );
   const latestChat = roomChats.length > 0 ? roomChats[roomChats.length - 1] : null;
-  // Where the latest room's bot stands: only a bot in the room can run it.
+  // Where the latest room's bot stands: it follows the room (its slots, maps and score) once in.
   const access: RoomAccess | null = latestChat?.access ?? null;
   const botName = latestChat?.bot ?? null;
+  // Who made the latest room: one of its referees by default, which BanchoBot never announces.
+  const roomMaker = badges?.find((b) => b.mp_id === current?.mp_id)?.maker ?? null;
   const botReady = canRun && !concluded && access === "in";
+  // The referee's own connection: commands go out from it, once it's in the room's channel.
+  const online = irc.status === "online";
+  const inChannel = latestChat?.joined ?? false;
+  const roomOpen = access !== null && access !== "closed";
+  const canControl = canRun;
+  const controlsReady = canRun && !concluded && roomOpen && online && inChannel;
 
   // What the room keeps about the match, shared by everyone on it (RoomSettings).
   const settings = room?.settings;
@@ -167,22 +172,10 @@ export function useRefereeRoom(matchId: string) {
         ? {
             scoreMode: settings.score_mode as ScoreMode,
             noFail: settings.no_fail,
-            autoPlace: settings.auto_place,
-            autoKick: settings.auto_kick,
           }
         : DEFAULT_OPTIONS,
     [settings],
   );
-  // The room's bot refereeing by itself, and where it stands (null until the bots run the match).
-  const autoEnabled = settings?.auto_ref ?? true;
-  // While the auto referee runs the match, the controls that referee it wait for manual mode, so a
-  // click can't fight the bot. Talking to the players, opening a room and the switch stay open.
-  const autoLock = autoEnabled && !concluded ? AUTO_LOCK : null;
-  const canControl = canRun && autoLock === null;
-  const controlsReady = botReady && autoLock === null;
-  const autoref = live?.autoref ?? null;
-  const autorefLog = useAutorefLog(matchId, rooms.map((r) => r.mp_id).join(","));
-
   const ignoredMaps = room?.ignored_maps;
   const ignored = useMemo(() => new Set(ignoredMaps ?? []), [ignoredMaps]);
 
@@ -220,7 +213,7 @@ export function useRefereeRoom(matchId: string) {
   // A concluded match's result stands: its map results as they were saved with the score (the
   // record the Discord results post is made from).
   const fromSaved = concluded && room?.kind === "bracket" && room.map_results.length > 0;
-  const source: ResultSource = fromSaved ? "saved" : "chat";
+  const source: ResultSource = fromSaved ? "saved" : "osu";
   const tally = useMemo<Tally | null>(() => {
     if (!room || room.kind !== "bracket") return null;
     return fromSaved ? savedTally(room, entries, roster) : liveTally(live, entries);
@@ -252,7 +245,8 @@ export function useRefereeRoom(matchId: string) {
   const streamerIsRef = streamer !== null && isRoomRef(lobby, streamer.username);
   const [syncing, setSyncing] = useState(false);
 
-  // A command for the room's bot. It's queued at once; what it does shows as BanchoBot answers.
+  // A command for the room, sent from the referee's connection. It's queued at once; what it does
+  // shows as BanchoBot answers.
   const command = useCallback(
     (cmd: RoomCommand) => {
       setError(null);
@@ -264,30 +258,12 @@ export function useRefereeRoom(matchId: string) {
   const actions = {
     reload,
 
-    /** Says something in the room through its bot; resolves to whether it went out. */
-    say: (text: string) => {
-      // Chat stays open in auto mode; an !mp command would referee the match behind the bot.
-      if (autoLock !== null && /^!mp\b/i.test(text.trim())) {
-        setError(`${autoLock}: !mp komutları manuel kontrolde gönderilir.`);
-        return Promise.resolve(false);
-      }
-      return roomCommand(matchId, { type: "say", text }).then(
-        () => true,
-        (e) => {
-          setError(errorMessage(e));
-          return false;
-        },
-      );
-    },
-
     /** Changes the room options for everyone on the page. */
     setOptions: (next: RoomOptions) => {
       if (!room) return;
       const saved = {
         score_mode: next.scoreMode,
         no_fail: next.noFail,
-        auto_place: next.autoPlace,
-        auto_kick: next.autoKick,
       };
       keep(
         (r) => ({ ...r, settings: { ...r.settings, ...saved } }),
@@ -296,18 +272,10 @@ export function useRefereeRoom(matchId: string) {
     },
 
     /**
-     * Switches the match between the auto referee and manual control for everyone on it. The old
-     * controls work either way; back on auto, the bot continues where it left off.
+     * The referee's connection makes a room and the least busy bot is added to follow it; once the
+     * bot is in, the connection sets the room up and invites the players. Also replaces a broken
+     * room.
      */
-    setAutoref: (enabled: boolean) => {
-      if (!room) return;
-      keep(
-        (r) => ({ ...r, settings: { ...r.settings, auto_ref: enabled } }),
-        () => saveAutoref(room.id, enabled),
-      );
-    },
-
-    /** The least busy bot makes a room, sets it up and adds it to the match. Also replaces a broken room. */
     createRoom: () =>
       run(async () => {
         await createRoom(matchId);
@@ -357,20 +325,13 @@ export function useRefereeRoom(matchId: string) {
     pick: (map: PublicPoolMap, teamId: string) =>
       run(async () => {
         await setMapPick(matchId, map.id, teamId);
-        if (botReady) await roomCommand(matchId, { type: "map", map_id: map.id });
+        if (controlsReady) await roomCommand(matchId, { type: "map", map_id: map.id });
         await reload();
       }),
 
     unpick: (mapId: string) =>
       run(async () => {
         await removeMapPick(matchId, mapId);
-        await reload();
-      }),
-
-    /** Takes back a ban or pick that ran out on the auto referee's clock. */
-    unmiss: (missedId: string) =>
-      run(async () => {
-        await removeMissedTurn(matchId, missedId);
         await reload();
       }),
 
@@ -392,8 +353,17 @@ export function useRefereeRoom(matchId: string) {
     start: (seconds: number) => command({ type: "start", seconds }),
     abort: () => command({ type: "abort" }),
     close: () => command({ type: "close" }),
-    /** The bot tries the room's channel again: a room made elsewhere, once its maker added the bot. */
+    /** Adds the room's own bot as a referee (!mp addref), so it joins and follows the room. */
+    addBot: () => {
+      if (botName) command({ type: "add_ref", username: botName });
+    },
+    /** The bot tries the room's channel again, once it was added as a referee. */
     rejoin: () => command({ type: "rejoin" }),
+    /**
+     * The referee's connection joins the room's channel; when Bancho won't let it in (someone else
+     * made the room), the room's bot makes them one of its referees first.
+     */
+    enter: () => command({ type: "enter" }),
 
     /** Leaves a finished map out of the score ("Sayma"), or counts it again. */
     toggleIgnored: (key: string) => {
@@ -482,12 +452,14 @@ export function useRefereeRoom(matchId: string) {
     busy,
     canRun,
     channel,
+    online,
+    inChannel,
     access,
     botName,
+    roomMaker,
     botReady,
     canControl,
     controlsReady,
-    autoLock,
     lobby,
     currentEntry,
     mapStartedAt: lobby.mapStartedAt,
@@ -509,29 +481,34 @@ export function useRefereeRoom(matchId: string) {
     standing,
     streamer,
     streamerIsRef,
-    autoEnabled,
-    autoref,
-    autorefLog,
     actions,
   };
 }
 
 export type RefereeRoomState = ReturnType<typeof useRefereeRoom>;
 
-/** Why the controls that referee the match wait: the auto referee runs it. */
-export const AUTO_LOCK = "Otomatik hakem maçı yönetiyor";
-
 /**
- * Why a control that has the room's bot referee the match can't be used right now: the bot can't
- * (botBlocker), or the auto referee runs the match. Null when it can.
+ * Why the room can't take a command from the referee right now, or null when it can: commands go
+ * out from their own Bancho connection, which has to be in the room's channel.
  */
 export function controlBlocker(
-  referee: Pick<RefereeRoomState, "room" | "canRun" | "access" | "botName" | "autoLock">,
+  referee: Pick<RefereeRoomState, "room" | "canRun" | "access" | "online" | "inChannel">,
 ): string | null {
-  return botBlocker(referee) ?? referee.autoLock;
+  const { room, canRun, access, online, inChannel } = referee;
+  if (!room) return "Yükleniyor";
+  if (!canRun) return "Bu maçın hakemi değilsin";
+  if (room.concluded_at) return "Maç bitti";
+  if (access === null) return "Önce oda aç";
+  if (access === "closed") return "Oda kapandı";
+  if (!online) return "Önce Bancho'ya bağlan";
+  if (!inChannel) return "Odanın kanalında değilsin: Odaya gir";
+  return null;
 }
 
-/** Why the room's bot can't take a command right now, or null when it can. */
+/**
+ * Why the room's bot isn't following the room right now (its slots, maps and score don't update),
+ * or null when it is. Commands don't wait for it: they go out from the referee's connection.
+ */
 export function botBlocker(
   referee: Pick<RefereeRoomState, "room" | "canRun" | "access" | "botName">,
 ): string | null {
@@ -548,11 +525,11 @@ export function botBlocker(
     case "joining":
       return `${bot} odaya giriyor…`;
     case "refused":
-      return `${bot} odaya giremiyor: odayı açan kişi !mp addref ${bot} yazmalı`;
+      return `${bot} odaya giremiyor: odada !mp addref ${bot} yazılmalı`;
     case "offline":
-      return `${bot} Bancho'ya bağlı değil: yeni oda aç`;
+      return `${bot} Bancho'ya bağlı değil: döndüğünde odaya girer`;
     case "no_bot":
-      return "Bu odayı bir bot yönetmiyor: yeni oda aç";
+      return "Bu odayı bir bot izlemiyor: skor ve slotlar güncellenmez";
     case "closed":
       return "Oda kapandı";
   }

@@ -22,15 +22,6 @@ impl CategoryKind {
     pub fn freemod(self) -> bool {
         matches!(self, Self::Freemod | Self::Tiebreaker)
     }
-
-    pub fn tiebreaker(self) -> bool {
-        self == Self::Tiebreaker
-    }
-
-    // A team may pick from it twice in a row: NoMod only.
-    pub fn repeatable(self) -> bool {
-        self == Self::Nomod
-    }
 }
 
 // A map's own mods may name its slot's kind instead of a mod: FM or TB, a map added for a
@@ -69,8 +60,6 @@ mod tests {
     fn kinds_bring_their_rules() {
         assert!(CategoryKind::Freemod.freemod() && CategoryKind::Tiebreaker.freemod());
         assert!(!CategoryKind::Modded.freemod() && !CategoryKind::Nomod.freemod());
-        assert!(CategoryKind::Tiebreaker.tiebreaker() && !CategoryKind::Freemod.tiebreaker());
-        assert!(CategoryKind::Nomod.repeatable() && !CategoryKind::Modded.repeatable());
     }
 
     #[test]

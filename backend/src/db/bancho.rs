@@ -164,7 +164,7 @@ pub async fn delete_bot(pool: &PgPool, id: Uuid) -> sqlx::Result<bool> {
     Ok(result.rows_affected() > 0)
 }
 
-// A room on a match, with the bot that runs it.
+// A room on a match, with the bot that follows it.
 #[derive(Debug, Clone, sqlx::FromRow)]
 pub struct RoomOwner {
     pub mp_id: i64,
@@ -173,6 +173,8 @@ pub struct RoomOwner {
     pub bot_made: bool,
     pub added_at: OffsetDateTime,
     pub closed_at: Option<OffsetDateTime>,
+    // The account that made it, when the site made it through a referee's connection.
+    pub maker: Option<String>,
     // The match's.
     pub concluded_at: Option<OffsetDateTime>,
 }
@@ -182,7 +184,7 @@ pub struct RoomOwner {
 pub async fn list_tracked_rooms(pool: &PgPool) -> sqlx::Result<Vec<RoomOwner>> {
     sqlx::query_as::<_, RoomOwner>(
         r#"
-        SELECT r.mp_id, r.match_id, r.bot_id, r.bot_made, r.added_at, r.closed_at,
+        SELECT r.mp_id, r.match_id, r.bot_id, r.bot_made, r.added_at, r.closed_at, r.maker,
                m.concluded_at
         FROM match_rooms r
         JOIN matches m ON m.id = r.match_id
@@ -194,22 +196,28 @@ pub async fn list_tracked_rooms(pool: &PgPool) -> sqlx::Result<Vec<RoomOwner>> {
     .await
 }
 
-// Adds a room a bot made, or one made elsewhere and handed to `bot_id`. Fails on
-// match_rooms_pkey when the room already belongs to a match.
+// Adds a room a referee's connection made (`maker`, as it logged in), or one made
+// elsewhere, followed by `bot_id`. Fails on match_rooms_pkey when the room already
+// belongs to a match.
 pub async fn add_room(
     ex: impl PgExecutor<'_>,
     match_id: Uuid,
     mp_id: i64,
     bot_id: Option<Uuid>,
     bot_made: bool,
+    maker: Option<&str>,
 ) -> sqlx::Result<()> {
     sqlx::query(
-        "INSERT INTO match_rooms (mp_id, match_id, bot_id, bot_made) VALUES ($1, $2, $3, $4)",
+        r#"
+        INSERT INTO match_rooms (mp_id, match_id, bot_id, bot_made, maker)
+        VALUES ($1, $2, $3, $4, $5)
+        "#,
     )
     .bind(mp_id)
     .bind(match_id)
     .bind(bot_id)
     .bind(bot_made)
+    .bind(maker)
     .execute(ex)
     .await?;
     Ok(())
@@ -225,7 +233,7 @@ pub async fn mark_closed(pool: &PgPool, mp_id: i64) -> sqlx::Result<()> {
     Ok(())
 }
 
-// The unconcluded matches that have a room: the ones the bots run.
+// The unconcluded matches that have a room: the ones the bots follow.
 pub async fn list_running_matches(pool: &PgPool) -> sqlx::Result<Vec<Uuid>> {
     sqlx::query_scalar(
         r#"

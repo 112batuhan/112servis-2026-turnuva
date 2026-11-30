@@ -3,21 +3,15 @@
 
 use std::collections::{HashMap, HashSet};
 
+use time::OffsetDateTime;
 use tokio::time::Instant;
 use uuid::Uuid;
 
 use crate::bancho::{
-    autoref::GRACE,
-    connection::{
-        bot::{BotCmd, Priority},
-        irc::room_channel,
-    },
+    connection::{bot::BotCmd, irc::room_channel},
     context::{self, MatchContext},
-    room::commands::{map_command, mods_command},
     room::read_lobby,
-    tally::{
-        lobby_key, lobby_rows, score_key, score_message, standing_of, tally, Standing, TallyInput,
-    },
+    tally::{lobby_key, lobby_rows, osu_results, score_key, tally, TallyInput},
     view::{self, finished_of, LiveRoom, RoomAccess, ViewRoom},
     Request,
 };
@@ -25,8 +19,8 @@ use crate::db::{self, matches::MatchKind};
 
 use super::read_osu_games;
 use super::{
-    is_bancho_bot, run_dirty, Manager, Room, Run, Save, SaveJob, CLOSE_AFTER_CONCLUDED,
-    CLOSE_AFTER_REPLACED, REPOSITION_SETTLE,
+    is_bancho_bot, run_dirty, Manager, Room, Run, Save, SaveJob, LEAVE_AFTER_CONCLUDED,
+    LEAVE_AFTER_REPLACED, OSU_READ_DELAY, OSU_RETRY,
 };
 
 impl Manager {
@@ -60,6 +54,9 @@ impl Manager {
                     room.joined = false;
                 }
                 room.closed |= t.closed_at.is_some();
+                if room.maker.is_none() {
+                    room.maker = t.maker.clone();
+                }
                 continue;
             }
             let lines = db::chat::list_messages(&self.app.db, t.mp_id)
@@ -87,16 +84,9 @@ impl Manager {
                     joined: false,
                     refused: false,
                     state,
-                    close_at: None,
-                    close_ends: None,
-                    close_warned: false,
-                    close_told: None,
-                    unknown: HashSet::new(),
-                    refs_asked: HashSet::new(),
-                    tiebreaker_done: None,
-                    reposition_at: Some(Instant::now() + REPOSITION_SETTLE),
-                    reposition_tries: 0,
-                    last_own: None,
+                    leave_at: None,
+                    setup_by: None,
+                    maker: t.maker.clone(),
                 },
             );
             // A bot that isn't connected yet joins its rooms once it is.
@@ -106,7 +96,7 @@ impl Manager {
                 }
             }
         }
-        // A concluded match's room, and one replaced by a newer room, is closed a while after.
+        // A concluded match's room, and one replaced by a newer room, is left a while after.
         let mut by_match: HashMap<Uuid, Vec<&db::bancho::RoomOwner>> = HashMap::new();
         for t in &tracked {
             by_match.entry(t.match_id).or_default().push(t);
@@ -117,32 +107,12 @@ impl Manager {
                     continue;
                 };
                 let open = !room.closed && room.bot.is_some();
-                match (t.concluded_at, rooms.get(i + 1)) {
-                    (Some(at), _) => {
-                        // The latest end the room was told, whatever came first.
-                        let ends = [
-                            Some(at + CLOSE_AFTER_CONCLUDED),
-                            room.close_ends,
-                            room.close_told,
-                        ]
-                        .into_iter()
-                        .flatten()
-                        .max()
-                        .filter(|_| open);
-                        room.close_ends = ends;
-                        room.close_at = ends.map(|e| e + GRACE);
-                    }
-                    (None, Some(next)) => {
-                        room.close_ends = None;
-                        room.close_at = open.then_some(next.added_at + CLOSE_AFTER_REPLACED);
-                    }
+                room.leave_at = match (t.concluded_at, rooms.get(i + 1)) {
+                    (Some(at), _) => open.then_some(at + LEAVE_AFTER_CONCLUDED),
+                    (None, Some(next)) => open.then_some(next.added_at + LEAVE_AFTER_REPLACED),
                     // Not over (or reopened).
-                    (None, None) => {
-                        room.close_ends = None;
-                        room.close_warned = false;
-                        room.close_at = None;
-                    }
-                }
+                    (None, None) => None,
+                };
             }
         }
 
@@ -167,8 +137,8 @@ impl Manager {
         self.status_changed = true;
     }
 
-    // A room the site no longer has (taken off its match, or the match deleted): a room
-    // the bot made is closed, one it was added to is left.
+    // A room the site no longer has (taken off its match, or the match deleted): its bot
+    // leaves it.
     fn forget_room(&mut self, mp_id: i64) {
         let Some(room) = self.rooms.remove(&mp_id) else {
             return;
@@ -176,15 +146,6 @@ impl Manager {
         let Some(bot) = room.bot.filter(|_| !room.closed) else {
             return;
         };
-        if room.bot_made {
-            self.bot_send(
-                bot,
-                room_channel(mp_id),
-                "!mp close".into(),
-                Some(mp_id),
-                Priority::Normal,
-            );
-        }
         self.bot_raw(bot, BotCmd::Part(room_channel(mp_id)));
         self.status_changed = true;
     }
@@ -208,102 +169,29 @@ impl Manager {
             self.end_run(id);
             return;
         }
-        let synced_at = ctx.settings.osu_synced_at;
-        let fresh = !self.runs.contains_key(&id);
-        if fresh {
-            let run = self.new_run(id, ctx.clone()).await;
+        if !self.runs.contains_key(&id) {
+            let run = self.new_run(ctx.clone());
             self.runs.insert(id, run);
         }
         let Some(run) = self.runs.get_mut(&id) else {
             return;
         };
-        let was_on = run.ctx.settings.auto_ref;
-        let on = ctx.settings.auto_ref;
-        // The room hears the match switch between the bot and a referee (unless the bot
-        // switched it itself and said why). Switched back, the auto referee resumes the
-        // next time it's driven (`drive`).
-        let switched = !fresh && on != was_on && !ctx.concluded();
-        let told_off = std::mem::take(&mut run.auto_told_off);
-        if switched && on {
-            run.auto_live = false;
-        }
         run.ctx = ctx;
         run.dirty = true;
-        match synced_at {
-            None => run.osu = None,
-            Some(at)
-                if run.osu.as_ref().is_some_and(|(o, _)| *o == at)
-                    || run.osu_loading == Some(at) => {}
-            // Synced before this run started (a restart): osu!'s record is read again.
-            Some(at) => {
-                run.osu_loading = Some(at);
-                let rooms: Vec<i64> = self.match_rooms(id).iter().map(|r| r.mp_id).collect();
-                let app = self.app.clone();
-                let inbox = self.inbox.clone();
-                tokio::spawn(async move {
-                    match read_osu_games(&app, &rooms).await {
-                        Ok(games) => {
-                            let _ = inbox.send(Request::OsuGames {
-                                match_id: id,
-                                at,
-                                games,
-                                force: false,
-                            });
-                        }
-                        Err(err) => {
-                            tracing::warn!(error = ?err, match_id = %id, "could not read osu!'s record of a match")
-                        }
-                    }
-                });
-            }
-        }
         self.count(id);
-        if switched && (on || !told_off) {
-            self.auto_send(
-                id,
-                if on {
-                    "Otomatik hakem tekrar devrede: maç otomatik modda, bot kaldığı yerden devam ediyor."
-                } else {
-                    "Maç manuel moda alındı: bundan sonra maçı hakem yönetiyor, otomatik hakem durdu."
-                }
-                .into(),
-            );
-        }
-        if on && self.auto_on(id).is_some() {
-            // Resumes at once rather than on the next tick.
-            self.drive(id, |_, _, _| {}).await;
-        }
     }
 
-    // A match the bots start running, with where its auto referee stood.
-    pub(super) async fn new_run(&self, id: Uuid, ctx: MatchContext) -> Run {
-        let saved = db::autoref::find_state(&self.app.db, id)
-            .await
-            .unwrap_or_else(|err| {
-                tracing::error!(error = ?err, match_id = %id, "could not read the auto referee's state");
-                None
-            });
-        let auto = saved
-            .clone()
-            .and_then(|v| {
-                serde_json::from_value(v)
-                    .map_err(|err| {
-                        tracing::warn!(error = %err, match_id = %id, "the auto referee's saved state is unreadable, starting over")
-                    })
-                    .ok()
-            })
-            .unwrap_or_default();
+    // A match the bots start following; osu!'s record of its rooms is read at once.
+    pub(super) fn new_run(&self, ctx: MatchContext) -> Run {
         Run {
             ctx,
             osu: None,
-            osu_loading: None,
+            osu_read_at: Some(Instant::now()),
+            osu_reading: false,
+            osu_tries: 0,
             last_key: None,
             force_save: false,
             dirty: true,
-            auto,
-            auto_saved: saved,
-            auto_live: false,
-            auto_told_off: false,
         }
     }
 
@@ -339,16 +227,7 @@ impl Manager {
             .map(|b| b.login.username.clone())
     }
 
-    // The match's room with where its auto referee stands.
     pub(super) fn view_of(&self, id: Uuid) -> Option<LiveRoom> {
-        let mut view = self.base_view(id)?;
-        let run = self.runs.get(&id)?;
-        let enabled = run.ctx.settings.auto_ref;
-        view.autoref = self.with_snapshot(id, |s| run.auto.view(s, enabled));
-        Some(view)
-    }
-
-    pub(super) fn base_view(&self, id: Uuid) -> Option<LiveRoom> {
         let run = self.runs.get(&id)?;
         let rooms: Vec<ViewRoom> = self
             .match_rooms(id)
@@ -357,6 +236,7 @@ impl Manager {
                 mp_id: r.mp_id,
                 state: &r.state,
                 bot: self.bot_name(r.bot),
+                maker: r.maker.clone(),
                 access: self.access(r),
             })
             .collect();
@@ -367,13 +247,17 @@ impl Manager {
         ))
     }
 
-    // Counts the match's score again: saves it when it changed (not on the first reading,
-    // which would overwrite a score entered by hand), and puts the tiebreaker on when due.
+    // Counts the match's score again from osu!'s record: saves it when it changed (not on
+    // the first reading, which would overwrite a score entered by hand). Nothing is
+    // counted before osu!'s record has been read.
     pub(super) fn count(&mut self, id: Uuid) {
         run_dirty(&mut self.runs, id);
         let Some(run) = self.runs.get(&id) else {
             return;
         };
+        if run.osu.is_none() {
+            return;
+        }
         let ctx = &run.ctx;
         if ctx.kind == MatchKind::Qualifier {
             return self.count_lobby(id);
@@ -392,6 +276,7 @@ impl Manager {
                 mp_id: r.mp_id,
                 state: &r.state,
                 bot: None,
+                maker: None,
                 access: RoomAccess::In,
             })
             .collect();
@@ -410,25 +295,6 @@ impl Manager {
         let first = run.last_key.is_none();
         let changed = run.last_key.as_deref() != Some(key.as_str());
         let save = key != ctx.saved_key && (run.force_save || (!first && changed));
-        let tiebreaker = ctx
-            .best_of
-            .filter(|&bo| standing_of(bo, t.team1, t.team2) == Standing::Tiebreaker)
-            .and_then(|_| ctx.entries.iter().find(|e| e.tiebreaker).cloned())
-            .map(|tb| {
-                let names = [a.name.as_str(), b.name.as_str()];
-                (
-                    format!("{}-{}", t.team1, t.team2),
-                    tb.beatmap_id,
-                    vec![
-                        format!(
-                            "{} | Tiebreaker!",
-                            score_message(names, [t.team1, t.team2], None)
-                        ),
-                        map_command(tb.beatmap_id, &tb.mode),
-                        mods_command(&tb.mods, tb.freemod, ctx.settings.no_fail),
-                    ],
-                )
-            });
         let Some(run) = self.runs.get_mut(&id) else {
             return;
         };
@@ -445,14 +311,10 @@ impl Manager {
                 reply: None,
             });
         }
-        // The auto referee opens the tiebreaker itself, when it's due.
-        if let Some(cue) = tiebreaker.filter(|_| self.auto_on(id).is_none()) {
-            self.cue_tiebreaker(id, cue);
-        }
     }
 
     // A lobby's finished pool maps are saved whenever they differ from the site's, the
-    // first reading included: nobody enters them by hand.
+    // first reading of osu!'s record included: nobody enters them by hand.
     fn count_lobby(&mut self, id: Uuid) {
         let Some(run) = self.runs.get(&id) else {
             return;
@@ -464,6 +326,7 @@ impl Manager {
                 mp_id: r.mp_id,
                 state: &r.state,
                 bot: None,
+                maker: None,
                 access: RoomAccess::In,
             })
             .collect();
@@ -488,39 +351,74 @@ impl Manager {
             });
         }
     }
+}
 
-    // The tiebreaker goes on between maps, once per score, and only while the room still
-    // has the map that ended (or none): a map the referee put on since is theirs.
-    fn cue_tiebreaker(&mut self, id: Uuid, (key, beatmap_id, lines): (String, i64, Vec<String>)) {
-        let Some(mp_id) = self.latest_room(id) else {
+impl Manager {
+    // Reads osu!'s record of the match's rooms off the manager's loop; the answer comes
+    // back as Request::OsuGames (or OsuFailed).
+    pub(super) fn read_osu(&mut self, id: Uuid) {
+        let Some(run) = self.runs.get_mut(&id) else {
             return;
         };
-        let ready = self.rooms.get(&mp_id).is_some_and(|r| {
-            !r.closed && r.joined && !r.state.playing && r.tiebreaker_done.as_ref() != Some(&key)
+        run.osu_read_at = None;
+        run.osu_reading = true;
+        let rooms: Vec<i64> = self.match_rooms(id).iter().map(|r| r.mp_id).collect();
+        let app = self.app.clone();
+        let inbox = self.inbox.clone();
+        tokio::spawn(async move {
+            let at = OffsetDateTime::now_utc();
+            let request = match read_osu_games(&app, &rooms).await {
+                Ok(games) => Request::OsuGames {
+                    match_id: id,
+                    at,
+                    games,
+                    force: false,
+                },
+                Err(err) => {
+                    tracing::warn!(error = ?err, match_id = %id, "could not read osu!'s record of a match");
+                    Request::OsuFailed { match_id: id }
+                }
+            };
+            let _ = inbox.send(request);
         });
-        if !ready || !self.bot_online(self.rooms[&mp_id].bot) {
-            return;
+    }
+
+    // A map finished in one of the match's rooms: osu!'s record is read OSU_READ_DELAY
+    // later, with fresh tries.
+    pub(super) fn map_finished(&mut self, id: Uuid) {
+        if let Some(run) = self.runs.get_mut(&id) {
+            run.osu_read_at = Some(Instant::now() + OSU_READ_DELAY);
+            run.osu_tries = 0;
         }
-        let Some(room) = self.rooms.get_mut(&mp_id) else {
+    }
+
+    // Whether osu!'s record, as read, has fewer finished maps in a room than the chat saw
+    // finish there: osu! hasn't recorded the latest yet.
+    pub(super) fn osu_behind(&self, id: Uuid) -> bool {
+        let Some((_, games)) = self.runs.get(&id).and_then(|r| r.osu.as_ref()) else {
+            return true;
+        };
+        self.match_rooms(id).iter().any(|room| {
+            let recorded = games.get(&room.mp_id).map_or(0, |g| osu_results(g).len());
+            recorded < room.state.results.len()
+        })
+    }
+
+    // The read came back short or failed: tried again after the next of OSU_RETRY, until
+    // they run out.
+    pub(super) fn retry_osu(&mut self, id: Uuid) {
+        let Some(run) = self.runs.get_mut(&id) else {
             return;
         };
-        room.tiebreaker_done = Some(key);
-        let current = room.state.beatmap_id;
-        let last = room.state.results.last().and_then(|r| r.beatmap_id);
-        if current == Some(beatmap_id) || (current.is_some() && current != last) {
-            return;
-        }
-        let Some(bot) = room.bot else {
-            return;
-        };
-        for line in lines {
-            self.bot_send(
-                bot,
-                room_channel(mp_id),
-                line,
-                Some(mp_id),
-                Priority::Normal,
-            );
+        match OSU_RETRY.get(run.osu_tries) {
+            Some(wait) => {
+                run.osu_tries += 1;
+                run.osu_read_at = Some(Instant::now() + *wait);
+            }
+            None => {
+                tracing::warn!(match_id = %id, "osu!'s record of a match stayed behind its chat");
+                run.osu_tries = 0;
+            }
         }
     }
 }

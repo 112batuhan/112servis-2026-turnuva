@@ -9,13 +9,9 @@ use uuid::Uuid;
 pub struct RoomSettings {
     pub score_mode: i16,
     pub no_fail: bool,
-    pub auto_place: bool,
-    pub auto_kick: bool,
     #[serde(with = "time::serde::rfc3339::option")]
     pub osu_synced_at: Option<OffsetDateTime>,
     pub next_pick_team_id: Option<Uuid>,
-    // The auto referee runs the match (bancho/autoref/); false: manual control.
-    pub auto_ref: bool,
 }
 
 impl Default for RoomSettings {
@@ -23,11 +19,8 @@ impl Default for RoomSettings {
         RoomSettings {
             score_mode: 3,
             no_fail: true,
-            auto_place: true,
-            auto_kick: true,
             osu_synced_at: None,
             next_pick_team_id: None,
-            auto_ref: true,
         }
     }
 }
@@ -35,8 +28,7 @@ impl Default for RoomSettings {
 pub async fn find_settings(pool: &PgPool, match_id: Uuid) -> sqlx::Result<RoomSettings> {
     Ok(sqlx::query_as::<_, RoomSettings>(
         r#"
-        SELECT score_mode, no_fail, auto_place, auto_kick, osu_synced_at, next_pick_team_id,
-               auto_ref
+        SELECT score_mode, no_fail, osu_synced_at, next_pick_team_id
         FROM match_room_settings
         WHERE match_id = $1
         "#,
@@ -52,25 +44,19 @@ pub async fn set_options(
     match_id: Uuid,
     score_mode: i16,
     no_fail: bool,
-    auto_place: bool,
-    auto_kick: bool,
 ) -> sqlx::Result<()> {
     sqlx::query(
         r#"
-        INSERT INTO match_room_settings (match_id, score_mode, no_fail, auto_place, auto_kick)
-        VALUES ($1, $2, $3, $4, $5)
+        INSERT INTO match_room_settings (match_id, score_mode, no_fail)
+        VALUES ($1, $2, $3)
         ON CONFLICT (match_id) DO UPDATE SET
             score_mode = EXCLUDED.score_mode,
-            no_fail = EXCLUDED.no_fail,
-            auto_place = EXCLUDED.auto_place,
-            auto_kick = EXCLUDED.auto_kick
+            no_fail = EXCLUDED.no_fail
         "#,
     )
     .bind(match_id)
     .bind(score_mode)
     .bind(no_fail)
-    .bind(auto_place)
-    .bind(auto_kick)
     .execute(pool)
     .await?;
     Ok(())

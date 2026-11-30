@@ -15,14 +15,9 @@ fn entry(id: u128, beatmap: i64, mods: &str, freemod: bool) -> PoolEntry {
     PoolEntry {
         map_id: Uuid::from_u128(id),
         beatmap_id: beatmap,
-        beatmapset_id: beatmap,
         mods: mods.into(),
         mode: "osu".into(),
         freemod,
-        tiebreaker: false,
-        label: format!("M{id}"),
-        category: "M".into(),
-        repeatable: false,
     }
 }
 
@@ -45,6 +40,19 @@ fn result(beatmap: i64, scores: Vec<MapScore>) -> MapResult {
         scores,
         teams: HashMap::new(),
     }
+}
+
+// Finished maps of room 1, as osu!'s record would give them (keyed `osu:1:<n>`).
+fn finished(results: Vec<MapResult>) -> Vec<Finished> {
+    results
+        .into_iter()
+        .enumerate()
+        .map(|(n, result)| Finished {
+            key: format!("osu:1:{n}"),
+            mp_id: 1,
+            result,
+        })
+        .collect()
 }
 
 #[test]
@@ -79,22 +87,14 @@ fn saves_a_lobbys_pool_maps_but_not_the_ones_left_out() {
         color: None,
         home: None,
     }];
-    let finished: Vec<Finished> = [
+    let finished = finished(vec![
         result(5, vec![score("a", 100), score("stranger", 999)]),
         result(9, vec![score("a", 200)]),
         result(6, vec![score("a", 300)]),
         result(5, vec![score("a", 400)]),
-    ]
-    .into_iter()
-    .enumerate()
-    .map(|(n, result)| Finished {
-        key: format!("chat:1:{n}"),
-        mp_id: 1,
-        result,
-    })
-    .collect();
+    ]);
     let entries = [entry(1, 5, "", false), entry(2, 6, "", false)];
-    let ignored = HashSet::from(["chat:1:2".to_string()]);
+    let ignored = HashSet::from(["osu:1:2".to_string()]);
     let rows = lobby_rows(&finished, &entries, &roster, &ignored);
     // The warmup (9) isn't in the pool and map 6 was left out; both attempts at 5 stay.
     let saved: Vec<(Option<Uuid>, Vec<i64>)> = rows
@@ -142,7 +142,7 @@ fn a_failed_score_counts_like_any_other() {
         ],
     );
     let entries = [entry(100, 5, "", false)];
-    let finished = room_results(1, std::slice::from_ref(&map), None);
+    let finished = finished(vec![map.clone()]);
     let ignored = HashSet::new();
     let t = tally(&TallyInput {
         finished: &finished,
@@ -190,15 +190,11 @@ fn counts_the_score() {
         },
     ];
     let entries = [entry(100, 5, "", false), entry(200, 6, "", false)];
-    let finished = room_results(
-        1,
-        &[
-            result(5, vec![score("a", 10), score("b", 20)]),
-            result(6, vec![score("A", 30), score("b", 20)]),
-            result(7, vec![score("a", 30)]),
-        ],
-        None,
-    );
+    let finished = finished(vec![
+        result(5, vec![score("a", 10), score("b", 20)]),
+        result(6, vec![score("A", 30), score("b", 20)]),
+        result(7, vec![score("a", 30)]),
+    ]);
     let ignored = HashSet::new();
     let input = TallyInput {
         finished: &finished,
@@ -215,7 +211,7 @@ fn counts_the_score() {
     assert_eq!(t.maps.len(), 2);
     assert_eq!((t.maps[0].team1_score, t.maps[0].team2_score), (10, 20));
     // "Sayma" leaves a map out.
-    let ignored: HashSet<String> = ["chat:1:1".to_string()].into();
+    let ignored: HashSet<String> = ["osu:1:1".to_string()].into();
     let t = tally(&TallyInput {
         ignored: &ignored,
         ..input
@@ -224,31 +220,46 @@ fn counts_the_score() {
 }
 
 #[test]
-fn osu_replaces_the_chat_up_to_its_last_map() {
-    let game = |beatmap: i64, value: i64| MatchGame {
+fn finished_maps_come_from_osu() {
+    let game = |beatmap: i64, scores: Vec<(i64, i64, &str)>| MatchGame {
         beatmap_id: Some(beatmap),
         mods: vec![],
         end_time: Some(String::new()),
-        scores: vec![crate::osu_api::matches::GameScore {
-            user_id: 1,
-            score: value,
-            passed: true,
-            accuracy: None,
-            mods: vec!["HD".into()],
-        }],
+        scores: scores
+            .into_iter()
+            .map(
+                |(user_id, score, mods)| crate::osu_api::matches::GameScore {
+                    user_id,
+                    score,
+                    passed: true,
+                    accuracy: None,
+                    mods: if mods.is_empty() {
+                        vec![]
+                    } else {
+                        vec![mods.into()]
+                    },
+                },
+            )
+            .collect(),
     };
-    let chat = [
-        result(5, vec![score("a", 10)]),
-        result(6, vec![score("a", 11)]),
-        result(7, vec![score("a", 12)]),
+    // An aborted map nobody finished is left out; the rest are keyed by their place.
+    let games = [
+        game(5, vec![(1, 10, "HD")]),
+        game(6, vec![]),
+        game(7, vec![(1, 12, "")]),
     ];
-    let games = [game(5, 10), game(6, 11)];
-    let keys: Vec<String> = room_results(9, &chat, Some(&games))
-        .into_iter()
-        .map(|f| f.key)
-        .collect();
-    assert_eq!(keys, ["osu:9:0", "osu:9:1", "chat:9:2"]);
-    assert!(osu_results(&games)[0].freemod);
+    let finished = room_results(9, &games);
+    let keys: Vec<&str> = finished.iter().map(|f| f.key.as_str()).collect();
+    assert_eq!(keys, ["osu:9:0", "osu:9:1"]);
+    assert_eq!(finished[1].result.beatmap_id, Some(7));
+    // A player's own mods the room didn't give everyone: freemod, with their mods read.
+    assert!(finished[0].result.freemod && !finished[1].result.freemod);
+    assert_eq!(
+        finished[0].result.scores[0].mods.as_deref(),
+        Some("HD"),
+        "osu! gives every player's mods"
+    );
+    assert_eq!(finished[0].result.scores[0].user_id, Some(1));
 }
 
 #[test]
@@ -279,7 +290,7 @@ fn races_and_picks() {
         created_at: at(20),
     }];
     assert_eq!(
-        turn_of(&order, &bans, &picks, &[], [a, b], None),
+        turn_of(&order, &bans, &picks, [a, b], None),
         Some(Turn {
             kind: StepKind::Ban,
             team_id: Some(b)

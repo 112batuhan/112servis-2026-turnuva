@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
-import { createBot, deleteBot, fetchBots, setAutoRooms, updateBot } from "../../api/bancho";
+import { createBot, deleteBot, fetchBots, updateBot } from "../../api/bancho";
 import { errorMessage } from "../../api/client";
 import type { BanchoBot, BotState, BotsView } from "../../api/types";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { Icon } from "../../components/Icon";
 import { IconButton } from "../../components/IconButton";
-import { Switch } from "../../components/Switch";
 import { formatClock } from "../../lib/format";
 import { useLive } from "../../live/LiveContext";
 import "./BanchoAdminPage.css";
@@ -20,7 +19,6 @@ const STATE_LABELS: Record<BotState, string> = {
   connecting: "Bağlanıyor…",
   off: "Kapalı",
   login_failed: "Giriş reddedildi",
-  full: "Bancho dolu diyor",
 };
 
 // The connection's reasons (backend/src/bancho/bot.rs), as hosts read them.
@@ -35,8 +33,8 @@ const REASONS: Record<string, string> = {
 };
 
 /**
- * Host-only. The osu! accounts the site makes and runs match rooms with: each one's connection,
- * the rooms that count against its Bancho limit and how close it runs to its pace, with the way to
+ * Host-only. The osu! accounts the site follows match rooms with: each one's connection, the rooms
+ * that count against its Bancho limit and how close it runs to its pace, with the way to
  * add one, change its IRC password, switch it off and on, or remove it.
  */
 export function BanchoAdminPage() {
@@ -71,7 +69,7 @@ export function BanchoAdminPage() {
   const bots = view?.bots ?? [];
   const limit = view?.limits.rooms ?? 4;
   const active = bots.filter((b) => b.active);
-  const online = active.filter((b) => b.status?.state === "online" || b.status?.state === "full");
+  const online = active.filter((b) => b.status?.state === "online");
   const used = online.reduce((n, b) => n + (b.status?.rooms.length ?? 0), 0);
   const capacity = online.length * limit;
 
@@ -93,7 +91,7 @@ export function BanchoAdminPage() {
               <span className="num">
                 {used}/{capacity}
               </span>{" "}
-              oda dolu
+              odada
             </span>
           </div>
         )}
@@ -105,24 +103,16 @@ export function BanchoAdminPage() {
       {view && (
         <>
           <p className="bancho-lead">
-            Maç odalarını site bu osu! hesaplarıyla açar, yönetir ve kaydeder. Bancho bir hesabın
-            aynı anda en fazla <span className="num">{limit}</span> odada olmasına izin verir
-            (hakemi olduğu odalar dahil), bu yüzden botlar birbirinin odasına girmez; bir bot
-            düşerse maç başka botun açacağı yeni odaya taşınır. Bütün botlar doluyken yeni oda
-            açılmaz. Her bot <span className="num">{view.limits.window_secs}</span> saniyede en
-            fazla <span className="num">{view.limits.lines}</span> satır gönderir.
+            Odaları hakemler kendi IRC bağlantılarıyla açar ve yönetir; site bu osu! hesaplarını
+            odaya hakem olarak ekler. Botlar odayı izler: sohbeti kaydeder, slotları ve skoru okur,
+            canlı sayfalara ve yayın ekranına taşır. Odaya tek yazdıkları, hakemi düşen bir maçı
+            devralan hakemi <code>!mp addref</code> ile eklemektir. Bancho bir hesabın aynı anda en
+            fazla <span className="num">{limit}</span> odada hakem olmasına izin verir: botun
+            izlediği odalar ve sahibi bu hesapla bağlanıp açtığı ya da hakem olarak girdiği odalar
+            ("hakem") birlikte sayılır. Bütün botlar doluyken yeni oda açılmaz. Her bot{" "}
+            <span className="num">{view.limits.window_secs}</span> saniyede en fazla{" "}
+            <span className="num">{view.limits.lines}</span> satır gönderir.
           </p>
-
-          <AutoRooms
-            enabled={view.auto_rooms}
-            onChange={(enabled) => {
-              setView((v) => v && { ...v, auto_rooms: enabled });
-              setAutoRooms(enabled).catch((e) => {
-                setError(errorMessage(e));
-                load();
-              });
-            }}
-          />
 
           {bots.length === 0 ? (
             <p className="bancho-empty">
@@ -249,11 +239,15 @@ function BotRow({
               <li key={r.mp_id}>
                 <Link
                   to={`/admin/referee/${r.match_id}`}
-                  className={`bancho-room${r.access === "in" ? "" : " is-out"}`}
-                  title={`#mp_${r.mp_id}${r.made ? "" : " · başka yerden açıldı, bot hakemi"}${r.access === "in" ? "" : " · bot odada değil"}`}
+                  className={`bancho-room${r.access === "in" || !r.follows ? "" : " is-out"}`}
+                  title={
+                    r.follows
+                      ? `#mp_${r.mp_id}${r.access === "in" ? "" : " · bot odada değil"}`
+                      : `#mp_${r.mp_id} · bot izlemiyor; hesap bu odanın hakemi (sahibi bu hesapla bağlandı), Bancho bunu da sayar`
+                  }
                 >
                   <span className="num">{r.label ?? "Bitti"}</span>
-                  {!r.made && <span className="bancho-room-tag">hakem</span>}
+                  {!r.follows && <span className="bancho-room-tag">hakem</span>}
                 </Link>
               </li>
             ))}
@@ -265,7 +259,7 @@ function BotRow({
         className="bancho-bot-lines"
         title="Son 5 saniyede gönderilen ve sırada bekleyen satırlar"
       >
-        {state === "online" || state === "full" ? (
+        {state === "online" ? (
           <>
             <span className="num">{status?.recent ?? 0}</span>
             <span className="bancho-bot-lines-label">satır</span>
@@ -404,43 +398,5 @@ function AddBot({ onAdded, onError }: { onAdded: () => void; onError: (message: 
         </button>
       </div>
     </form>
-  );
-}
-
-/**
- * The tournament-wide switch for rooms opening by themselves: on, the auto referee opens every
- * match's room 10 minutes before its time and Discord reminds the players 20 minutes before; off,
- * referees open the rooms, and the auto referee still runs the ones they open.
- */
-function AutoRooms({
-  enabled,
-  onChange,
-}: {
-  enabled: boolean;
-  onChange: (enabled: boolean) => void;
-}) {
-  return (
-    <div className={`bancho-auto${enabled ? " is-on" : ""}`}>
-      <Switch
-        checked={enabled}
-        onChange={(next) => {
-          if (
-            next &&
-            !window.confirm(
-              "Otomatik hakemdeki her maçın odası, maç saatinden 10 dakika önce botlarla açılacak ve oyunculara davet gidecek. Açılsın mı?",
-            )
-          )
-            return;
-          onChange(next);
-        }}
-      >
-        Odaları otomatik aç
-      </Switch>
-      <p className="bancho-auto-text">
-        {enabled
-          ? "Açık: otomatik hakemdeki her maçın odası maç saatinden 10 dakika önce açılır, oyuncular davet edilir; 20 dakika önce Discord'dan hatırlatılır."
-          : "Kapalı: odaları hakemler açar. Açılan odalarda otomatik hakem maçı yine yönetir."}
-      </p>
-    </div>
   );
 }

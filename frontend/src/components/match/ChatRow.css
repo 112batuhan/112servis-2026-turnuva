@@ -15,6 +15,8 @@
   gap: var(--space-1);
   padding: var(--space-2) var(--space-2) 0;
   overflow-x: auto;
+  /* The tabs sit a pixel over the rule below (their -1px margin): never a vertical scrollbar. */
+  overflow-y: hidden;
   border-bottom: 1px solid var(--color-border);
 }
 
@@ -53,6 +55,12 @@
   font-size: var(--text-sm);
   font-weight: 600;
   cursor: pointer;
+}
+
+.chat-tab .chat-tab-close {
+  margin-left: calc(-1 * var(--space-2));
+  width: 24px;
+  height: 24px;
 }
 
 .chat-tab-unread {

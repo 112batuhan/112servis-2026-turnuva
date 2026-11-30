@@ -101,15 +101,7 @@ export function BracketMatchCard({
           </span>
         )}
         <RefereeWatchers viewers={watchers} />
-        {hasMatchPage(match) && (
-          <MatchPageLink
-            matchId={match.id}
-            live={live}
-            variant="card"
-            teamIds={[match.team1_id, match.team2_id]}
-            concluded={match.concluded_at !== null}
-          />
-        )}
+        {hasMatchPage(match) && <MatchPageLink matchId={match.id} live={live} variant="card" />}
         {showRefereeRoom && <RefereeRoomLink matchId={match.id} variant="card" />}
       </div>
       {slots.map((slot, i) => {

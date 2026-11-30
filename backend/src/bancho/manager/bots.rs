@@ -1,9 +1,8 @@
-//! The bot accounts: connecting and disconnecting them, and choosing which one makes
-//! or runs a room.
+//! The bot accounts: connecting and disconnecting them, and choosing which one follows
+//! a room.
 
 use std::collections::HashSet;
 
-use tokio::time::Instant;
 use uuid::Uuid;
 
 use crate::bancho::{
@@ -16,7 +15,7 @@ use crate::{
     error::{AppError, BanchoError},
 };
 
-use super::{Bot, Manager};
+use super::{Bot, Manager, Room};
 
 impl Manager {
     pub(super) async fn reload_bots(&mut self) {
@@ -44,9 +43,6 @@ impl Manager {
                 online_since: None,
                 error: None,
                 refused_password: None,
-                full_until: None,
-                making: None,
-                joined_unknown: HashSet::new(),
             });
             let changed = bot.login.irc_password != login.irc_password
                 || bot.login.username != login.username;
@@ -100,9 +96,6 @@ impl Manager {
         }
         bot.online = false;
         bot.online_since = None;
-        if let Some(making) = bot.making.take() {
-            let _ = making.reply.send(Err(BanchoError::BotTurnedOff.into()));
-        }
         self.bot_offline(id);
     }
 
@@ -164,46 +157,60 @@ impl Manager {
             .any(|b| same_name(&b.login.username, name))
     }
 
-    // The rooms that count against a bot's limit, a room being made included.
-    fn load_of(&self, bot: Uuid) -> usize {
-        let open = self
-            .rooms
-            .values()
-            .filter(|r| r.bot == Some(bot) && !r.closed)
-            .count();
-        open + self
-            .bots
-            .get(&bot)
-            .map_or(0, |b| b.making.is_some() as usize)
-    }
-
-    // The least busy bot that can take a room: connected, not full, under the limit.
-    // How many more rooms the bots busy making one have room for once it's made: a room
-    // asked for meanwhile waits for one of them rather than failing.
-    pub(super) fn make_capacity(&self) -> usize {
-        let now = Instant::now();
+    // The bot whose account this is (a name as Bancho writes it).
+    pub(super) fn bot_named(&self, name: &str) -> Option<Uuid> {
         self.bots
             .values()
-            .filter(|b| b.login.active && b.online && b.making.is_some())
-            .filter(|b| b.full_until.is_none_or(|t| t <= now))
-            .map(|b| ROOM_LIMIT.saturating_sub(self.load_of(b.login.id)))
-            .sum()
+            .find(|b| same_name(&b.login.username, name))
+            .map(|b| b.login.id)
     }
 
-    pub(super) fn pick_bot(&self, skip: &[Uuid], making: bool) -> Result<Uuid, AppError> {
-        let now = Instant::now();
+    // Whether an open room counts against the bot's limit on Bancho: it follows the room,
+    // or its account is one of the room's referees otherwise (its owner, connected with
+    // the bot's account, made the room or was let in as a referee).
+    pub(super) fn holds(&self, bot: Uuid, room: &Room) -> bool {
+        if room.closed {
+            return false;
+        }
+        if room.bot == Some(bot) {
+            return true;
+        }
+        let Some(name) = self.bot_name(Some(bot)) else {
+            return false;
+        };
+        room.state.is_ref(&name) || room.maker.as_deref().is_some_and(|m| same_name(m, &name))
+    }
+
+    // The rooms that count against a bot's limit, the ones being made for it or by its
+    // account included.
+    pub(super) fn load_of(&self, bot: Uuid) -> usize {
+        let name = self.bot_name(Some(bot));
+        let open = self.rooms.values().filter(|r| self.holds(bot, r)).count();
+        let making = self
+            .making
+            .values()
+            .filter(|m| {
+                m.bot == bot
+                    || name
+                        .as_deref()
+                        .is_some_and(|n| same_name(n, m.session.nick()))
+            })
+            .count();
+        open + making
+    }
+
+    // The least busy bot that can follow another room: connected and under the limit.
+    pub(super) fn pick_bot(&self) -> Result<Uuid, AppError> {
         let online: Vec<&Bot> = self
             .bots
             .values()
-            .filter(|b| b.login.active && b.online && !skip.contains(&b.login.id))
+            .filter(|b| b.login.active && b.online)
             .collect();
         if online.is_empty() {
             return Err(BanchoError::NoBotConnected.into());
         }
         online
             .into_iter()
-            .filter(|b| b.full_until.is_none_or(|t| t <= now))
-            .filter(|b| !making || b.making.is_none())
             .map(|b| (self.load_of(b.login.id), b))
             .filter(|(load, _)| *load < ROOM_LIMIT)
             .min_by(|(a, x), (b, y)| a.cmp(b).then(x.login.username.cmp(&y.login.username)))

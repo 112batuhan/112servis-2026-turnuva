@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
-import { useAuth } from "../auth/AuthContext";
+import { useLocation } from "react-router-dom";
 import { fetchPublicBracket } from "../api/bracket";
 import { errorMessage } from "../api/client";
 import type { BracketMatch, PublicBracket } from "../api/types";
@@ -8,9 +7,6 @@ import {
   bracketMatchPath,
   compareByTime,
   fixturePath,
-  hasMatchPage,
-  isOwnMatch,
-  roomPagePath,
   incomingSources,
   rowMatchId,
   withPotentials,
@@ -19,7 +15,6 @@ import {
 import { useLiveBracket } from "../live/LiveContext";
 import { isAdminPath } from "../lib/adminTabs";
 import { FixtureRow } from "./FixtureRow";
-import { Icon } from "./Icon";
 import "./TeamMatches.css";
 
 /**
@@ -31,7 +26,6 @@ export function TeamMatches({ teamId }: { teamId: string }) {
   const [data, setData] = useState<PublicBracket | null>(null);
   const [error, setError] = useState<string | null>(null);
   const admin = isAdminPath(useLocation().pathname);
-  const { user } = useAuth();
 
   useEffect(() => {
     fetchPublicBracket()
@@ -80,24 +74,7 @@ export function TeamMatches({ teamId }: { teamId: string }) {
       <section>
         <h3 className="team-matches-heading">Sıradaki maç</h3>
         {next ? (
-          <>
-            <div className="fixture-list">{row(next)}</div>
-            {!admin &&
-              next.potential_of === undefined &&
-              hasMatchPage(next) &&
-              isOwnMatch(user?.team_id, [next.team1_id, next.team2_id], false) && (
-                <p className="team-matches-room">
-                  <Link
-                    to={roomPagePath(next.id)}
-                    className={`btn btn-secondary btn-sm match-page-link is-text is-live`}
-                  >
-                    <Icon name="swords" size={14} />
-                    Maç odası
-                  </Link>
-                  <span>Warmup, ban ve pick'lerinizi maç sırasında buradan seçersiniz.</span>
-                </p>
-              )}
-          </>
+          <div className="fixture-list">{row(next)}</div>
         ) : (
           <p className="team-matches-empty">Planlanmış maç yok.</p>
         )}

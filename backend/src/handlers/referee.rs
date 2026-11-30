@@ -15,7 +15,7 @@ use crate::{
     bancho::view::LiveRoom,
     db::{
         self,
-        bracket::{BanRow, ManualResultRow, MapResultRow, MissedRow, PickRow, Side},
+        bracket::{BanRow, ManualResultRow, MapResultRow, PickRow, Side},
         chat::ChatMessage,
         mappool::{Category, PublicPoolMap, PublicSlot},
         matches::{MatchKind, RoomRow},
@@ -23,7 +23,7 @@ use crate::{
         team::{Player, TeamMemberRow},
     },
     draft::DraftOrder,
-    error::{AppError, AuthError, GeneralError, MatchError},
+    error::{AppError, GeneralError, MatchError},
     role::Role,
     services::{self, matches::load_match},
     views::{
@@ -33,8 +33,8 @@ use crate::{
 };
 
 // Routes under the `/api` nest. The referee page reads a match from here, with its
-// room as the bots run it (crate::bancho), and asks the room's bot to act on it
-// (handlers/bancho.rs); changes to the match itself still go through the shared
+// room as the bots follow it (crate::bancho), and sends commands to the room from the
+// referee's own Bancho connection (handlers/bancho.rs); changes to the match itself still go through the shared
 // `/api/matches/:id/*` routes. What the room keeps besides (its options, "Sayma",
 // osu!'s record of the rooms, whose pick is next) is saved here too, and the bots read
 // it from there. The public match page reads the same match, minus what's staff-only,
@@ -47,8 +47,6 @@ pub fn routes() -> Router<AppState> {
         .route("/matches/{id}/osu-sync", post(mark_osu_synced))
         .route("/matches/{id}/next-pick", put(set_next_pick))
         .route("/matches/{id}/ignored-maps", put(set_ignored_map))
-        .route("/matches/{id}/autoref", put(set_autoref))
-        .route("/matches/{id}/autoref/logs", get(get_autoref_logs))
         .route("/public/matches/{id}", get(get_public_match))
         .route("/public/matches/{id}/chat", get(get_public_chat))
 }
@@ -103,9 +101,6 @@ pub struct RefereeRoom {
     // they were made.
     bans: Vec<BanRow>,
     picks: Vec<PickRow>,
-    // Bracket matches only: the bans and picks that ran out on the auto referee's
-    // clock, in the order they did.
-    missed: Vec<MissedRow>,
     // Bracket matches only: map wins the referee awarded by hand, oldest first.
     manual_results: Vec<ManualResultRow>,
     // Bracket matches only: the pool maps the saved score was counted from, as the
@@ -116,8 +111,6 @@ pub struct RefereeRoom {
     discord_channel: bool,
     // The room options, where the results are read from and whose pick is next.
     settings: RoomSettings,
-    // The hosts have the auto referee open rooms by itself (app_settings.auto_rooms).
-    auto_rooms: bool,
     // The finished maps left out of the score, by their key.
     ignored_maps: Vec<String>,
     // The room as its bot reads it, the same on every page; None for a match without a
@@ -125,8 +118,8 @@ pub struct RefereeRoom {
     live: Option<LiveRoom>,
 }
 
-// The room as the bots run it, or for a match they don't run (it's over), as its saved
-// chat reads.
+// The room as the bots follow it, or for a match they don't (it's over), from its saved
+// chat and osu!'s record.
 async fn live_room(state: &AppState, id: Uuid) -> Result<Option<LiveRoom>, AppError> {
     match state.bancho.view(id).await {
         Some(live) => Ok(Some(live)),
@@ -190,7 +183,6 @@ impl RoomPool {
 struct RoomMarks {
     bans: Vec<BanRow>,
     picks: Vec<PickRow>,
-    missed: Vec<MissedRow>,
     manual_results: Vec<ManualResultRow>,
     map_results: Vec<MapResultRow>,
 }
@@ -201,14 +193,12 @@ impl RoomMarks {
             MatchKind::Bracket => RoomMarks {
                 bans: db::bracket::list_bans(&state.db, row.id).await?,
                 picks: db::bracket::list_picks(&state.db, row.id).await?,
-                missed: db::bracket::list_missed(&state.db, row.id).await?,
                 manual_results: db::bracket::list_manual_results(&state.db, row.id).await?,
                 map_results: db::bracket::list_map_results(&state.db, row.id).await?,
             },
             MatchKind::Qualifier | MatchKind::Potential => RoomMarks {
                 bans: Vec::new(),
                 picks: Vec::new(),
-                missed: Vec::new(),
                 manual_results: Vec::new(),
                 map_results: Vec::new(),
             },
@@ -277,13 +267,11 @@ async fn get_room(
         maps: pool.maps,
         bans: marks.bans,
         picks: marks.picks,
-        missed: marks.missed,
         manual_results: marks.manual_results,
         map_results: marks.map_results,
         discord_channel: state.discord.enabled()
             && db::discord::channel_of(&state.db, id).await?.is_some(),
         settings: db::referee::find_settings(&state.db, id).await?,
-        auto_rooms: db::settings::auto_rooms(&state.db).await?,
         ignored_maps: db::referee::list_ignored(&state.db, id).await?,
         live: live_room(&state, id).await?,
     }))
@@ -319,7 +307,6 @@ pub struct PublicMatch {
     maps: Vec<PublicPoolMap>,
     bans: Vec<BanRow>,
     picks: Vec<PickRow>,
-    missed: Vec<MissedRow>,
     manual_results: Vec<ManualResultRow>,
     map_results: Vec<MapResultRow>,
     // The team the referee said picks next, overriding the rules until the next ban
@@ -374,7 +361,6 @@ async fn get_public_match(
         maps: pool.maps,
         bans: marks.bans,
         picks: marks.picks,
-        missed: marks.missed,
         manual_results: marks.manual_results,
         map_results: marks.map_results,
         next_pick_team_id: db::referee::find_settings(&state.db, id)
@@ -438,12 +424,10 @@ async fn check_runs(state: &AppState, user: &AuthUser, id: Uuid) -> Result<Match
 pub struct RoomOptionsBody {
     score_mode: i16,
     no_fail: bool,
-    auto_place: bool,
-    auto_kick: bool,
 }
 
-// PUT /api/matches/:id/room-options — how the room's bot sets the room up and what it
-// does there by itself.
+// PUT /api/matches/:id/room-options — how the referee's connection sets the room up and
+// sets its maps.
 async fn set_room_options(
     State(state): State<AppState>,
     user: AuthUser,
@@ -454,15 +438,7 @@ async fn set_room_options(
     if !(0..=3).contains(&body.score_mode) {
         return Err(MatchError::BadScoreMode.into());
     }
-    db::referee::set_options(
-        &state.db,
-        id,
-        body.score_mode,
-        body.no_fail,
-        body.auto_place,
-        body.auto_kick,
-    )
-    .await?;
+    db::referee::set_options(&state.db, id, body.score_mode, body.no_fail).await?;
     state.live.referee_changed(id);
     Ok(StatusCode::NO_CONTENT)
 }
@@ -515,45 +491,6 @@ async fn set_next_pick(
     }
     services::referee::set_next_pick(&state, id, body.team_id).await?;
     Ok(StatusCode::NO_CONTENT)
-}
-
-#[derive(Debug, Deserialize)]
-pub struct AutorefBody {
-    enabled: bool,
-}
-
-// PUT /api/matches/:id/autoref — switches the match between the auto referee
-// (bancho/autoref/) and manual control; switched back on, it continues where it left
-// off.
-async fn set_autoref(
-    State(state): State<AppState>,
-    user: AuthUser,
-    Path(id): Path<Uuid>,
-    Json(body): Json<AutorefBody>,
-) -> Result<impl IntoResponse, AppError> {
-    check_runs(&state, &user, id).await?;
-    let profile = db::user::find_user(&state.db, user.id)
-        .await?
-        .ok_or(AuthError::Unauthenticated)?;
-    services::autoref::set_enabled(&state, id, body.enabled, &profile.osu.username).await?;
-    Ok(StatusCode::NO_CONTENT)
-}
-
-// How many of the auto referee's latest log lines the referee page loads.
-const AUTOREF_LOG_LIMIT: i64 = 500;
-
-// GET /api/matches/:id/autoref/logs — referees and hosts. What the auto referee did in
-// the match, oldest first; new lines arrive over the live socket (`autoref_log`).
-async fn get_autoref_logs(
-    State(state): State<AppState>,
-    user: AuthUser,
-    Path(id): Path<Uuid>,
-) -> Result<impl IntoResponse, AppError> {
-    user.require_role(Role::Referee)?;
-    load_match(&state, id).await?;
-    Ok(Json(
-        db::autoref::list_logs(&state.db, id, AUTOREF_LOG_LIMIT).await?,
-    ))
 }
 
 #[derive(Debug, Deserialize)]

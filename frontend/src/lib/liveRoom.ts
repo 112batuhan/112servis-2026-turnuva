@@ -64,11 +64,10 @@ export interface Tally {
 }
 
 /**
- * Where the finished maps come from: the rooms (with osu!'s record of them in place of the chat's,
- * once the referee synced it), or, once a bracket match is concluded, the map results saved with
- * its score.
+ * Where the finished maps come from: osu!'s record of the rooms (read a moment after each map
+ * finishes), or, once a bracket match is concluded, the map results saved with its score.
  */
-export type ResultSource = "chat" | "saved";
+export type ResultSource = "osu" | "saved";
 
 /** "Lobi C" or "W2". */
 export function roomLabel(

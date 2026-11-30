@@ -61,7 +61,7 @@
   margin-left: auto;
 }
 
-/* The bot that runs the room, in the room bar: a dot for where it stands (in the room, on its way,
+/* The bot that follows the room, in the room bar: a dot for where it stands (in the room, on its way,
    kept out), its icon and name, and the state in words unless it's simply in. */
 .lobby-bot {
   display: inline-flex;
@@ -112,8 +112,9 @@
   color: var(--color-danger);
 }
 
-/* Why the bot can't run the room and the way out, at the top of the column: the one thing to
-   settle before anything below works. */
+/* At the top of the column, the way into running the room: the referee's own connection isn't in
+   the room's channel, the one thing to settle before any command works. A quieter warning tone
+   (is-tracking) when only the bot is out: commands still work, the live reading doesn't. */
 .lobby-notice {
   display: flex;
   flex-wrap: wrap;
@@ -125,6 +126,11 @@
   border-radius: var(--radius-md);
   background: var(--color-danger-soft);
   font-size: var(--text-sm);
+}
+
+.lobby-notice.is-tracking {
+  border-color: color-mix(in srgb, var(--color-warning) 40%, transparent);
+  background: color-mix(in srgb, var(--color-warning) 8%, transparent);
 }
 
 .lobby-notice-text {
@@ -201,6 +207,14 @@
   color: var(--color-text-muted);
 }
 
+/* The room's maker and its own bot among its referees: they stay, so a note in place of the remove
+   button. */
+.lobby-refs-note {
+  flex-shrink: 0;
+  color: var(--color-text-subtle);
+  font-size: var(--text-xs);
+}
+
 .lobby-refs-add {
   display: flex;
   gap: var(--space-2);
@@ -247,6 +261,12 @@
   max-width: 60ch;
   margin: 0;
   color: var(--color-text-muted);
+}
+
+.lobby-create-hint {
+  margin: 0;
+  color: var(--color-warning);
+  font-size: var(--text-sm);
 }
 
 .lobby-link {
@@ -410,34 +430,6 @@
   padding: var(--space-3);
   border-radius: var(--radius-md);
   background: var(--color-surface-sunken);
-}
-
-.lobby-commands-hint {
-  margin: 0;
-  color: var(--color-warning);
-  font-size: var(--text-sm);
-}
-
-/* The auto referee runs the room: one line over the disabled commands, with the way back to manual. */
-.lobby-commands-auto {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-3);
-  padding-bottom: var(--space-2);
-  border-bottom: var(--rule);
-}
-
-.lobby-commands-auto p {
-  flex: 1 1 260px;
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-}
-
-.lobby-commands-auto strong {
-  color: var(--color-text);
-  font-weight: 600;
 }
 
 .lobby-command-row {

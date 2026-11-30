@@ -1,7 +1,7 @@
-//! The maps finished in a match's rooms, from the chat and from osu!'s record, and who
-//! scored what on them.
+//! The maps finished in a match's rooms, from osu!'s record of them, and who scored what
+//! on them.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 
 use serde::Serialize;
 use uuid::Uuid;
@@ -112,36 +112,10 @@ pub fn osu_results(games: &[MatchGame]) -> Vec<MapResult> {
         .collect()
 }
 
-// Whether two finished maps are the same play: the same beatmap and a score in common.
-fn same_play(a: &MapResult, b: &MapResult) -> bool {
-    if a.beatmap_id != b.beatmap_id {
-        return false;
-    }
-    let scores: HashSet<i64> = a
-        .scores
-        .iter()
-        .filter(|s| s.score > 0)
-        .map(|s| s.score)
-        .collect();
-    b.scores
-        .iter()
-        .any(|s| s.score > 0 && scores.contains(&s.score))
-}
-
-// A room's finished maps. The chat's, unless the referee synced the results from osu!:
-// then every map osu! recorded comes from there instead, followed by the ones the chat
-// saw finish after the last of them. When the chat has none of osu!'s maps, they're told
-// apart by count.
-pub fn room_results(mp_id: i64, chat: &[MapResult], games: Option<&[MatchGame]>) -> Vec<Finished> {
-    let from_chat = chat.iter().enumerate().map(|(n, result)| Finished {
-        key: format!("chat:{mp_id}:{n}"),
-        mp_id,
-        result: result.clone(),
-    });
-    let Some(games) = games else {
-        return from_chat.collect();
-    };
-    let from_osu: Vec<Finished> = osu_results(games)
+// A room's finished maps, as osu! recorded them: the only source of scores. BanchoBot's
+// lines say when a map finished (the manager reads osu! then), never what it scored.
+pub fn room_results(mp_id: i64, games: &[MatchGame]) -> Vec<Finished> {
+    osu_results(games)
         .into_iter()
         .enumerate()
         .map(|(n, result)| Finished {
@@ -149,16 +123,5 @@ pub fn room_results(mp_id: i64, chat: &[MapResult], games: Option<&[MatchGame]>)
             mp_id,
             result,
         })
-        .collect();
-    let mut last: Option<usize> = None;
-    for (i, c) in chat.iter().enumerate() {
-        if from_osu.iter().any(|o| same_play(&o.result, c)) {
-            last = Some(i);
-        }
-    }
-    let skip = match last {
-        Some(i) => i + 1,
-        None => from_osu.len(),
-    };
-    from_osu.into_iter().chain(from_chat.skip(skip)).collect()
+        .collect()
 }

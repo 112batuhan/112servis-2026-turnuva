@@ -1,23 +1,24 @@
-//! The site's own osu! accounts on Bancho, which run the multiplayer rooms: they make
-//! each room, log every line said in it, read it into the room's state, count the
-//! score and save it, and do what a room needs doing by itself (placing players,
-//! kicking strangers, adding referees, reading mods, the tiebreaker). There is one copy
-//! of every room, here, and every page reads it (view::LiveRoom over the live socket).
+//! Everything that speaks to Bancho: the site's own osu! accounts (the bots), which
+//! follow the multiplayer rooms, and each referee's own connection (relay.rs), which runs
+//! them. A referee makes a room from the referee page through their connection; the
+//! least busy bot is then added as one of its referees, joins it, logs every line said
+//! in it, reads it into the room's state and counts and saves the score. There is one
+//! copy of every room, here, and every page reads it (view::LiveRoom over the live
+//! socket). Every command the referee page gives goes out from the referee's own
+//! connection; a bot only ever sends `!mp addref`, to let another referee in when
+//! Bancho won't (one who took over after the room's referee dropped). Bancho keeps every
+//! connection of an account apart, so a bot's owner connects with the bot's account like
+//! any referee while the bot stays on.
 //!
-//! Hosts add the accounts on /admin/bancho; every active one stays connected
-//! (connection/bot.rs), and the rooms are spread across them (manager/): each account can have
-//! ROOM_LIMIT rooms open, counting the ones it was only made a referee of, so a bot is
-//! never added to another bot's room and the site makes no more rooms than they can
-//! hold. Referees and hosts don't join the rooms: they run them from the referee page,
-//! and talk in them through the room's bot (RoomCommand::Say). Unless a referee switches
-//! a match to manual, the room's bot also referees it by itself (autoref/), opening its
-//! room 10 minutes before its time.
+//! Hosts add the bot accounts on /admin/bancho; every active one stays connected
+//! (connection/bot.rs), and the rooms are spread across them (manager/): each account
+//! can follow ROOM_LIMIT rooms at once.
 
-pub mod autoref;
 pub mod connection;
 pub mod context;
 mod manager;
 pub mod names;
+pub mod relay;
 pub mod room;
 pub mod tally;
 pub mod view;
@@ -35,16 +36,22 @@ use crate::{
     AppState,
 };
 
-use self::{room::SlotTeam, view::LiveRoom};
+use self::{relay::SessionLink, room::SlotTeam, view::LiveRoom};
 
-// How many rooms an osu! account can have open at once on Bancho, counting the ones it
-// was made a referee of.
+// How many rooms a bot follows at once: Bancho counts the rooms an account was made a
+// referee of against how many it can have.
 pub const ROOM_LIMIT: usize = 4;
 
-// What a referee page asks the room's bot to do (POST /api/matches/:id/room/command).
+// What a referee page sends to the match's latest room
+// (POST /api/matches/:id/room/command), from the referee's own connection.
 #[derive(Debug, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum RoomCommand {
+    // Joins the room's channel; when Bancho won't let them in, the room's bot makes them
+    // one of its referees first (a referee taking over a room someone else made).
+    Enter,
+    // The bot tries the room's channel again (once it was added as a referee).
+    Rejoin,
     // Team mode, score mode, size and lock again, then invites everyone.
     SetUp,
     // !mp settings: reads the room anew.
@@ -84,47 +91,14 @@ pub enum RoomCommand {
     },
     // Tells the room the score and whose pick is next.
     AnnounceScore,
-    // Makes a referee or streamer one of the room's referees, or takes it back.
+    // Makes a referee or streamer one of the room's referees, or takes it back. The room's
+    // own bot can be added too (it then joins), but never another bot.
     AddRef {
         username: String,
     },
     RemoveRef {
         username: String,
     },
-    // The bot tries the room's channel again (a room made elsewhere, once its maker
-    // added the bot).
-    Rejoin,
-    // Says something in the room through its bot: referees and hosts run the room from
-    // the site and don't join it. Signed with their name, unless the room's bot is their
-    // own account; an !mp command goes as it is.
-    Say {
-        text: String,
-        // Filled in by the handler: who's saying it, by osu! username.
-        #[serde(skip)]
-        by: String,
-    },
-}
-
-// What a player of the match does on its room page (POST /api/matches/:id/player). Bans,
-// picks and warmups are only taken there; !abort, !panik and !rapor also in the room.
-#[derive(Debug, Deserialize)]
-#[serde(tag = "type", rename_all = "snake_case")]
-pub enum PlayerAction {
-    // The team's ban or pick, whichever its turn is.
-    Draft { map_id: Uuid },
-    // A player began holding a map for the team's ban or pick: a turn that runs out
-    // meanwhile waits for the hold to finish.
-    Hold { map_id: Uuid },
-    // The team's warmup, by beatmap id.
-    Warmup { beatmap_id: i64 },
-    // The team won't play a warmup (now, or when its turn comes).
-    SkipWarmup,
-    Abort,
-    // !panik: the match goes to manual and the staff hear it.
-    Stop,
-    // A new invite to the match's room (as !davet does).
-    Invite,
-    Report { text: String },
 }
 
 // A bot as the bots page shows it, beside its account.
@@ -136,7 +110,8 @@ pub struct BotStatus {
     pub error: Option<String>,
     #[serde(with = "time::serde::rfc3339::option")]
     pub online_since: Option<OffsetDateTime>,
-    // Rooms that count against its limit.
+    // The rooms that count against its limit: the ones it follows, and the ones its account
+    // is a referee of otherwise.
     pub rooms: Vec<BotRoom>,
     // Lines waiting to go out, and sent in the last window.
     pub queued: usize,
@@ -152,8 +127,6 @@ pub enum BotState {
     Off,
     // Bancho refused its IRC password.
     LoginFailed,
-    // Bancho said it has as many rooms as it can open.
-    Full,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -162,8 +135,9 @@ pub struct BotRoom {
     pub match_id: Uuid,
     // "W3", "Lobi B"; None for a match that's over.
     pub label: Option<String>,
-    // The bot made it, rather than being added to it.
-    pub made: bool,
+    // The bot follows it; otherwise its account is only one of the room's referees (its
+    // owner, connected with it, made the room or was let in), which Bancho counts too.
+    pub follows: bool,
     pub access: view::RoomAccess,
 }
 
@@ -188,6 +162,7 @@ enum Request {
     },
     CreateRoom {
         match_id: Uuid,
+        session: SessionLink,
         reply: oneshot::Sender<Result<i64, AppError>>,
     },
     AssignBot {
@@ -196,30 +171,11 @@ enum Request {
     Command {
         match_id: Uuid,
         command: RoomCommand,
+        session: Option<SessionLink>,
         reply: oneshot::Sender<Result<(), AppError>>,
     },
     SaveScore {
         match_id: Uuid,
-        reply: oneshot::Sender<Result<(), AppError>>,
-    },
-    Player {
-        match_id: Uuid,
-        user_id: Uuid,
-        action: PlayerAction,
-        reply: oneshot::Sender<Result<(), AppError>>,
-    },
-    // A new invite for the player to the room of their match being played (Discord's
-    // /davet); answered with the room's id.
-    Invite {
-        user_id: Uuid,
-        reply: oneshot::Sender<Result<i64, AppError>>,
-    },
-    // A player's warmup as osu! describes it, to be chosen now.
-    PlayerWarmup {
-        match_id: Uuid,
-        user_id: Uuid,
-        beatmap_id: i64,
-        map: autoref::WarmupMap,
         reply: oneshot::Sender<Result<(), AppError>>,
     },
     OsuGames {
@@ -229,22 +185,32 @@ enum Request {
         // The referee asked for it: saved even if it's the first reading.
         force: bool,
     },
-    // The auto referee's osu! read is done: `confirmed` when it had the latest map.
-    AutorefOsu {
+    // Reading osu!'s record of the match's rooms failed: it's tried again.
+    OsuFailed {
         match_id: Uuid,
-        confirmed: bool,
-    },
-    // A warmup beatmap as osu! describes it, for the auto referee.
-    AutorefWarmup {
-        match_id: Uuid,
-        beatmap_id: i64,
-        seconds: i32,
-        beatmapset_id: i64,
     },
     BotsChanged,
     Resync,
     Status {
         reply: oneshot::Sender<Vec<BotStatus>>,
+    },
+    // BanchoBot answered a referee's connection in private (`!mp make`'s reply).
+    SessionBancho {
+        session: u32,
+        text: String,
+    },
+    // A referee's connection saw BanchoBot add someone as a referee of a room.
+    SessionAdded {
+        mp_id: i64,
+        name: String,
+    },
+    // Bancho wouldn't let a referee's connection into a room's channel.
+    SessionRefused {
+        session: u32,
+        mp_id: i64,
+    },
+    SessionEnded {
+        session: u32,
     },
 }
 
@@ -273,7 +239,7 @@ impl Bancho {
         rx.await.ok()
     }
 
-    // The match's room as the bots run it; None for a match they don't (it has no room,
+    // The match's room as the bots follow it; None for a match they don't (it has no room,
     // or it's over).
     pub async fn view(&self, match_id: Uuid) -> Option<LiveRoom> {
         self.ask(|reply| Request::View { match_id, reply })
@@ -281,12 +247,17 @@ impl Bancho {
             .flatten()
     }
 
-    // Makes a room for the match with the least busy bot that has room for one, sets it
-    // up and adds it to the match. Returns its id.
-    pub async fn create_room(&self, match_id: Uuid) -> Result<i64, AppError> {
-        self.ask(|reply| Request::CreateRoom { match_id, reply })
-            .await
-            .unwrap_or(Err(GONE.into()))
+    // Has the referee's connection make a room for the match, adds the least busy bot
+    // with room for it as one of its referees and puts the room on the match; once the
+    // bot is in, the connection sets the room up. Returns its id.
+    pub async fn create_room(&self, match_id: Uuid, session: SessionLink) -> Result<i64, AppError> {
+        self.ask(|reply| Request::CreateRoom {
+            match_id,
+            session,
+            reply,
+        })
+        .await
+        .unwrap_or(Err(GONE.into()))
     }
 
     // The bot a room made elsewhere is handed to: the least busy one with room for it.
@@ -296,40 +267,22 @@ impl Bancho {
             .flatten()
     }
 
-    pub async fn command(&self, match_id: Uuid, command: RoomCommand) -> Result<(), AppError> {
+    // A command to the match's latest room, from the referee's connection (None: they
+    // have none).
+    pub async fn command(
+        &self,
+        match_id: Uuid,
+        command: RoomCommand,
+        session: Option<SessionLink>,
+    ) -> Result<(), AppError> {
         self.ask(|reply| Request::Command {
             match_id,
             command,
+            session,
             reply,
         })
         .await
         .unwrap_or(Err(GONE.into()))
-    }
-
-    // What a player of the match did on its room page; the refusal, if any, is theirs to
-    // read.
-    pub async fn player(
-        &self,
-        match_id: Uuid,
-        user_id: Uuid,
-        action: PlayerAction,
-    ) -> Result<(), AppError> {
-        self.ask(|reply| Request::Player {
-            match_id,
-            user_id,
-            action,
-            reply,
-        })
-        .await
-        .unwrap_or(Err(GONE.into()))
-    }
-
-    // A new invite for the player to the room of their match being played, by its bot;
-    // the room's id.
-    pub async fn invite(&self, user_id: Uuid) -> Result<i64, AppError> {
-        self.ask(|reply| Request::Invite { user_id, reply })
-            .await
-            .unwrap_or(Err(GONE.into()))
     }
 
     // Saves the score as the bots count it, now; returns once it's saved.
@@ -370,9 +323,25 @@ impl Bancho {
             .await
             .unwrap_or_default()
     }
+
+    pub(crate) fn session_bancho(&self, session: u32, text: String) {
+        self.send(Request::SessionBancho { session, text });
+    }
+
+    pub(crate) fn session_added(&self, mp_id: i64, name: String) {
+        self.send(Request::SessionAdded { mp_id, name });
+    }
+
+    pub(crate) fn session_refused(&self, session: u32, mp_id: i64) {
+        self.send(Request::SessionRefused { session, mp_id });
+    }
+
+    pub(crate) fn session_ended(&self, session: u32) {
+        self.send(Request::SessionEnded { session });
+    }
 }
 
-pub use manager::{backfill_lobbies, read_osu_games, static_view};
+pub use manager::{backfill_lobbies, read_osu_games, static_view, OsuRecords};
 
 pub struct BanchoInbox(mpsc::UnboundedReceiver<Request>);
 

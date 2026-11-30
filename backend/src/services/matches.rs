@@ -22,9 +22,9 @@ pub async fn load_match(state: &AppState, id: Uuid) -> Result<MatchState, AppErr
         .ok_or(GeneralError::NotFound.into())
 }
 
-// Puts a room on its match, from a link or as a bot made it, and tells Discord and the
-// pages. `bot` runs it; `bot_made` when that bot made it. `announce_bot`: the auto
-// referee made it, and the match channel names the bot players can ask for an invite.
+// Puts a room on its match, from a link or as a referee made it, and tells Discord and
+// the pages. `bot` follows it; `bot_made` when that bot made it (rooms from before the
+// referees made them); `maker` the account that made it, when the site did.
 pub async fn link_room(
     state: &AppState,
     match_id: Uuid,
@@ -32,10 +32,10 @@ pub async fn link_room(
     bot: Option<Uuid>,
     bot_made: bool,
     concluded: bool,
-    announce_bot: Option<String>,
+    maker: Option<&str>,
 ) -> Result<(), AppError> {
     let mut tx = state.db.begin().await?;
-    match db::bancho::add_room(&mut *tx, match_id, mp_id, bot, bot_made).await {
+    match db::bancho::add_room(&mut *tx, match_id, mp_id, bot, bot_made, maker).await {
         Ok(()) => {}
         Err(sqlx::Error::Database(e)) if e.constraint() == Some("match_rooms_pkey") => {
             return Err(RoomError::Taken.into());
@@ -45,11 +45,7 @@ pub async fn link_room(
     // The channel's card lists the rooms; only an unconcluded match announces one.
     let mut jobs = vec![Job::SyncMatch { match_id }];
     if !concluded {
-        jobs.push(Job::RoomAdded {
-            match_id,
-            mp_id,
-            bot: announce_bot,
-        });
+        jobs.push(Job::RoomAdded { match_id, mp_id });
     }
     state.discord.enqueue(&mut *tx, &jobs).await?;
     tx.commit().await?;

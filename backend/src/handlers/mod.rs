@@ -12,12 +12,12 @@ pub mod bancho;
 pub mod bracket;
 pub mod dev;
 pub mod discord;
+pub mod irc;
 pub mod live;
 pub mod mappool;
 pub mod matches;
 pub mod notifications;
 pub mod pickem;
-pub mod player;
 pub mod referee;
 pub mod reschedule;
 pub mod rules;
@@ -99,7 +99,7 @@ mod tests {
             .merge(super::stats::routes())
             .merge(super::notifications::routes())
             .merge(super::pickem::routes())
-            .merge(super::player::routes())
+            .merge(super::irc::routes())
             .merge(super::bancho::routes())
             .merge(super::live::routes())
             .merge(super::discord::routes())

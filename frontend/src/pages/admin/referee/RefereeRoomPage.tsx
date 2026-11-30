@@ -3,21 +3,24 @@ import { Link, useParams } from "react-router-dom";
 import type { RefereeViewer } from "../../../api/types";
 import { useSignedInUser } from "../../../auth/AuthContext";
 import { ErrorAlert } from "../../../components/ErrorAlert";
+import { useIrc } from "../../../irc/IrcContext";
 import { useLive } from "../../../live/LiveContext";
 import { normalizeName, type SlotTeam } from "../../../lib/bancho";
 import { formatMatchTime } from "../../../lib/format";
 import { ChatPanel } from "./ChatPanel";
+import { IrcLogin } from "./IrcLogin";
 import { LobbyPanel } from "./LobbyPanel";
 import { poolEntries } from "../../../lib/matchPool";
 import { PoolPanel } from "./PoolPanel";
 import { TurnStatus } from "../../../components/match/PoolView";
 import { roomLabel } from "../../../lib/liveRoom";
-import { botBlocker, useRefereeRoom, type RefereeRoomState } from "./useRefereeRoom";
+import { useRefereeRoom, type RefereeRoomState } from "./useRefereeRoom";
 import { CockpitTabs, TABS, panelProps, useCockpit } from "../../../components/match/Cockpit";
 
 /**
- * /admin/referee/:matchId — runs a match's osu! room. The site's bot makes and runs the room; the
- * referee drives it from here and talks in it through the bot.
+ * /admin/referee/:matchId — runs a match's osu! room. The referee runs it from here with their own
+ * Bancho account: their connection opens the room and sends every command; the site's bot follows
+ * the room and reads it for every page.
  */
 export function RefereeRoomPage() {
   const { matchId = "" } = useParams();
@@ -105,7 +108,7 @@ function RefereeRoom({ matchId }: { matchId: string }) {
           status={{
             pool: <PoolStatus referee={referee} />,
             room: <RoomStatus referee={referee} />,
-            chat: <ChatStatus unread={chatUnread} ready={referee.botReady} />,
+            chat: <ChatStatus unread={chatUnread} inChannel={referee.inChannel} />,
           }}
         />
         <ErrorAlert message={error} />
@@ -121,15 +124,10 @@ function RefereeRoom({ matchId }: { matchId: string }) {
               <ChatPanel
                 rooms={roomChats}
                 colors={colors}
-                say={{
-                  bot: referee.botName,
-                  blocker: botBlocker(referee),
-                  auto: referee.autoLock !== null,
-                  send: referee.actions.say,
-                }}
+                top={<IrcLogin />}
                 visible={!compact || tab === "chat"}
                 onUnread={setChatUnread}
-                log={referee.autorefLog}
+                onEnter={referee.canRun && !room.concluded_at ? referee.actions.enter : undefined}
               />
             )}
           </div>
@@ -191,11 +189,13 @@ function RoomStatus({ referee }: { referee: RefereeRoomState }) {
   );
 }
 
-/** New lines waiting, or else whether the room's bot takes what the referee writes. */
-function ChatStatus({ unread, ready }: { unread: number; ready: boolean }) {
+/** New lines waiting, or else where the referee's Bancho connection stands. */
+function ChatStatus({ unread, inChannel }: { unread: number; inChannel: boolean }) {
+  const { status } = useIrc();
   if (unread > 0) return <span className="referee-tab-unread num">{unread} yeni</span>;
-  if (ready) return <span className="referee-tab-online">Bot ile</span>;
-  return <span>Okunuyor</span>;
+  if (status === "online")
+    return <span className="referee-tab-online">{inChannel ? "Odada" : "Bağlı"}</span>;
+  return <span>{status === "connecting" ? "Bağlanıyor…" : "Bağlı değil"}</span>;
 }
 
 /**
