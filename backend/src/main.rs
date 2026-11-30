@@ -210,17 +210,19 @@ async fn main() {
         api = api.merge(handlers::dev::routes());
     }
 
+    // Each part answers its own unknown paths, so only what's left over reaches the
+    // frontend below: an API caller gets a not_found error, never the app's HTML.
     let mut app = Router::new()
-        .nest("/auth", handlers::auth::routes())
-        .nest("/api", api)
+        .nest("/auth", handlers::auth::routes().fallback(not_found))
+        .nest("/api", api.fallback(not_found))
         .layer(cors)
         .with_state(state);
 
-    // Serves the built frontend (see STATIC_DIR) when present, falling back to
-    // index.html for client-side routes so a single container can host both.
-    if Path::new(&config.static_dir).join("index.html").exists() {
-        let index_file = ServeFile::new(Path::new(&config.static_dir).join("index.html"));
-        app = app.fallback_service(ServeDir::new(&config.static_dir).not_found_service(index_file));
+    // Serves the built frontend (see STATIC_DIR) when present, so a single container can
+    // host both.
+    let static_dir = Path::new(&config.static_dir);
+    if static_dir.join("index.html").exists() {
+        app = serve_frontend(app, static_dir);
     }
 
     // Responses are compressed here unless a reverse proxy in front does it; a WebSocket
@@ -289,6 +291,22 @@ async fn bot_secret(config: &Config, db: &PgPool) -> Option<Arc<secret::BotSecre
     Some(Arc::new(secret))
 }
 
+// An /api or /auth path no route matches.
+async fn not_found() -> error::AppError {
+    error::GeneralError::NotFound.into()
+}
+
+// The built frontend, behind the backend's own routes. /assets holds the build's hashed
+// files, where a missing one is a real 404. Every other path is a file from public/ or
+// one of the app's pages, which the frontend's router draws, so it gets index.html with
+// a 200 (search engines and link previews take a 404 for a missing page).
+fn serve_frontend(app: Router, static_dir: &Path) -> Router {
+    app.nest_service("/assets", ServeDir::new(static_dir.join("assets")))
+        .fallback_service(
+            ServeDir::new(static_dir).fallback(ServeFile::new(static_dir.join("index.html"))),
+        )
+}
+
 // How long requests in flight get to finish once the backend is told to stop.
 const SHUTDOWN_GRACE: Duration = Duration::from_secs(8);
 
@@ -311,5 +329,83 @@ async fn shutdown_signal() {
     tokio::select! {
         () = ctrl_c => {}
         _ = terminate => {}
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{not_found, serve_frontend};
+    use axum::{
+        body::{to_bytes, Body},
+        http::{Request, StatusCode},
+        routing::get,
+        Router,
+    };
+    use tower::ServiceExt;
+
+    // The real wiring: a backend part with its own fallback, then the frontend.
+    fn app(static_dir: &std::path::Path) -> Router {
+        let api = Router::new().route("/ping", get(|| async { "pong" }));
+        serve_frontend(
+            Router::new().nest("/api", api.fallback(not_found)),
+            static_dir,
+        )
+    }
+
+    async fn get_path(app: &Router, path: &str) -> (StatusCode, String) {
+        let request = Request::get(path).body(Body::empty()).unwrap();
+        let response = app.clone().oneshot(request).await.unwrap();
+        let status = response.status();
+        let body = to_bytes(response.into_body(), usize::MAX).await.unwrap();
+        (status, String::from_utf8_lossy(&body).into_owned())
+    }
+
+    #[tokio::test]
+    async fn each_path_gets_its_own_answer() {
+        let dir = std::env::temp_dir().join(format!("spa-test-{}", std::process::id()));
+        std::fs::create_dir_all(dir.join("assets")).unwrap();
+        std::fs::write(dir.join("index.html"), "<div id=root>").unwrap();
+        std::fs::write(dir.join("favicon.png"), "png").unwrap();
+        std::fs::write(dir.join("assets/app.js"), "js").unwrap();
+        let app = app(&dir);
+
+        // Pages the frontend draws, known or not, get the app with a 200.
+        for page in [
+            "/",
+            "/bracket",
+            "/match/12",
+            "/admin/referee/3",
+            "/no-such-page",
+        ] {
+            assert_eq!(
+                get_path(&app, page).await,
+                (StatusCode::OK, "<div id=root>".into()),
+                "{page}"
+            );
+        }
+        // Files are served as themselves.
+        assert_eq!(
+            get_path(&app, "/favicon.png").await,
+            (StatusCode::OK, "png".into())
+        );
+        assert_eq!(
+            get_path(&app, "/assets/app.js").await,
+            (StatusCode::OK, "js".into())
+        );
+        // A missing build file is a real 404, not the app.
+        assert_eq!(
+            get_path(&app, "/assets/old.js").await.0,
+            StatusCode::NOT_FOUND
+        );
+        // The API keeps its routes and answers unknown ones with its own error.
+        assert_eq!(
+            get_path(&app, "/api/ping").await,
+            (StatusCode::OK, "pong".into())
+        );
+        let (status, body) = get_path(&app, "/api/nope").await;
+        assert_eq!(status, StatusCode::NOT_FOUND);
+        assert!(body.contains("\"code\":\"not_found\""), "{body}");
+
+        std::fs::remove_dir_all(&dir).ok();
     }
 }
