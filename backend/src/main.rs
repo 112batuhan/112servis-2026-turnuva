@@ -28,7 +28,10 @@ mod supervise;
 mod team_rank;
 mod views;
 
-use axum::Router;
+use axum::{
+    http::{header, HeaderValue, StatusCode},
+    Router,
+};
 use clap::Parser;
 use config::Config;
 use oauth2::{
@@ -48,6 +51,7 @@ use tower_http::{
     },
     cors::CorsLayer,
     services::{ServeDir, ServeFile},
+    set_header::{SetResponseHeader, SetResponseHeaderLayer},
     trace::{DefaultMakeSpan, DefaultOnResponse, TraceLayer},
 };
 
@@ -231,7 +235,7 @@ async fn main() {
         DefaultPredicate::new().and(|status: axum::http::StatusCode, _: _, _: &_, _: &_| {
             status != axum::http::StatusCode::SWITCHING_PROTOCOLS
         });
-    let app = app
+    let app = security_headers(app, config.secure_cookies())
         .layer(CompressionLayer::new().compress_when(compress))
         // www.<site> (or the bare host, when the site is on www) goes to FRONTEND_URL.
         .layer(axum::middleware::from_fn_with_state(
@@ -299,12 +303,52 @@ async fn not_found() -> error::AppError {
 // The built frontend, behind the backend's own routes. /assets holds the build's hashed
 // files, where a missing one is a real 404. Every other path is a file from public/ or
 // one of the app's pages, which the frontend's router draws, so it gets index.html with
-// a 200 (search engines and link previews take a 404 for a missing page).
+// a 200 (search engines and link previews take a 404 for a missing page). The build's
+// file names carry a hash of their contents, so a file found in /assets never changes and
+// browsers may keep it for a year without asking again. Everything else keeps its name
+// across deploys, so browsers check it each time (a 304 when it's unchanged): a stale
+// index.html would point at build files the new deploy no longer has.
 fn serve_frontend(app: Router, static_dir: &Path) -> Router {
-    app.nest_service("/assets", ServeDir::new(static_dir.join("assets")))
-        .fallback_service(
-            ServeDir::new(static_dir).fallback(ServeFile::new(static_dir.join("index.html"))),
-        )
+    let assets = SetResponseHeader::overriding(
+        ServeDir::new(static_dir.join("assets")),
+        header::CACHE_CONTROL,
+        cache_hashed_file,
+    );
+    let pages = SetResponseHeader::overriding(
+        ServeDir::new(static_dir).fallback(ServeFile::new(static_dir.join("index.html"))),
+        header::CACHE_CONTROL,
+        HeaderValue::from_static("no-cache"),
+    );
+    app.nest_service("/assets", assets).fallback_service(pages)
+}
+
+// Only a file that was found (or is unchanged) is cached; a 404 isn't.
+fn cache_hashed_file<B>(response: &axum::http::Response<B>) -> Option<HeaderValue> {
+    let status = response.status();
+    (status.is_success() || status == StatusCode::NOT_MODIFIED)
+        .then(|| HeaderValue::from_static("public, max-age=31536000, immutable"))
+}
+
+// On every response: no other site may frame ours (clickjacking), browsers don't guess
+// content types, and, when the site is on https, browsers use https only for a year.
+fn security_headers(app: Router, https: bool) -> Router {
+    let app = app
+        .layer(SetResponseHeaderLayer::if_not_present(
+            header::X_FRAME_OPTIONS,
+            HeaderValue::from_static("DENY"),
+        ))
+        .layer(SetResponseHeaderLayer::if_not_present(
+            header::X_CONTENT_TYPE_OPTIONS,
+            HeaderValue::from_static("nosniff"),
+        ));
+    if https {
+        app.layer(SetResponseHeaderLayer::if_not_present(
+            header::STRICT_TRANSPORT_SECURITY,
+            HeaderValue::from_static("max-age=31536000"),
+        ))
+    } else {
+        app
+    }
 }
 
 // How long requests in flight get to finish once the backend is told to stop.
@@ -334,10 +378,10 @@ async fn shutdown_signal() {
 
 #[cfg(test)]
 mod tests {
-    use super::{not_found, serve_frontend};
+    use super::{not_found, security_headers, serve_frontend};
     use axum::{
         body::{to_bytes, Body},
-        http::{Request, StatusCode},
+        http::{header, Request, StatusCode},
         routing::get,
         Router,
     };
@@ -346,10 +390,21 @@ mod tests {
     // The real wiring: a backend part with its own fallback, then the frontend.
     fn app(static_dir: &std::path::Path) -> Router {
         let api = Router::new().route("/ping", get(|| async { "pong" }));
-        serve_frontend(
+        let app = serve_frontend(
             Router::new().nest("/api", api.fallback(not_found)),
             static_dir,
-        )
+        );
+        security_headers(app, true)
+    }
+
+    async fn headers(app: &Router, path: &str) -> axum::http::HeaderMap {
+        let request = Request::get(path).body(Body::empty()).unwrap();
+        app.clone()
+            .oneshot(request)
+            .await
+            .unwrap()
+            .headers()
+            .clone()
     }
 
     async fn get_path(app: &Router, path: &str) -> (StatusCode, String) {
@@ -405,6 +460,40 @@ mod tests {
         let (status, body) = get_path(&app, "/api/nope").await;
         assert_eq!(status, StatusCode::NOT_FOUND);
         assert!(body.contains("\"code\":\"not_found\""), "{body}");
+
+        // Every response carries the security headers.
+        for path in [
+            "/",
+            "/assets/app.js",
+            "/assets/old.js",
+            "/api/ping",
+            "/api/nope",
+        ] {
+            let headers = headers(&app, path).await;
+            assert_eq!(headers[header::X_FRAME_OPTIONS], "DENY", "{path}");
+            assert_eq!(headers[header::X_CONTENT_TYPE_OPTIONS], "nosniff", "{path}");
+            assert_eq!(
+                headers[header::STRICT_TRANSPORT_SECURITY],
+                "max-age=31536000",
+                "{path}"
+            );
+        }
+        // Build files are cached for good, pages and public/ files are checked each time,
+        // and a missing build file isn't cached at all.
+        assert_eq!(
+            headers(&app, "/assets/app.js").await[header::CACHE_CONTROL],
+            "public, max-age=31536000, immutable"
+        );
+        for path in ["/", "/bracket", "/favicon.png"] {
+            assert_eq!(
+                headers(&app, path).await[header::CACHE_CONTROL],
+                "no-cache",
+                "{path}"
+            );
+        }
+        assert!(!headers(&app, "/assets/old.js")
+            .await
+            .contains_key(header::CACHE_CONTROL));
 
         std::fs::remove_dir_all(&dir).ok();
     }
