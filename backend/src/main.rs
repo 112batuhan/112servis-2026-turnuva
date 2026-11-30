@@ -1,6 +1,7 @@
 mod auth;
 mod bancho;
 mod banner;
+mod canonical_host;
 mod category;
 mod config;
 mod db;
@@ -230,6 +231,11 @@ async fn main() {
         });
     let app = app
         .layer(CompressionLayer::new().compress_when(compress))
+        // www.<site> (or the bare host, when the site is on www) goes to FRONTEND_URL.
+        .layer(axum::middleware::from_fn_with_state(
+            canonical_host::CanonicalHost::new(&config.frontend_url),
+            canonical_host::redirect,
+        ))
         .layer(
             TraceLayer::new_for_http()
                 .make_span_with(DefaultMakeSpan::new().level(tracing::Level::INFO))
