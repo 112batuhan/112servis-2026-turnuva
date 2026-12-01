@@ -1,5 +1,5 @@
 #!/bin/sh
-# Rebuilds frontend/src/assets/fonts from the two zips in design/ (see that folder's README).
+# Rebuilds frontend/src/assets/fonts from the Hecate Display zip in design/ (see that folder's README).
 # Needs fontTools with brotli: `uv venv /tmp/ft && uv pip install --python /tmp/ft/bin/python fonttools brotli`,
 # then `PY=/tmp/ft/bin/python design/fonts/build.sh` from the repo root.
 set -eu
@@ -8,8 +8,6 @@ OUT=frontend/src/assets/fonts
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 unzip -q "design/Hecate Display.zip" -d "$WORK/hecate"
-unzip -q design/helvetica-neue-lt-pro.zip -d "$WORK/helv"
-H="$WORK/helv/helvetica-neue-lt-pro"
 
 "$PY" -I design/fonts/patch_hecate.py "$WORK/hecate/Hecate Display-Regular.otf" "$WORK/hecate-regular.otf"
 "$PY" -I design/fonts/patch_hecate.py "$WORK/hecate/Hecate Display-Italic.otf" "$WORK/hecate-italic.otf"
@@ -21,8 +19,3 @@ sub() {
 }
 sub "$WORK/hecate-regular.otf" hecate-display-regular
 sub "$WORK/hecate-italic.otf" hecate-display-italic
-for pair in Roman:roman It:italic Md:medium Bd:bold BdIt:bold-italic \
-  MdCn:medium-cn BdCn:bold-cn HvCn:heavy-cn LtEx:light-ex MdEx:medium-ex; do
-  "$PY" -I design/fonts/patch_helvetica.py "$H/HelveticaNeueLTPro${pair%%:*}.otf" "$WORK/helv-${pair##*:}.otf"
-  sub "$WORK/helv-${pair##*:}.otf" "helvetica-neue-${pair##*:}"
-done

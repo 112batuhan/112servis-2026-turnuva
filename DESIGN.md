@@ -70,28 +70,28 @@ typography:
     fontWeight: 400
     lineHeight: 1
   score:
-    fontFamily: "Helvetica Neue LT Pro Condensed, Helvetica Neue LT Pro, Arial Narrow, sans-serif"
+    fontFamily: "Arial Narrow UI, Arial UI, Arial, sans-serif"
     fontSize: "30px"
     fontWeight: 600
     lineHeight: 1
     fontFeature: '"tnum"'
   figure:
-    fontFamily: "Helvetica Neue LT Pro Condensed, Helvetica Neue LT Pro, Arial Narrow, sans-serif"
+    fontFamily: "Arial Narrow UI, Arial UI, Arial, sans-serif"
     fontSize: "18px"
     fontWeight: 700
     lineHeight: 1.1
     fontFeature: '"tnum"'
   body:
-    fontFamily: "Helvetica Neue LT Pro, Helvetica Neue, Helvetica, Arial, sans-serif"
+    fontFamily: "Arial UI, Arial, sans-serif"
     fontSize: "16px"
     fontWeight: 400
     lineHeight: 1.5
   control:
-    fontFamily: "Helvetica Neue LT Pro, Helvetica Neue, Helvetica, Arial, sans-serif"
+    fontFamily: "Arial UI, Arial, sans-serif"
     fontSize: "14px"
     fontWeight: 600
   label:
-    fontFamily: "Helvetica Neue LT Pro, Helvetica Neue, Helvetica, Arial, sans-serif"
+    fontFamily: "Arial UI, Arial, sans-serif"
     fontSize: "12px"
     fontWeight: 600
 rounded:
@@ -187,7 +187,7 @@ Density is high and calm: a 16px body, a dense 4px-based spacing scale, rows of 
 **Key Characteristics:**
 
 - Hecate Display, a high-contrast condensed display serif, by role: every title and heading, stage names, team names, player names, map names, bracket match codes (W12, L3) and the top bar's links and buttons (and the wordmark, the banner's line in its italic, team monograms).
-- Helvetica Neue LT Pro for everything else: normal width for body, controls and map details (difficulty, mapper, stats); condensed for every score, time, countdown, code, value and count, with tabular digits; extended for the overlay's numbers.
+- Arial for everything else: normal width for body, controls and map details (difficulty, mapper, stats); Arial Narrow for every score, time, countdown, code, value and count, with tabular digits.
 - A heavy ink rule opens each page and section; hairline rules separate rows.
 - Team red and team blue structure every head-to-head; one frost accent marks live, yours, current and the primary action.
 - Slate ground with gear linework and grain behind the content; the trophy mark in the nav and favicon; the banner as the landing hero.
@@ -231,11 +231,11 @@ A cold slate palette from the banner: a blue-grey ground and its frost ink, one 
 ## Typography
 
 **Display Font:** Hecate Display (Roomspace Creative Lab), self-hosted from `src/assets/fonts` with `@font-face` in `styles/fonts.css`. One weight, Regular and Italic; the faces are declared over weights 100–900 so nothing is faux-bolded. The shipped files carry Ğ ğ İ Ş ş, which the font lacks, built from its own accents by `design/fonts/patch_hecate.py`. Its digits are proportional only.
-**Vertical metrics:** both faces carry `ascent-override` / `descent-override` / `line-gap-override` in `fonts.css` (Helvetica 97/23/0, Hecate 91/19/0), balancing ascent and descent around the capitals so text sits in the optical middle of buttons, chips, tabs and fields. Centring is fixed there, once; never nudge a component's padding to recentre its text. Where Hecate is clipped for an ellipsis or a marquee, the clip gets room below for its long descenders (padding given back by a negative margin).
+**Vertical metrics:** both faces carry `ascent-override` / `descent-override` / `line-gap-override` in `fonts.css` (Arial 97/23/0, Hecate 91/19/0), balancing ascent and descent around the capitals so text sits in the optical middle of buttons, chips, tabs and fields. Centring is fixed there, once; never nudge a component's padding to recentre its text. Where Hecate is clipped for an ellipsis or a marquee, the clip gets room below for its long descenders (padding given back by a negative margin).
 
-**Sans:** Helvetica Neue LT Pro, as three families, each its own `font-family` so no rule sets `font-stretch`: `--font-sans` (normal width: 55 Roman, 65 Medium for 500–600, 75 Bold for 700–900, the Italic and the 76 Bold Italic for 600–900), `--font-figure` (Condensed: 67 Medium for 400–600, 77 Bold, 87 Heavy for 800–900; no oblique, so words never sit in a figure's face) and `--font-wide` (Extended: 43 Light and 63 Medium, the overlay only). Twelve faces in all, each declared over the weights it answers so nothing is faux-bolded; a face downloads only when a page renders text in it.
+**Sans:** Arial, taken from the visitor's own system with `local()` (no font file is shipped, so no licence is needed; Liberation Sans and Arimo, its free metric-compatible clones, stand in where Arial isn't installed), as two families, each its own `font-family` so no rule sets `font-stretch`: `--font-sans` and `--font-wide` ("Arial UI": Regular for 100–500, Bold for 600–900, with their italics) and `--font-figure` ("Arial Narrow UI": Narrow Regular for 100–600, Narrow Bold for 700–900, so a score's 600 and its winner's 800 stay apart; Arial Narrow comes with Office and macOS, and without it figures fall back to the normal width). Arial has no Medium, Light or Extended: 600 is Bold, and the overlay's wide figures are normal-width Arial.
 
-**Character:** A fashion-poster serif over the Swiss grotesk, split by what the text is, not how big it is. Hecate names things: the tournament, the page, the stage, the match (its code), the team, the player, the map, the place in the top bar. Helvetica says everything about them: numbers, times, codes, map details, sentences, controls.
+**Character:** A fashion-poster serif over the plain grotesk, split by what the text is, not how big it is. Hecate names things: the tournament, the page, the stage, the match (its code), the team, the player, the map, the place in the top bar. Arial says everything about them: numbers, times, codes, map details, sentences, controls.
 
 ### Hierarchy
 
@@ -244,18 +244,18 @@ A cold slate palette from the banner: a blue-grey ground and its frost ink, one 
 - **Top bar** (Hecate): the wordmark at 24px, the links at 16px, the account and admin buttons at 14px, the username at 16px. The notification count stays a figure.
 - **Headline** (Hecate, 44px, 34px under 560px wide; line-height 1): page titles, every `h1` (`--text-title`). A count beside the title is a muted figure at 30px.
 - **Title / Section / Sub** (Hecate, 40px / 24px / 18px): landing section heads, every `h2`, every `h3`; panel titles ("Skor", "Pick'em", "Mappool").
-- **Names** (Hecate, never under 14px): team names (fixture rows at 18px, cards, bracket cards, the score sheet, pick'em, stats, the overlay), player names (chips, room slots, the score sheet, lobbies, standings, chat senders, the overlay), staff names, stage names (the stage track and tabs, the stages editor), team monograms, and map names ("Artist – Title", with the difficulty when it sits in the same line, at 14–16px; the overlay's pills and marquee). A difficulty or mapper on its own meta line stays Helvetica. A name that is part of a sentence or a meta line ("Sarma Dolma seçti", "Quarterfinals · Bo9") stays in that line's face.
-- **Score** (Helvetica Neue Condensed 600 / 800 winner, 30px; 24px in narrow rows): the score halves of a fixture row and pick'em row, the score sheet's team totals.
+- **Names** (Hecate, never under 14px): team names (fixture rows at 18px, cards, bracket cards, the score sheet, pick'em, stats, the overlay), player names (chips, room slots, the score sheet, lobbies, standings, chat senders, the overlay), staff names, stage names (the stage track and tabs, the stages editor), team monograms, and map names ("Artist – Title", with the difficulty when it sits in the same line, at 14–16px; the overlay's pills and marquee). A difficulty or mapper on its own meta line stays Arial. A name that is part of a sentence or a meta line ("Sarma Dolma seçti", "Quarterfinals · Bo9") stays in that line's face.
+- **Score** (Arial Narrow 600 / 800 winner, 30px; 24px in narrow rows): the score halves of a fixture row and pick'em row, the score sheet's team totals.
 - **Match code** (Hecate, 14–30px): W12, L3 wherever a match is named, in its side's colour (winners frost, losers red); the colour, not weight, tells them apart.
-- **Figure** (Helvetica Neue Condensed, 600–800, 14–30px, tabular): match times, countdowns, clocks, Bo labels, chips, table values, team values, ranks, counts, percentages, ids. The `.num` utility applies it inline.
-- **Wide** (Helvetica Neue Extended, 300 and 500–600): the overlay's scores, ranks, codes, slot labels and the line under a masthead.
-- **Body** (Helvetica Neue 400, 16px, line-height 1.5): reading text; the landing lead line is 18px muted and caps at 72ch.
-- **Control** (Helvetica Neue 500–600, 14px; 13px small): buttons, inputs (top-bar buttons excepted).
-- **Label** (Helvetica Neue 600, 12px): badges, small meta.
+- **Figure** (Arial Narrow, 600–800, 14–30px, tabular): match times, countdowns, clocks, Bo labels, chips, table values, team values, ranks, counts, percentages, ids. The `.num` utility applies it inline.
+- **Wide** (Arial, 300 and 500–600): the overlay's scores, ranks, codes, slot labels and the line under a masthead.
+- **Body** (Arial 400, 16px, line-height 1.5): reading text; the landing lead line is 18px muted and caps at 72ch.
+- **Control** (Arial 500–600, 14px; 13px small): buttons, inputs (top-bar buttons excepted).
+- **Label** (Arial 600, 12px): badges, small meta.
 
-**The Naming Rule.** Hecate is for what something is called; Helvetica is for everything said about it. Never set a quantity in Hecate (a score, time, count or value), and never set a title, a match code, a team, a player, a stage or a map standing on its own in Helvetica. A match code is the match's name, so it is Hecate though it holds a number. One exception: on the public Mappool page the slot labels (NM1, HD2…) are Hecate, as the categories' own headings are; everywhere else a slot label is a figure.
+**The Naming Rule.** Hecate is for what something is called; Arial is for everything said about it. Never set a quantity in Hecate (a score, time, count or value), and never set a title, a match code, a team, a player, a stage or a map standing on its own in Arial. A match code is the match's name, so it is Hecate though it holds a number. One exception: on the public Mappool page the slot labels (NM1, HD2…) are Hecate, as the categories' own headings are; everywhere else a slot label is a figure.
 
-**The Size Floor.** Hecate's hairlines need room: a name is never set under 14px, and small Hecate names are one step larger than the Helvetica text beside them.
+**The Size Floor.** Hecate's hairlines need room: a name is never set under 14px, and small Hecate names are one step larger than the Arial text beside them.
 
 ## Layout
 
@@ -394,7 +394,7 @@ The stages in play order as a horizontal strip of 3px top rules: done in muted, 
 
 - **Do** reference role tokens from `frontend/src/styles/tokens.css` for every colour, size, radius and timing.
 - **Do** take the palette from the designers' banner and swap it by changing values in `tokens.css` while keeping role names; re-export the assets per `frontend/src/assets/README.md`.
-- **Do** set titles, stage names, team names, player names, map names, match codes and the top bar in Hecate Display, and every score, time, countdown and value in condensed Helvetica Neue with tabular figures.
+- **Do** set titles, stage names, team names, player names, map names, match codes and the top bar in Hecate Display, and every score, time, countdown and value in Arial Narrow with tabular figures.
 - **Do** keep Hecate's italic for the banner's line.
 - **Do** group public content with a heavy rule under headings and over blocks, and hairlines between rows.
 - **Do** show both team colours in every head-to-head: team 1 blue, team 2 red.
