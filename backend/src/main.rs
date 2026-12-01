@@ -202,6 +202,7 @@ async fn main() {
         .merge(handlers::rules::routes())
         .merge(handlers::seeding::routes())
         .merge(handlers::stages::routes())
+        .merge(handlers::stats::routes())
         .merge(handlers::notifications::routes())
         .merge(handlers::pickem::routes())
         .merge(handlers::irc::routes())
@@ -214,43 +215,28 @@ async fn main() {
         api = api.merge(handlers::dev::routes());
     }
     if !config.rate_limit {
-        tracing::warn!(
-            "RATE_LIMIT is off: the public routes and the frontend take requests at any rate"
-        );
+        tracing::warn!("RATE_LIMIT is off: the backend takes requests at any rate");
     }
-
-    // What anyone can read without signing in, the only API routes with a rate limit.
-    let mut public = Router::new()
-        .merge(handlers::user::public_routes())
-        .merge(handlers::mappool::public_routes())
-        .merge(handlers::matches::public_routes())
-        .merge(handlers::bracket::public_routes())
-        .merge(handlers::referee::public_routes())
-        .merge(handlers::rules::public_routes())
-        .merge(handlers::stages::public_routes())
-        .merge(handlers::stats::public_routes())
-        .merge(handlers::pickem::public_routes())
-        .merge(handlers::team::public_routes());
-    if config.rate_limit {
-        public = public.layer(rate_limit::public_layer());
-    }
-    let api = api.nest("/public", public);
 
     // Each part answers its own unknown paths, so only what's left over reaches the
     // frontend below: an API caller gets a not_found error, never the app's HTML.
-    // (The rate limit is inside CORS, so a refusal still carries its headers, and
-    // preflights aren't counted.)
     let mut app = Router::new()
         .nest("/auth", handlers::auth::routes().fallback(not_found))
-        .nest("/api", api.fallback(not_found))
-        .layer(cors)
-        .with_state(state);
+        .nest("/api", api.fallback(not_found));
+    // Inside CORS, so a refusal still carries its headers and preflights aren't counted.
+    if config.rate_limit {
+        app = app.layer(rate_limit::api_layer(config.client_ip_header()));
+    }
+    let mut app = app.layer(cors).with_state(state);
 
     // Serves the built frontend (see STATIC_DIR) when present, so a single container can
     // host both.
     let static_dir = Path::new(&config.static_dir);
     if static_dir.join("index.html").exists() {
-        app = serve_frontend(app, static_dir, config.rate_limit);
+        let limit = config
+            .rate_limit
+            .then(|| rate_limit::frontend_layer(config.client_ip_header()));
+        app = serve_frontend(app, static_dir, limit);
     }
 
     // Responses are compressed here unless a reverse proxy in front does it; a WebSocket
@@ -333,9 +319,9 @@ async fn not_found() -> error::AppError {
 // file names carry a hash of their contents, so a file found in /assets never changes and
 // browsers may keep it for a year without asking again. Everything else keeps its name
 // across deploys, so browsers check it each time (a 304 when it's unchanged): a stale
-// index.html would point at build files the new deploy no longer has. With
-// `rate_limit`, all of it shares the frontend's (loose) rate limit.
-fn serve_frontend(app: Router, static_dir: &Path, rate_limit: bool) -> Router {
+// index.html would point at build files the new deploy no longer has. With a `limit`,
+// all of it shares the frontend's (loose) rate limit.
+fn serve_frontend(app: Router, static_dir: &Path, limit: Option<rate_limit::Layer>) -> Router {
     let assets = SetResponseHeader::overriding(
         ServeDir::new(static_dir.join("assets")),
         header::CACHE_CONTROL,
@@ -349,10 +335,9 @@ fn serve_frontend(app: Router, static_dir: &Path, rate_limit: bool) -> Router {
     let frontend = Router::new()
         .nest_service("/assets", assets)
         .fallback_service(pages);
-    if rate_limit {
-        app.merge(frontend.layer(rate_limit::frontend_layer()))
-    } else {
-        app.merge(frontend)
+    match limit {
+        Some(limit) => app.merge(frontend.layer(limit)),
+        None => app.merge(frontend),
     }
 }
 
@@ -427,7 +412,7 @@ mod tests {
         let app = serve_frontend(
             Router::new().nest("/api", api.fallback(not_found)),
             static_dir,
-            true,
+            Some(crate::rate_limit::frontend_layer(None)),
         );
         security_headers(app, true)
     }
@@ -533,8 +518,8 @@ mod tests {
         std::fs::remove_dir_all(&dir).ok();
     }
 
-    // The frontend's limit covers its pages and files, one bucket for both, but not the
-    // API's own routes.
+    // The frontend's limit covers its pages and files, one bucket for both, apart from
+    // the API's (which has its own, in main()).
     #[tokio::test]
     async fn the_frontend_has_its_own_rate_limit() {
         let dir = std::env::temp_dir().join(format!("spa-limit-test-{}", std::process::id()));

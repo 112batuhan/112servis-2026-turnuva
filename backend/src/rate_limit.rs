@@ -1,8 +1,9 @@
 //! Rate limits, with `tower_governor`, one bucket per client address:
 //!
-//! - `public_layer()` on `/api/public/*`, the routes anyone can read without signing in
-//!   (each handler module's `public_routes()`), where each request costs a database read.
-//!   Staff and players' own routes aren't limited.
+//! - `api_layer()` on all of `/api` and `/auth`, staff routes included: every request
+//!   there with a session cookie, even a made-up one, costs a database read before the
+//!   route can turn it away. Staff come nowhere near it (the busiest staff page polls
+//!   every 5 s); a WebSocket counts once, when it opens.
 //! - `frontend_layer()` on the built frontend's files, much looser: they're cheap to
 //!   serve and a page load fetches many of them, so it only stops a script looping on the
 //!   site. A flood is for whatever sits in front of the server to stop.
@@ -12,9 +13,10 @@
 //! carriers' NAT). An empty bucket answers `general.too_many_requests` (429) with
 //! `Retry-After`.
 //!
-//! The address is the connection's (the backend isn't behind a reverse proxy; behind one
-//! it would be the proxy's for everyone). An IPv6 address counts by its /64, since one
-//! machine usually holds a whole /64.
+//! The address is the one in `CLIENT_IP_HEADER` when that's set (Railway's edge proxy
+//! writes the visitor's into `X-Real-IP`), else the connection's, which behind a proxy is
+//! the proxy's for everyone. An IPv6 address counts by its /64, since one machine usually
+//! holds a whole /64.
 
 use std::{
     net::{IpAddr, Ipv6Addr, SocketAddr},
@@ -25,7 +27,7 @@ use std::{
 use axum::{
     body::Body,
     extract::ConnectInfo,
-    http::{header, HeaderValue, Request},
+    http::{header, HeaderName, HeaderValue, Request},
     response::{IntoResponse, Response},
 };
 use governor::middleware::NoOpMiddleware;
@@ -42,8 +44,8 @@ struct Limit {
     refill_every: Duration,
 }
 
-// The public routes: 300 at once, then 10 a second.
-const PUBLIC: Limit = Limit {
+// /api and /auth: 300 at once, then 10 a second.
+const API: Limit = Limit {
     burst: 300,
     refill_every: Duration::from_millis(100),
 };
@@ -59,22 +61,22 @@ const FORGET_EVERY: Duration = Duration::from_secs(60);
 
 pub type Layer = GovernorLayer<ClientIp, NoOpMiddleware, Body>;
 
-/// The layer for `/api/public/*`.
-pub fn public_layer() -> Layer {
-    layer(PUBLIC, "public rate limit cleanup")
+/// The layer for `/api` and `/auth`. `client_ip_header` is CLIENT_IP_HEADER.
+pub fn api_layer(client_ip_header: Option<HeaderName>) -> Layer {
+    layer(API, client_ip_header, "api rate limit cleanup")
 }
 
 /// The layer for the built frontend's files.
-pub fn frontend_layer() -> Layer {
-    layer(FRONTEND, "frontend rate limit cleanup")
+pub fn frontend_layer(client_ip_header: Option<HeaderName>) -> Layer {
+    layer(FRONTEND, client_ip_header, "frontend rate limit cleanup")
 }
 
 // A layer with its own buckets (its clones share them), and the task that forgets idle
 // addresses.
-fn layer(limit: Limit, cleanup: &'static str) -> Layer {
+fn layer(limit: Limit, header: Option<HeaderName>, cleanup: &'static str) -> Layer {
     let config = Arc::new(
         GovernorConfigBuilder::default()
-            .key_extractor(ClientIp)
+            .key_extractor(ClientIp { header })
             .period(limit.refill_every)
             .burst_size(limit.burst)
             .finish()
@@ -95,22 +97,33 @@ fn layer(limit: Limit, cleanup: &'static str) -> Layer {
     GovernorLayer::new(config).error_handler(refusal)
 }
 
-/// Keys a request by its connection's address, an IPv6 one by its /64. axum::serve in
-/// main.rs always gives the address; requests without one (tests calling the router
-/// directly) share one bucket.
-#[derive(Debug, Clone, Copy)]
-pub struct ClientIp;
+/// Keys a request by the address in `header` (the last one, for a list), or without
+/// one (or with no address in it) by its connection's; an IPv6 address by its /64.
+/// axum::serve in main.rs always gives the connection's address; requests without one
+/// (tests calling the router directly) share one bucket.
+#[derive(Debug, Clone)]
+pub struct ClientIp {
+    header: Option<HeaderName>,
+}
 
 impl KeyExtractor for ClientIp {
     type Key = IpAddr;
 
     fn extract<T>(&self, request: &Request<T>) -> Result<IpAddr, GovernorError> {
-        Ok(request
-            .extensions()
-            .get::<ConnectInfo<SocketAddr>>()
-            .map_or(IpAddr::from([0, 0, 0, 0]), |ConnectInfo(addr)| {
-                key(addr.ip())
-            }))
+        let from_header = self
+            .header
+            .as_ref()
+            .and_then(|name| request.headers().get(name))
+            .and_then(|value| value.to_str().ok())
+            .and_then(|value| value.rsplit(',').next())
+            .and_then(|last| last.trim().parse::<IpAddr>().ok());
+        let ip = from_header.or_else(|| {
+            request
+                .extensions()
+                .get::<ConnectInfo<SocketAddr>>()
+                .map(|ConnectInfo(addr)| addr.ip())
+        });
+        Ok(ip.map_or(IpAddr::from([0, 0, 0, 0]), key))
     }
 }
 
@@ -150,12 +163,12 @@ mod tests {
     use axum::{http::StatusCode, routing::get, Router};
     use tower::ServiceExt;
 
-    const BURST: u32 = PUBLIC.burst;
+    const BURST: u32 = API.burst;
 
     fn app() -> Router {
         Router::new()
             .route("/ping", get(|| async { "pong" }))
-            .layer(public_layer())
+            .layer(api_layer(None))
     }
 
     fn request(peer: [u8; 4]) -> Request<Body> {
@@ -164,6 +177,39 @@ mod tests {
             .extensions_mut()
             .insert(ConnectInfo(SocketAddr::from((peer, 4000))));
         request
+    }
+
+    fn with_header(value: Option<&str>, peer: [u8; 4]) -> Request<()> {
+        let mut request = Request::get("/ping");
+        if let Some(value) = value {
+            request = request.header("x-real-ip", value);
+        }
+        let mut request = request.body(()).unwrap();
+        request
+            .extensions_mut()
+            .insert(ConnectInfo(SocketAddr::from((peer, 4000))));
+        request
+    }
+
+    #[test]
+    fn the_address_comes_from_the_header_only_when_set() {
+        let peer = [10, 0, 0, 1];
+        let direct = ClientIp { header: None };
+        let proxied = ClientIp {
+            header: Some(HeaderName::from_static("x-real-ip")),
+        };
+        let from =
+            |extractor: &ClientIp, value| extractor.extract(&with_header(value, peer)).unwrap();
+        assert_eq!(from(&direct, Some("1.2.3.4")), IpAddr::from(peer));
+        assert_eq!(from(&proxied, Some("1.2.3.4")), IpAddr::from([1, 2, 3, 4]));
+        // A list's last entry, which the nearest proxy added.
+        assert_eq!(
+            from(&proxied, Some("9.9.9.9, 1.2.3.4")),
+            IpAddr::from([1, 2, 3, 4])
+        );
+        // Without it, or with no address in it, the connection's.
+        assert_eq!(from(&proxied, None), IpAddr::from(peer));
+        assert_eq!(from(&proxied, Some("nonsense")), IpAddr::from(peer));
     }
 
     #[test]

@@ -9,12 +9,9 @@ use crate::{
 
 // Routes under the `/api` nest.
 pub fn routes() -> Router<AppState> {
-    Router::new().route("/me", get(me))
-}
-
-// Served under /api/public, to anyone and behind the rate limit (main.rs).
-pub fn public_routes() -> Router<AppState> {
-    Router::new().route("/staff", get(list_public_staff))
+    Router::new()
+        .route("/me", get(me))
+        .route("/public/staff", get(list_public_staff))
 }
 
 // GET /api/me — returns the caller's profile.

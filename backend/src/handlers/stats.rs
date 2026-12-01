@@ -24,12 +24,11 @@ use crate::{
     AppState,
 };
 
-// Served under /api/public, to anyone and behind the rate limit (main.rs).
-pub fn public_routes() -> Router<AppState> {
+pub fn routes() -> Router<AppState> {
     Router::new()
-        .route("/stats", get(list_stage_activity))
-        .route("/stats/{id}", get(get_stage_stats))
-        .route("/qualifier-places", get(list_qualifier_places))
+        .route("/public/stats", get(list_stage_activity))
+        .route("/public/stats/{id}", get(get_stage_stats))
+        .route("/public/qualifier-places", get(list_qualifier_places))
 }
 
 // The stats cache's key for the qualifier places (the nil id holds the stage activity;

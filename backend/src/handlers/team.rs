@@ -47,18 +47,13 @@ pub fn routes() -> Router<AppState> {
         .route("/invites", post(send_invite))
         .route("/invites/{id}", delete(delete_invite))
         .route("/invites/{id}/accept", post(accept_invite))
+        .route("/public/teams", get(list_public_teams))
+        .route("/public/teams/{id}/banner", get(team_banner))
         .route("/teams", get(list_teams))
         .route("/teams/{id}", patch(rename_team).delete(disband_team))
         .route("/teams/{id}/banner", delete(remove_team_banner))
         .route("/ranks/refresh", post(refresh_ranks))
         .route("/settings/teams-frozen", put(set_teams_frozen))
-}
-
-// Served under /api/public, to anyone and behind the rate limit (main.rs).
-pub fn public_routes() -> Router<AppState> {
-    Router::new()
-        .route("/teams", get(list_public_teams))
-        .route("/teams/{id}/banner", get(team_banner))
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]

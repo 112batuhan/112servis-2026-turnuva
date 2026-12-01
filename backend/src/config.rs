@@ -68,11 +68,19 @@ pub struct Config {
     #[arg(long, env = "DEV_LOGIN", default_value_t = false, action = clap::ArgAction::Set)]
     pub dev_login: bool,
 
-    /// Limits how fast one address may read /api/public/* and, much more loosely, the
-    /// built frontend's files (rate_limit.rs). On unless set to false (e.g. for a load
-    /// test).
+    /// Limits how fast one address may call /api and /auth and, much more loosely, fetch
+    /// the built frontend's files (rate_limit.rs). On unless set to false (e.g. for a
+    /// load test).
     #[arg(long, env = "RATE_LIMIT", default_value_t = true, action = clap::ArgAction::Set)]
     pub rate_limit: bool,
+
+    /// Behind a reverse proxy, the header it puts the visitor's address in (X-Real-IP on
+    /// Railway); a list's last entry counts. Unset, the connection's address counts,
+    /// which behind a proxy is the proxy's, so every visitor would share one limit. Set
+    /// it only when the backend can't be reached except through the proxy, or anyone
+    /// could send the header and pick their address.
+    #[arg(long, env = "CLIENT_IP_HEADER")]
+    pub client_ip_header: Option<String>,
 }
 
 /// The tournament server's Discord bot. It runs only when both are set; everything it
@@ -168,5 +176,16 @@ impl Config {
     /// method so `frontend_url` stays the single source of truth.
     pub fn secure_cookies(&self) -> bool {
         self.frontend_url.starts_with("https://")
+    }
+
+    /// CLIENT_IP_HEADER as a header name, if it's set. One that can't be a header name
+    /// stops the server rather than leaving every visitor on the proxy's one limit.
+    pub fn client_ip_header(&self) -> Option<axum::http::HeaderName> {
+        let name = set(&self.client_ip_header)?;
+        Some(
+            name.trim()
+                .parse()
+                .expect("CLIENT_IP_HEADER isn't a valid header name"),
+        )
     }
 }

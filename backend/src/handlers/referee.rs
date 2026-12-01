@@ -47,13 +47,8 @@ pub fn routes() -> Router<AppState> {
         .route("/matches/{id}/osu-sync", post(mark_osu_synced))
         .route("/matches/{id}/next-pick", put(set_next_pick))
         .route("/matches/{id}/ignored-maps", put(set_ignored_map))
-}
-
-// Served under /api/public, to anyone and behind the rate limit (main.rs).
-pub fn public_routes() -> Router<AppState> {
-    Router::new()
-        .route("/matches/{id}", get(get_public_match))
-        .route("/matches/{id}/chat", get(get_public_chat))
+        .route("/public/matches/{id}", get(get_public_match))
+        .route("/public/matches/{id}/chat", get(get_public_chat))
 }
 
 #[derive(Debug, Serialize)]

@@ -45,11 +45,7 @@ pub fn routes() -> Router<AppState> {
         .route("/mappool/maps/{id}", patch(move_map).delete(delete_map))
         .route("/mappool/maps/{id}/notes", patch(update_map_notes))
         .route("/mappool/maps/{id}/stats", post(recompute_map_stats))
-}
-
-// Served under /api/public, to anyone and behind the rate limit (main.rs).
-pub fn public_routes() -> Router<AppState> {
-    Router::new().route("/mappool/stages/{id}", get(get_public_stage))
+        .route("/public/mappool/stages/{id}", get(get_public_stage))
 }
 
 // Every authed map pool endpoint that changes something requires the map_pooler role
