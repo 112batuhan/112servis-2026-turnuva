@@ -308,3 +308,7 @@
 .my-team h2 .my-team-label {
   font-size: inherit;
 }
+
+.landing-time-note {
+  margin-top: var(--space-3);
+}

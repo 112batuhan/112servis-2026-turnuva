@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { Countdown } from "../../../components/Countdown";
 import { DiscordMention } from "../../../components/DiscordMention";
 import { ErrorAlert } from "../../../components/ErrorAlert";
+import { LocalTimeNote } from "../../../components/LocalTimeNote";
 import { LiveMark } from "../../../components/LiveMark";
 import { TeamCard } from "../../../components/TeamCard";
 import { normalizeName, type SlotTeam } from "../../../lib/bancho";
@@ -136,6 +137,7 @@ function MatchView({ matchId }: { matchId: string }) {
             <span className="match-done">{match.forfeit_slot ? "Hükmen bitti" : "Bitti"}</span>
           )
         )}
+        {match.starts_at && <LocalTimeNote subject="saatler" className="match-time-note" />}
       </header>
 
       <div className="referee-bar" ref={barRef}>

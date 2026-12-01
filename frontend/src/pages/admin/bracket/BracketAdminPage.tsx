@@ -19,6 +19,7 @@ import {
 } from "../../../components/bracket/BracketViewTabs";
 import { RefereeRoomLink } from "../../../components/bracket/RefereeRoomLink";
 import { ErrorAlert } from "../../../components/ErrorAlert";
+import { LocalTimeNote } from "../../../components/LocalTimeNote";
 import {
   currentStageId,
   firstFreeSpot,
@@ -163,6 +164,7 @@ export function BracketAdminPage() {
             )}
           </div>
         )}
+        {data && <LocalTimeNote />}
       </div>
       <ErrorAlert message={error} onDismiss={() => setError(null)} />
       {!data && !error && <p className="status">Yükleniyor…</p>}

@@ -9,6 +9,7 @@ import type { BracketMatch, PublicBracket, PublicQualifiers, PublicStage } from 
 import { useAuth } from "../../auth/AuthContext";
 import { canPlay } from "../../auth/roles";
 import { Countdown } from "../../components/Countdown";
+import { LocalTimeNote } from "../../components/LocalTimeNote";
 import { FixtureRow } from "../../components/FixtureRow";
 import { StageTabs, type StageMark } from "../../components/StageTabs";
 import {
@@ -260,6 +261,9 @@ export function LandingPage() {
                   ? "Bracket maçları henüz açıklanmadı."
                   : "Planlanmış maç kalmadı."}
               </p>
+            )}
+            {(upcoming.length > 0 || openLobbies.length > 0) && (
+              <LocalTimeNote subject="saatler" className="landing-time-note" />
             )}
           </section>
 

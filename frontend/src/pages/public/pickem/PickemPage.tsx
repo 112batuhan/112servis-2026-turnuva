@@ -13,6 +13,7 @@ import { useAuth } from "../../../auth/AuthContext";
 import { Countdown } from "../../../components/Countdown";
 import { useLinkedMatch } from "../../../components/bracket/BracketViewTabs";
 import { ErrorAlert } from "../../../components/ErrorAlert";
+import { LocalTimeNote } from "../../../components/LocalTimeNote";
 import { StageTabs, type StageMark } from "../../../components/StageTabs";
 import { PickemPotentials } from "../../../components/pickem/PickemPotentials";
 import { PickemRow } from "../../../components/pickem/PickemRow";
@@ -137,6 +138,7 @@ export function PickemPage() {
             </button>
           </div>
         )}
+        {stages.length > 0 && <LocalTimeNote />}
       </div>
       <ErrorAlert message={data.error} onDismiss={data.clearError} />
 

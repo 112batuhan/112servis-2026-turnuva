@@ -24,6 +24,12 @@ const ICONS = {
   chevronLeft: <path d="M15 18l-6-6 6-6" />,
   chevronRight: <path d="M9 18l6-6-6-6" />,
   chevronDown: <path d="M6 9l6 6 6-6" />,
+  clock: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
+    </>
+  ),
   close: <path d="M18 6 6 18M6 6l12 12" />,
   // Discord's own mark, so it's filled where the rest are strokes.
   discord: (

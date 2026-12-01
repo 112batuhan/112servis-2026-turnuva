@@ -22,6 +22,7 @@ import { hasRole } from "../../auth/roles";
 import { DiscordMention } from "../../components/DiscordMention";
 import { EditableNote } from "../../components/EditableNote";
 import { ErrorAlert } from "../../components/ErrorAlert";
+import { LocalTimeNote } from "../../components/LocalTimeNote";
 import { Icon } from "../../components/Icon";
 import { IconButton } from "../../components/IconButton";
 import { LobbyCard } from "../../components/LobbyCard";
@@ -156,6 +157,7 @@ export function QualifiersAdminPage() {
             )}
           </div>
         )}
+        {data && <LocalTimeNote subject="lobi saatleri" />}
       </div>
       <ErrorAlert message={error} onDismiss={() => setError(null)} />
       {!data && !error && <p className="status">Yükleniyor…</p>}

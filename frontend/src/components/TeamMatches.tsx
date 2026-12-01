@@ -15,6 +15,7 @@ import {
 import { useLiveBracket } from "../live/LiveContext";
 import { isAdminPath } from "../lib/adminTabs";
 import { FixtureRow } from "./FixtureRow";
+import { LocalTimeNote } from "./LocalTimeNote";
 import "./TeamMatches.css";
 
 /**
@@ -22,7 +23,14 @@ import "./TeamMatches.css";
  * match's public page (the bracket's grid while it waits for a team), or from an admin page to the
  * admin bracket with that match selected. Loads the public bracket when it mounts, so it's fresh every time it's opened.
  */
-export function TeamMatches({ teamId }: { teamId: string }) {
+export function TeamMatches({
+  teamId,
+  timeNote = true,
+}: {
+  teamId: string;
+  /** Says under the list that its times are local; off where the page already says so. */
+  timeNote?: boolean;
+}) {
   const [data, setData] = useState<PublicBracket | null>(null);
   const [error, setError] = useState<string | null>(null);
   const admin = isAdminPath(useLocation().pathname);
@@ -93,6 +101,7 @@ export function TeamMatches({ teamId }: { teamId: string }) {
           </ul>
         )}
       </section>
+      {timeNote && (next || played.length > 0) && <LocalTimeNote />}
     </div>
   );
 }
