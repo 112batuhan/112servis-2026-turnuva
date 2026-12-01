@@ -35,7 +35,6 @@ use crate::{
 // member can see the staff view, and any referee (or host) can run each match.
 pub fn routes() -> Router<AppState> {
     Router::new()
-        .route("/public/qualifiers", get(list_public_lobbies))
         .route("/me/qualifier", put(join_lobby).delete(leave_lobby))
         .route("/qualifiers", get(list_lobbies).post(create_lobby))
         .route(
@@ -53,6 +52,12 @@ pub fn routes() -> Router<AppState> {
         .route("/matches/{id}/notes", put(set_notes))
         .route("/matches/{id}/conclude", post(conclude))
         .route("/matches/{id}/reopen", post(reopen))
+}
+
+// Served under /api/public, to anyone and behind the rate limit (main.rs).
+pub fn public_routes() -> Router<AppState> {
+    Router::new()
+        .route("/qualifiers", get(list_public_lobbies))
 }
 
 // The most teams a qualifier lobby holds.

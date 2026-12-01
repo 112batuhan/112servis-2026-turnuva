@@ -11,6 +11,7 @@ export const ERROR_TEXT = {
     osu_api_unreachable: "osu! API'sine ulaşılamadı.",
     osu_api_bad_response: "osu! API'sinin cevabı okunamadı.",
     internal: "Sunucuda bir hata oluştu.",
+    too_many_requests: "Çok fazla istek gönderildi; biraz bekleyip tekrar dene.",
   },
   auth: {
     unauthenticated: "Oturumun sona erdi; yeniden giriş yap.",

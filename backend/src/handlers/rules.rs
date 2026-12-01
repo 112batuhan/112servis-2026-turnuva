@@ -22,8 +22,13 @@ const MAX_LENGTH: usize = 100_000;
 // Routes under the `/api` nest.
 pub fn routes() -> Router<AppState> {
     Router::new()
-        .route("/public/rules", get(get_rules))
         .route("/rules", put(save_rules))
+}
+
+// Served under /api/public, to anyone and behind the rate limit (main.rs).
+pub fn public_routes() -> Router<AppState> {
+    Router::new()
+        .route("/rules", get(get_rules))
 }
 
 // GET /api/public/rules — the rules as BBCode; the page renders it.

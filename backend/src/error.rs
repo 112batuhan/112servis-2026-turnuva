@@ -215,12 +215,15 @@ pub enum GeneralError {
     OsuApiBadResponse,
     #[error("internal server error")]
     Internal,
+    #[error("too many requests, slow down")]
+    TooManyRequests,
 }
 
 impl GeneralError {
     fn status(self) -> StatusCode {
         match self {
             Self::NotFound | Self::BeatmapNotFound => StatusCode::NOT_FOUND,
+            Self::TooManyRequests => StatusCode::TOO_MANY_REQUESTS,
             Self::Internal => StatusCode::INTERNAL_SERVER_ERROR,
             Self::OsuApiUnreachable | Self::OsuApiBadResponse => StatusCode::BAD_GATEWAY,
         }

@@ -28,10 +28,15 @@ use crate::{
 // Discord account, and only hosts open or lock a stage by hand.
 pub fn routes() -> Router<AppState> {
     Router::new()
-        .route("/public/pickem", get(overview))
-        .route("/public/pickem/matches/{id}", get(match_pickem))
         .route("/pickem/{match_id}", put(predict).delete(withdraw))
         .route("/stages/{id}/pickem", put(set_mode))
+}
+
+// Served under /api/public, to anyone and behind the rate limit (main.rs).
+pub fn public_routes() -> Router<AppState> {
+    Router::new()
+        .route("/pickem", get(overview))
+        .route("/pickem/matches/{id}", get(match_pickem))
 }
 
 // Everything the pick'em is worked out from, read at once. The windows follow the

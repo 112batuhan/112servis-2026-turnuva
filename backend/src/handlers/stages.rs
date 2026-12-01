@@ -33,7 +33,12 @@ pub fn routes() -> Router<AppState> {
         .route("/stages/{id}/abbreviation", put(set_stage_abbreviation))
         .route("/stages/{id}/best-of", put(set_stage_best_of))
         .route("/stages/{id}/draft-order", put(set_stage_draft_order))
-        .route("/public/stages", get(list_public_stages))
+}
+
+// Served under /api/public, to anyone and behind the rate limit (main.rs).
+pub fn public_routes() -> Router<AppState> {
+    Router::new()
+        .route("/stages", get(list_public_stages))
 }
 
 // GET /api/stages — every stage, published or not; readable by whoever may view the

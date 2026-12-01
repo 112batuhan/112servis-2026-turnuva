@@ -41,7 +41,6 @@ use crate::{
 // through the shared `/api/matches/:id/*` routes, and streamers sign up to stream them.
 pub fn routes() -> Router<AppState> {
     Router::new()
-        .route("/public/bracket", get(list_public_bracket))
         .route(
             "/bracket",
             get(list_bracket).post(create_match).delete(remove_bracket),
@@ -65,6 +64,12 @@ pub fn routes() -> Router<AppState> {
         )
         .route("/bracket/{id}/streamer", put(set_streamer))
         .route("/streamers", get(list_streamers))
+}
+
+// Served under /api/public, to anyone and behind the rate limit (main.rs).
+pub fn public_routes() -> Router<AppState> {
+    Router::new()
+        .route("/bracket", get(list_public_bracket))
 }
 
 const RESULT_NOTE_MAX: usize = 200;
