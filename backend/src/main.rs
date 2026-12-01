@@ -15,6 +15,7 @@ mod mods;
 mod osu_api;
 mod pickem;
 mod potentials;
+mod preview;
 mod rank_refresh;
 mod rate_limit;
 mod role;
@@ -31,6 +32,7 @@ mod views;
 
 use axum::{
     http::{header, HeaderValue, StatusCode},
+    routing::get,
     Router,
 };
 use clap::Parser;
@@ -51,7 +53,7 @@ use tower_http::{
         CompressionLayer,
     },
     cors::CorsLayer,
-    services::{ServeDir, ServeFile},
+    services::ServeDir,
     set_header::{SetResponseHeader, SetResponseHeaderLayer},
     trace::{DefaultMakeSpan, DefaultOnResponse, TraceLayer},
 };
@@ -227,16 +229,18 @@ async fn main() {
     if config.rate_limit {
         app = app.layer(rate_limit::api_layer(config.client_ip_header()));
     }
+    let db = state.db.clone();
     let mut app = app.layer(cors).with_state(state);
 
     // Serves the built frontend (see STATIC_DIR) when present, so a single container can
     // host both.
     let static_dir = Path::new(&config.static_dir);
-    if static_dir.join("index.html").exists() {
+    if let Ok(index) = std::fs::read_to_string(static_dir.join("index.html")) {
         let limit = config
             .rate_limit
             .then(|| rate_limit::frontend_layer(config.client_ip_header()));
-        app = serve_frontend(app, static_dir, limit);
+        let pages = preview::Pages::new(&index, &config.frontend_url, db);
+        app = serve_frontend(app, static_dir, Arc::new(pages), limit);
     }
 
     // Responses are compressed here unless a reverse proxy in front does it; a WebSocket
@@ -315,26 +319,37 @@ async fn not_found() -> error::AppError {
 // The built frontend, behind the backend's own routes. /assets holds the build's hashed
 // files, where a missing one is a real 404. Every other path is a file from public/ or
 // one of the app's pages, which the frontend's router draws, so it gets index.html with
-// a 200 (search engines and link previews take a 404 for a missing page). The build's
-// file names carry a hash of their contents, so a file found in /assets never changes and
-// browsers may keep it for a year without asking again. Everything else keeps its name
-// across deploys, so browsers check it each time (a 304 when it's unchanged): a stale
-// index.html would point at build files the new deploy no longer has. With a `limit`,
+// a 200 (search engines and link previews take a 404 for a missing page) and the page's
+// link preview tags (`pages`). The build's file names carry a hash of their contents, so
+// a file found in /assets never changes and browsers may keep it for a year without
+// asking again. Everything else keeps its name across deploys, so browsers check it each
+// time (a public/ file gets a 304 when it's unchanged): a stale index.html would point at
+// build files the new deploy no longer has. With a `limit`,
 // all of it shares the frontend's (loose) rate limit.
-fn serve_frontend(app: Router, static_dir: &Path, limit: Option<rate_limit::Layer>) -> Router {
+fn serve_frontend(
+    app: Router,
+    static_dir: &Path,
+    pages: Arc<preview::Pages>,
+    limit: Option<rate_limit::Layer>,
+) -> Router {
     let assets = SetResponseHeader::overriding(
         ServeDir::new(static_dir.join("assets")),
         header::CACHE_CONTROL,
         cache_hashed_file,
     );
-    let pages = SetResponseHeader::overriding(
-        ServeDir::new(static_dir).fallback(ServeFile::new(static_dir.join("index.html"))),
+    // index.html with the page's link preview (preview.rs), never the file as it is.
+    let page = get(preview::page).with_state(pages);
+    let files = SetResponseHeader::overriding(
+        ServeDir::new(static_dir)
+            .append_index_html_on_directories(false)
+            .fallback(page.clone()),
         header::CACHE_CONTROL,
         HeaderValue::from_static("no-cache"),
     );
     let frontend = Router::new()
+        .route("/", page)
         .nest_service("/assets", assets)
-        .fallback_service(pages);
+        .fallback_service(files);
     match limit {
         Some(limit) => app.merge(frontend.layer(limit)),
         None => app.merge(frontend),
@@ -409,9 +424,16 @@ mod tests {
     // The real wiring: a backend part with its own fallback, then the frontend.
     fn app(static_dir: &std::path::Path) -> Router {
         let api = Router::new().route("/ping", get(|| async { "pong" }));
+        let index = std::fs::read_to_string(static_dir.join("index.html")).unwrap();
+        // Never connected: no test here asks for a match that's there.
+        let db = sqlx::postgres::PgPoolOptions::new()
+            .connect_lazy("postgres://localhost/unused")
+            .unwrap();
+        let pages = crate::preview::Pages::new(&index, "https://example.com", db);
         let app = serve_frontend(
             Router::new().nest("/api", api.fallback(not_found)),
             static_dir,
+            std::sync::Arc::new(pages),
             Some(crate::rate_limit::frontend_layer(None)),
         );
         security_headers(app, true)
@@ -514,6 +536,40 @@ mod tests {
         assert!(!headers(&app, "/assets/old.js")
             .await
             .contains_key(header::CACHE_CONTROL));
+
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    // Pages carry the link preview in their head; files are served as they are.
+    #[tokio::test]
+    async fn pages_carry_the_link_preview() {
+        let dir = std::env::temp_dir().join(format!("spa-preview-test-{}", std::process::id()));
+        std::fs::create_dir_all(dir.join("assets")).unwrap();
+        let index = "<html>
+  <head>
+    <title>Site</title>
+  </head>
+  <body><div id=root></div></body>
+</html>
+";
+        std::fs::write(dir.join("index.html"), index).unwrap();
+        std::fs::write(dir.join("preview.jpg"), "jpg").unwrap();
+        let app = app(&dir);
+
+        for page in ["/", "/bracket", "/match/12"] {
+            let (status, body) = get_path(&app, page).await;
+            assert_eq!(status, StatusCode::OK, "{page}");
+            assert!(
+                body.contains(r#"<meta property="og:title" content="112servis 2026 Turnuva" />"#),
+                "{page}: {body}"
+            );
+            assert!(!body.contains("<title>Site</title>"), "{page}: {body}");
+            assert!(body.contains("<div id=root>"), "{page}: {body}");
+        }
+        assert_eq!(
+            get_path(&app, "/preview.jpg").await,
+            (StatusCode::OK, "jpg".into())
+        );
 
         std::fs::remove_dir_all(&dir).ok();
     }
