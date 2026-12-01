@@ -28,6 +28,9 @@ image = { version = "0.25", default-features = false, features = ["png", "jpeg",
 gif = "0.14"
 libm = "0.2"
 tower_governor = { version = "0.8", default-features = false, features = ["axum"] }
+# For its middleware type, which tower_governor names but doesn't re-export; keep it on
+# the version tower_governor uses.
+governor = { version = "0.10", default-features = false }
 
 [dev-dependencies]
 tokio = { version = "1", features = ["full", "test-util"] }

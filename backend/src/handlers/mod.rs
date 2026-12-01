@@ -96,7 +96,6 @@ mod tests {
             .merge(super::reschedule::routes())
             .merge(super::rules::routes())
             .merge(super::seeding::routes())
-            .merge(super::stats::routes())
             .merge(super::notifications::routes())
             .merge(super::pickem::routes())
             .merge(super::irc::routes())
@@ -104,6 +103,20 @@ mod tests {
             .merge(super::live::routes())
             .merge(super::discord::routes())
             .merge(super::team::routes())
-            .merge(super::dev::routes());
+            .merge(super::dev::routes())
+            .nest(
+                "/public",
+                Router::new()
+                    .merge(super::user::public_routes())
+                    .merge(super::mappool::public_routes())
+                    .merge(super::matches::public_routes())
+                    .merge(super::bracket::public_routes())
+                    .merge(super::referee::public_routes())
+                    .merge(super::rules::public_routes())
+                    .merge(super::stages::public_routes())
+                    .merge(super::stats::public_routes())
+                    .merge(super::pickem::public_routes())
+                    .merge(super::team::public_routes()),
+            );
     }
 }

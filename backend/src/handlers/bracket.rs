@@ -68,8 +68,7 @@ pub fn routes() -> Router<AppState> {
 
 // Served under /api/public, to anyone and behind the rate limit (main.rs).
 pub fn public_routes() -> Router<AppState> {
-    Router::new()
-        .route("/bracket", get(list_public_bracket))
+    Router::new().route("/bracket", get(list_public_bracket))
 }
 
 const RESULT_NOTE_MAX: usize = 200;

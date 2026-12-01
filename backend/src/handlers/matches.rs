@@ -56,8 +56,7 @@ pub fn routes() -> Router<AppState> {
 
 // Served under /api/public, to anyone and behind the rate limit (main.rs).
 pub fn public_routes() -> Router<AppState> {
-    Router::new()
-        .route("/qualifiers", get(list_public_lobbies))
+    Router::new().route("/qualifiers", get(list_public_lobbies))
 }
 
 // The most teams a qualifier lobby holds.

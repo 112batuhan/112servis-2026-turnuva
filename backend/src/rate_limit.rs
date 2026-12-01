@@ -28,9 +28,9 @@ use axum::{
     http::{header, HeaderValue, Request},
     response::{IntoResponse, Response},
 };
+use governor::middleware::NoOpMiddleware;
 use tower_governor::{
-    governor::GovernorConfigBuilder, key_extractor::KeyExtractor,
-    middleware::NoOpMiddleware, GovernorError, GovernorLayer,
+    governor::GovernorConfigBuilder, key_extractor::KeyExtractor, GovernorError, GovernorLayer,
 };
 
 use crate::error::{AppError, GeneralError};
@@ -108,7 +108,9 @@ impl KeyExtractor for ClientIp {
         Ok(request
             .extensions()
             .get::<ConnectInfo<SocketAddr>>()
-            .map_or(IpAddr::from([0, 0, 0, 0]), |ConnectInfo(addr)| key(addr.ip())))
+            .map_or(IpAddr::from([0, 0, 0, 0]), |ConnectInfo(addr)| {
+                key(addr.ip())
+            }))
     }
 }
 

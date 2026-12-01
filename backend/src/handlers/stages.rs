@@ -37,8 +37,7 @@ pub fn routes() -> Router<AppState> {
 
 // Served under /api/public, to anyone and behind the rate limit (main.rs).
 pub fn public_routes() -> Router<AppState> {
-    Router::new()
-        .route("/stages", get(list_public_stages))
+    Router::new().route("/stages", get(list_public_stages))
 }
 
 // GET /api/stages — every stage, published or not; readable by whoever may view the

@@ -214,7 +214,9 @@ async fn main() {
         api = api.merge(handlers::dev::routes());
     }
     if !config.rate_limit {
-        tracing::warn!("RATE_LIMIT is off: the public routes and the frontend take requests at any rate");
+        tracing::warn!(
+            "RATE_LIMIT is off: the public routes and the frontend take requests at any rate"
+        );
     }
 
     // What anyone can read without signing in, the only API routes with a rate limit.
@@ -527,6 +529,40 @@ mod tests {
         assert!(!headers(&app, "/assets/old.js")
             .await
             .contains_key(header::CACHE_CONTROL));
+
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    // The frontend's limit covers its pages and files, one bucket for both, but not the
+    // API's own routes.
+    #[tokio::test]
+    async fn the_frontend_has_its_own_rate_limit() {
+        let dir = std::env::temp_dir().join(format!("spa-limit-test-{}", std::process::id()));
+        std::fs::create_dir_all(dir.join("assets")).unwrap();
+        std::fs::write(dir.join("index.html"), "<div id=root>").unwrap();
+        std::fs::write(dir.join("assets/app.js"), "js").unwrap();
+        let app = app(&dir);
+
+        // The bucket refills as the test runs, so it sends until both kinds are refused,
+        // which happens only past the burst.
+        let mut sent = 0;
+        let mut refused = [false, false];
+        while refused != [true, true] {
+            assert!(sent < 5000, "never refused: {refused:?}");
+            let kind = sent % 2;
+            let path = ["/bracket", "/assets/app.js"][kind];
+            let (status, body) = get_path(&app, path).await;
+            if status == StatusCode::TOO_MANY_REQUESTS {
+                assert!(sent >= 1000, "refused after only {sent}");
+                assert!(body.contains("\"code\":\"too_many_requests\""), "{body}");
+                refused[kind] = true;
+            }
+            sent += 1;
+        }
+        assert_eq!(
+            get_path(&app, "/api/ping").await,
+            (StatusCode::OK, "pong".into())
+        );
 
         std::fs::remove_dir_all(&dir).ok();
     }
