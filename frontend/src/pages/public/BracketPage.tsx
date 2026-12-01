@@ -23,8 +23,10 @@ import { ErrorAlert } from "../../components/ErrorAlert";
 import { withScore } from "../../lib/bracket";
 import { useLiveRefresh } from "../../lib/useLiveRefresh";
 import { useLiveBracket } from "../../live/LiveContext";
+import { usePageTitle } from "../../lib/usePageTitle";
 
 export function BracketPage() {
+  usePageTitle("Maçlar");
   const { user } = useAuth();
   const [data, setData] = useState<PublicBracket | null>(null);
   const [error, setError] = useState<string | null>(null);

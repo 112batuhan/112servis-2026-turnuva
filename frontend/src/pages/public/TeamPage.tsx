@@ -38,6 +38,7 @@ import {
   formatTeamValue,
   TEAM_NAME_MAX,
 } from "../../lib/format";
+import { usePageTitle } from "../../lib/usePageTitle";
 import "./TeamPage.css";
 
 const SEARCH_DELAY_MS = 300;
@@ -63,6 +64,7 @@ function LeftDiscordNotice({ team, left, myId }: { team: Team; left: string[]; m
 }
 
 export function TeamPage() {
+  usePageTitle("Takımım");
   const user = useSignedInUser();
   const isStaff = !canPlay(user);
   const [status, setStatus] = useState<TeamStatus | null>(null);

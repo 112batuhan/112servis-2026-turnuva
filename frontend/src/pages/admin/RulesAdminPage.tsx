@@ -7,6 +7,7 @@ import { BBCode } from "../../components/BBCode";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { headingsOf, parseBBCode } from "../../lib/bbcode";
 import { formatDateTime } from "../../lib/format";
+import { usePageTitle } from "../../lib/usePageTitle";
 import "./RulesAdminPage.css";
 
 /** What replaces the selection: `before` + `middle` (the selection itself unless given) + `after`. */
@@ -44,6 +45,7 @@ const TOOLS: { label: string; title: string; edit: Edit; shortcut?: string }[] =
 ];
 
 export function RulesAdminPage() {
+  usePageTitle("Kurallar · Yönetim");
   const [saved, setSaved] = useState<Rules | null>(null);
   const [draft, setDraft] = useState("");
   const [saving, setSaving] = useState(false);

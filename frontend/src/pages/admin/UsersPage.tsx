@@ -8,9 +8,11 @@ import { ErrorAlert } from "../../components/ErrorAlert";
 import { formatDate, formatRank } from "../../lib/format";
 import { useAction } from "../../lib/useAction";
 import { UserBan } from "./UserBan";
+import { usePageTitle } from "../../lib/usePageTitle";
 import "./UsersPage.css";
 
 export function UsersPage() {
+  usePageTitle("Kullanıcılar · Yönetim");
   const me = useSignedInUser();
   const [users, setUsers] = useState<AdminUser[] | null>(null);
   const reload = useCallback(() => fetchUsers().then(setUsers), []);

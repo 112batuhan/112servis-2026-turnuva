@@ -10,9 +10,11 @@ import { Countdown } from "../../components/Countdown";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { LobbyCard } from "../../components/LobbyCard";
 import { formatMatchTime } from "../../lib/format";
+import { usePageTitle } from "../../lib/usePageTitle";
 import "./QualifiersPage.css";
 
 export function QualifiersPage() {
+  usePageTitle("Elemeler");
   const { user } = useAuth();
   const [data, setData] = useState<PublicQualifiers | null>(null);
   const { busy, error, setError, run } = useAction(() => reload());

@@ -3,8 +3,10 @@ import { linkDiscord } from "../../api/auth";
 import { DISCORD_LINK_ERROR_TEXT, textFor } from "../../api/errors";
 import { useSignedInUser } from "../../auth/AuthContext";
 import { DiscordMark } from "../../components/DiscordMark";
+import { usePageTitle } from "../../lib/usePageTitle";
 
 export function LinkDiscordPage() {
+  usePageTitle("Discord bağla");
   const user = useSignedInUser();
   // Set by the backend when linking didn't go through.
   const [params] = useSearchParams();

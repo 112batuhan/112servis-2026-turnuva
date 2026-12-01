@@ -29,6 +29,7 @@ import {
 } from "./control";
 import { DEFAULT_OBS_URL, SUB_GENERAL, useObs, type ObsStatus } from "./obs";
 import { DEFAULT_TOSU_ADDR, IPC, useTosu, type TosuReport } from "./tosu";
+import { usePageTitle } from "../../lib/usePageTitle";
 import "./ControlDock.css";
 
 // The streamer's control panel, opened inside OBS as a custom browser dock (Docks → Custom
@@ -92,6 +93,7 @@ const PENDING_TO: Partial<Record<ScreenPage, string>> = {
 };
 
 export function ControlDock() {
+  usePageTitle("Yayın paneli");
   const [obsUrl, setObsUrl] = useState(() => readString(OBS_URL_KEY) || DEFAULT_OBS_URL);
   const [obsPassword, setObsPassword] = useState(() => readString(OBS_PASSWORD_KEY) ?? "");
   const [tosuAddr, setTosuAddr] = useState(() => readString(TOSU_KEY) || DEFAULT_TOSU_ADDR);

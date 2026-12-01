@@ -6,6 +6,7 @@ import { useAuth } from "../../auth/AuthContext";
 import { DiscordMark } from "../../components/DiscordMark";
 import { DiscordMention } from "../../components/DiscordMention";
 import { ErrorAlert } from "../../components/ErrorAlert";
+import { usePageTitle } from "../../lib/usePageTitle";
 import "./StaffPage.css";
 
 /** The roles in the order the page lists them. */
@@ -21,6 +22,7 @@ const SECTIONS: { role: Role; title: string }[] = [
 ];
 
 export function StaffPage() {
+  usePageTitle("Ekip");
   const { user } = useAuth();
   const [staff, setStaff] = useState<StaffMember[] | null>(null);
   const [error, setError] = useState<string | null>(null);

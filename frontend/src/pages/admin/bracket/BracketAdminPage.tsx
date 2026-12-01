@@ -30,9 +30,11 @@ import { useLive } from "../../../live/LiveContext";
 import { MatchPanel } from "./MatchPanel";
 import { RefereeControl, StreamerControl } from "./StaffControls";
 import { useBracketEditor, type EditorMatch, type EditorTeam } from "./useBracketEditor";
+import { usePageTitle } from "../../../lib/usePageTitle";
 import "./BracketAdminPage.css";
 
 export function BracketAdminPage() {
+  usePageTitle("Maçlar · Yönetim");
   const user = useSignedInUser();
   const isHost = hasRole(user, "host");
   const isReferee = hasRole(user, "referee");

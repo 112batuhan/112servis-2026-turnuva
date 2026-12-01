@@ -29,11 +29,13 @@ import { TeamPopover } from "../../components/TeamPopover";
 import { formatMatchTime, fromDateTimeLocal, toDateTimeLocal } from "../../lib/format";
 import { readJson, writeJson } from "../../lib/storage";
 import { RoomsEditor, StaffSelect } from "./MatchControls";
+import { usePageTitle } from "../../lib/usePageTitle";
 import "./QualifiersAdminPage.css";
 
 type Run = (action: () => Promise<void>) => Promise<void>;
 
 export function QualifiersAdminPage() {
+  usePageTitle("Elemeler · Yönetim");
   const user = useSignedInUser();
   const isHost = hasRole(user, "host");
   const [data, setData] = useState<StaffQualifiers | null>(null);

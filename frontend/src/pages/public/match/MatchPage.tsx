@@ -16,7 +16,8 @@ import { draftPhase, PoolView, TurnStatus } from "../../../components/match/Pool
 import { CockpitTabs, panelProps, TABS, useCockpit } from "../../../components/match/Cockpit";
 import { PlayersView } from "../../../components/match/PlayersView";
 import { staffRole, useRoomStaff } from "../../../lib/roomStaff";
-import { roomLabel } from "../../../lib/liveRoom";
+import { roomLabel, roomTitle } from "../../../lib/liveRoom";
+import { usePageTitle } from "../../../lib/usePageTitle";
 import { MatchChat } from "./MatchChat";
 import { MatchPickem } from "./MatchPickem";
 import { MatchSpectators } from "./MatchSpectators";
@@ -43,6 +44,7 @@ function MatchView({ matchId }: { matchId: string }) {
   const { match, loadError, roomChats, roster, connected } = page;
   const { tab, select, compact, pageRef, barRef, tabsRef } = useCockpit(match !== null);
   const [chatUnread, setChatUnread] = useState(0);
+  usePageTitle(match ? roomTitle(match) : "Maç");
 
   const colors = useMemo(() => {
     const map = new Map<string, SlotTeam | null>();
