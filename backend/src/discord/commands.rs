@@ -415,7 +415,7 @@ async fn player(state: &AppState, input: &str) -> super::BotResult<Reply> {
         true,
     ));
     embed.footer = Some(format!(
-        "Takım sınırı: {} efektif pp. Takım arkadaşının badge'i olmadığı varsayılır, pp'si rank'tan tahmin edilir.",
+        "Takım sınırı: {} efektif pp",
         number(team_rank::LIMIT as i64)
     ));
     Ok(Reply::Embed(embed))
