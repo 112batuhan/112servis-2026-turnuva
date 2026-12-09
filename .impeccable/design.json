@@ -538,13 +538,13 @@
       }
     ],
     "fontLoading": {
-      "source": "Self-hosted WOFF2 in frontend/src/assets/fonts, declared in frontend/src/styles/fonts.css (font-display: swap); rebuilt from the zips in design/ by design/fonts/build.sh, subset to Latin-1, Latin Extended-A and punctuation.",
+      "source": "Hecate Display is self-hosted WOFF2 in frontend/src/assets/fonts (font-display: swap), rebuilt from its zip in design/ by design/fonts/build.sh, subset to Latin-1, Latin Extended-A and punctuation. Arial is the visitor's installed copy, declared with local() in frontend/src/styles/fonts.css (Liberation Sans, Arimo as fallbacks); no file of it is shipped.",
       "display": "Hecate Display Regular and Italic, each declared over 100-900 (one weight, never faux-bolded); Ğ ğ İ Ş ş added by design/fonts/patch_hecate.py.",
-      "sans": "Helvetica Neue LT Pro (--font-sans): 55 Roman 400, 65 Medium 500-600, 75 Bold 700-900, Italic 400, 76 Bold Italic 600-900.",
-      "figure": "Helvetica Neue LT Pro Condensed (--font-figure): 67 Medium 400-600, 77 Bold 700, 87 Heavy 800-900; no oblique.",
-      "wide": "Helvetica Neue LT Pro Extended (--font-wide), the overlay only: 43 Light 300, 63 Medium 500-600.",
-      "faces": 12,
-      "metrics": "ascent/descent/line-gap overrides centre capitals in their line box: Helvetica 97/23/0, Hecate 91/19/0.",
+      "sans": "Arial UI (--font-sans): Regular 100-500, Bold 600-900, with their italics.",
+      "figure": "Arial Narrow UI (--font-figure): Narrow Regular 100-600, Narrow Bold 700-900; no oblique; falls back to Arial UI where Arial Narrow is not installed.",
+      "wide": "Arial UI (--font-wide), the overlay only; Arial has no extended width.",
+      "faces": 8,
+      "metrics": "ascent/descent/line-gap overrides centre capitals in their line box: Arial 97/23/0, Hecate 91/19/0.",
       "loading": "A face downloads only when a page renders text in it."
     },
     "shadows": [
@@ -772,7 +772,7 @@
     "overview": "The tournament reads like a Turkish sports fixture sheet: big condensed headlines, numbers as the heroes, matches as versus rows, and content grouped by horizontal rules rather than boxed in nested cards. Every public page (landing, teams, qualifiers, bracket list, team page) is a stack of ruled sections under a heavy-ruled headline, with dense rows on hairlines beneath. The admin side keeps boxed tool panels where a tool genuinely needs a container (the referee page, the map pool editor, the bracket board), but its page headers follow the same sheet.\n\nThe sheet is printed in the world of the designers' first banner (`design/bannertest.png`, \"112'nin Son Kış Turnuvası\", still a test version): a cold slate ground, frost-white ink, and the icy glow of the tournament's mark, an ice crystal drawn with the digits 1, 1 and 2. The banner also lends the page its atmosphere (faint gear linework in two corners and a film of grain, behind the content) and the wordmark its voice (the display face expanded and light). The artwork is the designers'; the site uses what was cut from it and invents none of its own.\n\nDensity is high and calm: a 16px body, a dense 4px-based spacing scale, rows of about 60px, and a 1440px content width. Motion is limited to short colour and background transitions on hover and focus.",
     "keyCharacteristics": [
       "Hecate Display, a high-contrast condensed display serif, by role: every title and heading, stage names, team names, player names, map names, bracket match codes (W12, L3) and the top bar's links and buttons (and the wordmark, the banner's line in its italic, team monograms).",
-      "Helvetica Neue LT Pro for everything else: normal width for body, controls and map details (difficulty, mapper, stats); condensed for every score, time, countdown, code, value and count, with tabular digits; extended for the overlay's numbers.",
+      "Arial for everything else: normal width for body, controls and map details (difficulty, mapper, stats); Arial Narrow for every score, time, countdown, code, value and count, with tabular digits.",
       "A heavy ink rule opens each page and section; hairline rules separate rows.",
       "Team red and team blue structure every head-to-head; one frost accent marks live, yours, current and the primary action.",
       "Slate ground with gear linework and grain behind the content; the trophy mark in the nav and favicon; the banner as the landing hero.",
@@ -801,12 +801,12 @@
       },
       {
         "name": "The Naming Rule",
-        "body": "Hecate is for what something is called; Helvetica is for everything said about it. Never set a quantity in Hecate (a score, time, count or value), and never set a title, a match code, a team, a player, a stage or a map standing on its own in Helvetica. A match code is the match's name, so it is Hecate though it holds a number. One exception: on the public Mappool page the slot labels (NM1, HD2…) are Hecate, as the categories' own headings are; everywhere else a slot label is a figure.",
+        "body": "Hecate is for what something is called; Arial is for everything said about it. Never set a quantity in Hecate (a score, time, count or value), and never set a title, a match code, a team, a player, a stage or a map standing on its own in Arial. A match code is the match's name, so it is Hecate though it holds a number. One exception: on the public Mappool page the slot labels (NM1, HD2…) are Hecate, as the categories' own headings are; everywhere else a slot label is a figure.",
         "section": "typography"
       },
       {
         "name": "The Size Floor",
-        "body": "Hecate's hairlines need room: a name is never set under 14px, and small Hecate names are one step larger than the Helvetica text beside them.",
+        "body": "Hecate's hairlines need room: a name is never set under 14px, and small Hecate names are one step larger than the Arial text beside them.",
         "section": "typography"
       },
       {
@@ -828,7 +828,7 @@
     "dos": [
       "**Do** reference role tokens from `frontend/src/styles/tokens.css` for every colour, size, radius and timing.",
       "**Do** take the palette from the designers' banner and swap it by changing values in `tokens.css` while keeping role names; re-export the assets per `frontend/src/assets/README.md`.",
-      "**Do** set titles, stage names, team names, player names, map names, match codes and the top bar in Hecate Display, and every score, time, countdown and value in condensed Helvetica Neue with tabular figures.",
+      "**Do** set titles, stage names, team names, player names, map names, match codes and the top bar in Hecate Display, and every score, time, countdown and value in Arial Narrow with tabular figures.",
       "**Do** keep Hecate's italic for the banner's line.",
       "**Do** group public content with a heavy rule under headings and over blocks, and hairlines between rows.",
       "**Do** show both team colours in every head-to-head: team 1 blue, team 2 red.",

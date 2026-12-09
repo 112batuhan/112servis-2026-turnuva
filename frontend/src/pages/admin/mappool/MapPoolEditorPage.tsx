@@ -13,9 +13,11 @@ import { CategoryEditor } from "./CategoryEditor";
 import { GenericPool, GENERIC_POOL_ID } from "./GenericPool";
 import { StageSettings } from "./StageSettings";
 import { useStageEditor } from "./useStageEditor";
+import { usePageTitle } from "../../../lib/usePageTitle";
 import "./MapPoolEditor.css";
 
 export function MapPoolEditorPage() {
+  usePageTitle("Mappool editörü · Yönetim");
   const user = useSignedInUser();
   const { stages, selectedId, selectStage, detail, error, clearError, busy, actions } =
     useStageEditor(user.id);

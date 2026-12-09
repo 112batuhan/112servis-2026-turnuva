@@ -19,6 +19,7 @@ import {
 } from "../../../components/bracket/BracketViewTabs";
 import { RefereeRoomLink } from "../../../components/bracket/RefereeRoomLink";
 import { ErrorAlert } from "../../../components/ErrorAlert";
+import { LocalTimeNote } from "../../../components/LocalTimeNote";
 import {
   currentStageId,
   firstFreeSpot,
@@ -30,9 +31,11 @@ import { useLive } from "../../../live/LiveContext";
 import { MatchPanel } from "./MatchPanel";
 import { RefereeControl, StreamerControl } from "./StaffControls";
 import { useBracketEditor, type EditorMatch, type EditorTeam } from "./useBracketEditor";
+import { usePageTitle } from "../../../lib/usePageTitle";
 import "./BracketAdminPage.css";
 
 export function BracketAdminPage() {
+  usePageTitle("Maçlar · Yönetim");
   const user = useSignedInUser();
   const isHost = hasRole(user, "host");
   const isReferee = hasRole(user, "referee");
@@ -161,6 +164,7 @@ export function BracketAdminPage() {
             )}
           </div>
         )}
+        {data && <LocalTimeNote />}
       </div>
       <ErrorAlert message={error} onDismiss={() => setError(null)} />
       {!data && !error && <p className="status">Yükleniyor…</p>}

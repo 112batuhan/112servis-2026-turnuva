@@ -3,9 +3,11 @@ import { useSignedInUser } from "../../auth/AuthContext";
 import { canPlay, isStaff, PLAYER_LABEL, ROLE_LABELS } from "../../auth/roles";
 import { DiscordMark } from "../../components/DiscordMark";
 import { formatRank } from "../../lib/format";
+import { usePageTitle } from "../../lib/usePageTitle";
 import "./ProfilePage.css";
 
 export function ProfilePage() {
+  usePageTitle("Profil");
   const user = useSignedInUser();
 
   return (

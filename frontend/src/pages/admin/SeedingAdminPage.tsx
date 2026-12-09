@@ -19,6 +19,7 @@ import { moveBy, moveToTarget } from "../../lib/reorder";
 import { bracketWeeks, defaultStages, FORMAT_LABELS, FORMAT_TEAMS } from "../../lib/seeding";
 import { useAction } from "../../lib/useAction";
 import { ZValue } from "../../components/ZValue";
+import { usePageTitle } from "../../lib/usePageTitle";
 import "./SeedingAdminPage.css";
 
 const FORMATS: BracketFormat[] = ["round_of_32", "round_of_16"];
@@ -33,6 +34,7 @@ const score = new Intl.NumberFormat("tr-TR");
  * it is played.
  */
 export function SeedingAdminPage() {
+  usePageTitle("Sıralama sonuçları · Yönetim");
   const [data, setData] = useState<Seeding | null>(null);
   const [format, setFormat] = useState<BracketFormat>("round_of_32");
   // Each week's stage, once the host picked one; until then the default for the format.

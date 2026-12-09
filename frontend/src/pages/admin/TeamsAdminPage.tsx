@@ -17,11 +17,13 @@ import { TeamCard } from "../../components/TeamCard";
 import { TeamRow, TeamRows } from "../../components/TeamRow";
 import { TeamViewTabs, useTeamView } from "../../components/TeamViewTabs";
 import { BANNED_PLAYER_WARNING } from "../../lib/eligibility";
+import { usePageTitle } from "../../lib/usePageTitle";
 
 /** Whether the hosts banned one of the team's players. The team stays until a host disbands it. */
 const hasBannedPlayer = (team: ListedTeam<AdminTeamPlayer>) => team.players.some((p) => p.banned);
 
 export function TeamsAdminPage() {
+  usePageTitle("Takımlar · Yönetim");
   const [teams, setTeams] = useState<ListedTeam<AdminTeamPlayer>[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);

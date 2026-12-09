@@ -43,6 +43,7 @@ import { moveBy, moveToTarget, sortByIds } from "../../lib/reorder";
 import { readString, removeString, writeString } from "../../lib/storage";
 import { rememberStage } from "./mappool/useStageEditor";
 import "../../components/bracket/BracketViewTabs.css";
+import { usePageTitle } from "../../lib/usePageTitle";
 import "./StagesAdminPage.css";
 
 /**
@@ -50,6 +51,7 @@ import "./StagesAdminPage.css";
  * Mappool tab) and bracket matches are played in one (picked in the match panel).
  */
 export function StagesAdminPage() {
+  usePageTitle("Stage'ler · Yönetim");
   const user = useSignedInUser();
   const [stages, setStages] = useState<Stage[] | null>(null);
   // Bracket matches per stage id.

@@ -113,15 +113,14 @@
        names, bracket match codes (W12, L3) and the top bar's links and buttons, plus team
        monograms. A name inside a sentence stays with the
        sentence's face. One weight, so nothing is told apart by weight in it.
-     sans: Helvetica Neue, for everything else: body text, controls, labels, map details
-     figure: condensed Helvetica Neue, for numbers and codes: scores, times, countdowns, clocks,
-       values, counts and ids (tabular digits)
-     wide: extended Helvetica Neue, for the broadcast overlay's numbers and codes */
+     sans: Arial, for everything else: body text, controls, labels, map details
+     figure: Arial Narrow, for numbers and codes: scores, times, countdowns, clocks, values, counts
+       and ids (tabular digits; Arial's own digits are all one width)
+     wide: Arial, for the broadcast overlay's numbers and codes (Arial has no extended width) */
   --font-display: "Hecate Display", Didot, Georgia, serif;
-  --font-sans: "Helvetica Neue LT Pro", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --font-figure:
-    "Helvetica Neue LT Pro Condensed", "Helvetica Neue LT Pro", "Arial Narrow", Arial, sans-serif;
-  --font-wide: "Helvetica Neue LT Pro Extended", "Helvetica Neue LT Pro", Arial, sans-serif;
+  --font-sans: "Arial UI", Arial, sans-serif;
+  --font-figure: "Arial Narrow UI", "Arial UI", Arial, sans-serif;
+  --font-wide: "Arial UI", Arial, sans-serif;
   /* Lines to paste as they are (the referee page's !mp commands): every character told apart. */
   --font-code: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
   --text-xs: 12px;

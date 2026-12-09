@@ -22,6 +22,7 @@ import { hasRole } from "../../auth/roles";
 import { DiscordMention } from "../../components/DiscordMention";
 import { EditableNote } from "../../components/EditableNote";
 import { ErrorAlert } from "../../components/ErrorAlert";
+import { LocalTimeNote } from "../../components/LocalTimeNote";
 import { Icon } from "../../components/Icon";
 import { IconButton } from "../../components/IconButton";
 import { LobbyCard } from "../../components/LobbyCard";
@@ -29,11 +30,13 @@ import { TeamPopover } from "../../components/TeamPopover";
 import { formatMatchTime, fromDateTimeLocal, toDateTimeLocal } from "../../lib/format";
 import { readJson, writeJson } from "../../lib/storage";
 import { RoomsEditor, StaffSelect } from "./MatchControls";
+import { usePageTitle } from "../../lib/usePageTitle";
 import "./QualifiersAdminPage.css";
 
 type Run = (action: () => Promise<void>) => Promise<void>;
 
 export function QualifiersAdminPage() {
+  usePageTitle("Elemeler · Yönetim");
   const user = useSignedInUser();
   const isHost = hasRole(user, "host");
   const [data, setData] = useState<StaffQualifiers | null>(null);
@@ -154,6 +157,7 @@ export function QualifiersAdminPage() {
             )}
           </div>
         )}
+        {data && <LocalTimeNote subject="lobi saatleri" />}
       </div>
       <ErrorAlert message={error} onDismiss={() => setError(null)} />
       {!data && !error && <p className="status">Yükleniyor…</p>}

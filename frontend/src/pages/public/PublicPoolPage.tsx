@@ -13,11 +13,13 @@ import { showsHrStats, slotLabel } from "../../lib/category";
 import { useStoredSet } from "../../lib/useExpandedSet";
 import { createStageCache, useStageCache } from "../../lib/useStageCache";
 import { useLiveBracket } from "../../live/LiveContext";
+import { usePageTitle } from "../../lib/usePageTitle";
 
 /** Every published pool as last read: a stage opened again shows at once while it's read again. */
 const poolCache = createStageCache(fetchPublicStage);
 
 export function PublicPoolPage() {
+  usePageTitle("Mappool");
   // The published stages (only they have a pool to show), each with where the tournament is: its
   // state on the track and how many of its matches are played and being played.
   const [stages, setStages] = useState<PublicStage[] | null>(null);

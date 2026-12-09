@@ -8,11 +8,14 @@ import { useAuth } from "../../auth/AuthContext";
 import { canPlay } from "../../auth/roles";
 import { Countdown } from "../../components/Countdown";
 import { ErrorAlert } from "../../components/ErrorAlert";
+import { LocalTimeNote } from "../../components/LocalTimeNote";
 import { LobbyCard } from "../../components/LobbyCard";
 import { formatMatchTime } from "../../lib/format";
+import { usePageTitle } from "../../lib/usePageTitle";
 import "./QualifiersPage.css";
 
 export function QualifiersPage() {
+  usePageTitle("Elemeler");
   const { user } = useAuth();
   const [data, setData] = useState<PublicQualifiers | null>(null);
   const { busy, error, setError, run } = useAction(() => reload());
@@ -71,6 +74,7 @@ export function QualifiersPage() {
             </Link>
           </div>
         )}
+        {lobbies && lobbies.length > 0 && <LocalTimeNote subject="lobi saatleri" />}
       </div>
       <ErrorAlert message={error} onDismiss={() => setError(null)} />
       {!data && !error && <p className="status">Yükleniyor…</p>}

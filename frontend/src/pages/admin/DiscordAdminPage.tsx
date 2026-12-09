@@ -10,6 +10,7 @@ import {
 } from "../../api/discord";
 import type { DiscordSettings, DiscordView, GuildChannel } from "../../api/types";
 import { ErrorAlert } from "../../components/ErrorAlert";
+import { usePageTitle } from "../../lib/usePageTitle";
 import "./DiscordAdminPage.css";
 
 type Key = keyof DiscordSettings;
@@ -103,6 +104,7 @@ const SECTIONS: { title: string; kind: Kind; fields: Field[] }[] = [
  * where each match's private channel lives. A full category gets a second one next to it.
  */
 export function DiscordAdminPage() {
+  usePageTitle("Discord botu · Yönetim");
   const [view, setView] = useState<DiscordView | null>(null);
   const [draft, setDraft] = useState<DiscordSettings | null>(null);
   const [error, setError] = useState<string | null>(null);

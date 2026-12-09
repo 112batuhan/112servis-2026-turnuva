@@ -21,6 +21,7 @@ import { Countdown } from "../../components/Countdown";
 import { DiscordMark } from "../../components/DiscordMark";
 import { DiscordMention } from "../../components/DiscordMention";
 import { ErrorAlert } from "../../components/ErrorAlert";
+import { LocalTimeNote } from "../../components/LocalTimeNote";
 import { Icon } from "../../components/Icon";
 import { MatchReschedules } from "../../components/MatchReschedules";
 import { PlayerChip } from "../../components/PlayerChip";
@@ -38,6 +39,7 @@ import {
   formatTeamValue,
   TEAM_NAME_MAX,
 } from "../../lib/format";
+import { usePageTitle } from "../../lib/usePageTitle";
 import "./TeamPage.css";
 
 const SEARCH_DELAY_MS = 300;
@@ -63,6 +65,7 @@ function LeftDiscordNotice({ team, left, myId }: { team: Team; left: string[]; m
 }
 
 export function TeamPage() {
+  usePageTitle("Takımım");
   const user = useSignedInUser();
   const isStaff = !canPlay(user);
   const [status, setStatus] = useState<TeamStatus | null>(null);
@@ -108,6 +111,7 @@ export function TeamPage() {
     <div className="page page-narrow team-page">
       <div className="page-header">
         <h1>Takımım</h1>
+        {status?.team && <LocalTimeNote subject="saatler" />}
       </div>
       <ErrorAlert message={error} onDismiss={() => setError(null)} />
       {!status && !error && <p className="status">Yükleniyor…</p>}
@@ -179,7 +183,7 @@ export function TeamPage() {
               </section>
               <section className="panel">
                 <h2>Maçlar</h2>
-                <TeamMatches key={matchesVersion} teamId={status.team.id} />
+                <TeamMatches key={matchesVersion} teamId={status.team.id} timeNote={false} />
               </section>
               <MatchReschedules
                 onRescheduled={() => setMatchesVersion((v) => v + 1)}

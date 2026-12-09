@@ -4,12 +4,14 @@ import { linkDiscord, loginWithOsu } from "../../api/auth";
 import { errorMessage } from "../../api/client";
 import { useAuth } from "../../auth/AuthContext";
 import { DiscordMark } from "../../components/DiscordMark";
+import { usePageTitle } from "../../lib/usePageTitle";
 import "./ArgPage.css";
 
 /** The hidden page behind the navbar's trophy. The server checks every answer and only
  *  sends a message's reply in answer to the guess that entered it, so nothing here gives
  *  the answers away, and a reply is gone once the page is left or the next guess is sent. */
 export function ArgPage() {
+  usePageTitle("Kupa");
   const { user } = useAuth();
   const ready = !!user?.discord;
 

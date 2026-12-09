@@ -79,6 +79,20 @@ export function roomLabel(
     : "Maç";
 }
 
+/** The room as a browser tab names it: "W3: Takım A vs Takım B", or "Lobi A" for a qualifier. */
+export function roomTitle(
+  room: Pick<RefereeRoom | PublicMatch, "kind" | "lobby_name" | "side" | "number"> & {
+    team1_id: string | null;
+    team2_id: string | null;
+    teams: { id: string; name: string }[];
+  },
+): string {
+  const label = roomLabel(room);
+  if (room.kind === "qualifier") return label;
+  const name = (id: string | null) => room.teams.find((t) => t.id === id)?.name ?? "Belirlenmedi";
+  return `${label}: ${name(room.team1_id)} vs ${name(room.team2_id)}`;
+}
+
 /** The match's players with their teams and, in a bracket match, the colour and slot each plays in. */
 export function rosterOf<P extends Player>(
   room: Pick<MatchData, "kind" | "team1_id" | "team2_id"> & { teams: Team<P>[] },

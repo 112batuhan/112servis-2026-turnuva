@@ -1,15 +1,15 @@
-/* The tournament's two typefaces, self-hosted (src/assets/fonts, how they were made is in its README).
-   Hecate Display sets titles and big text. Helvetica Neue LT Pro sets everything smaller in three
-   widths, each its own family so a rule only names a family: normal for body and controls, condensed
-   for figures, codes and clocks, extended for the overlay's wide numbers.
-   A face is only downloaded when a page renders text in it.
+/* The tournament's typefaces. Hecate Display sets titles and big text and is self-hosted
+   (src/assets/fonts, how it was made is in its README); it is only downloaded when a page renders
+   text in it. Everything smaller is Arial, taken from the visitor's own system with local(), so the
+   site ships no file of it and needs no licence for it. It comes in two widths, each its own family
+   so a rule only names a family: normal for body and controls, narrow for figures, codes and clocks.
+   Where Arial isn't installed (Linux, Android) its metric-compatible free clones stand in.
 
-   Vertical metrics: both fonts put their capitals at the very top of their ascent (Helvetica's
-   capitals are as tall as its ascent, 714/1000), so a line box centred by the browser left the
-   letters riding high, about 0.15em, in every button, chip and field. The overrides re-balance
-   ascent and descent around the capitals (ascent - descent = cap height, plus half a pixel of
-   rounding), keeping each face's total, so line-height: normal boxes keep their size and only
-   the text moves down into the middle. */
+   Vertical metrics: both faces put their capitals at the very top of their ascent (Arial's
+   capitals are 716/1000), so a line box centred by the browser left the letters riding high, about
+   0.15em, in every button, chip and field. The overrides re-balance ascent and descent around the
+   capitals (ascent - descent = cap height, plus half a pixel of rounding), so only the text moves
+   down into the middle. */
 
 /* Hecate has one weight; the range keeps the browser from faking bold when a rule asks for 700. */
 @font-face {
@@ -34,118 +34,79 @@
   line-gap-override: 0%;
 }
 
-/* The sans faces are kept few: each declared range is the weights its face answers, so a rule that
-   asks for a weight in between gets a real face, never a faked one.
-   Helvetica Neue LT Pro: 55 Roman, 65 Medium (answers 500 and 600), 75 Bold (answers 700 to 900, so
-   a <strong> inside bold text stays Bold), with the Italic and the Bold Italic (answers 600 to 900). */
+/* Arial has two weights. Regular answers 100 to 500 and Bold 600 to 900, the split the browser
+   makes itself, so labels and controls set at 600 are Bold. Ascent and descent add up to 120%, the
+   line box the site's layouts were sized against. */
 @font-face {
-  font-family: "Helvetica Neue LT Pro";
-  src: url("../assets/fonts/helvetica-neue-roman.woff2") format("woff2");
-  font-weight: 400;
+  font-family: "Arial UI";
+  src:
+    local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans"),
+    local("Arimo"), local("Arimo-Regular");
+  font-weight: 100 500;
   font-style: normal;
-  font-display: swap;
   ascent-override: 97%;
   descent-override: 23%;
   line-gap-override: 0%;
 }
 
 @font-face {
-  font-family: "Helvetica Neue LT Pro";
-  src: url("../assets/fonts/helvetica-neue-italic.woff2") format("woff2");
-  font-weight: 400;
+  font-family: "Arial UI";
+  src:
+    local("Arial Italic"), local("Arial-ItalicMT"), local("Liberation Sans Italic"),
+    local("LiberationSans-Italic"), local("Arimo Italic"), local("Arimo-Italic");
+  font-weight: 100 500;
   font-style: italic;
-  font-display: swap;
   ascent-override: 97%;
   descent-override: 23%;
   line-gap-override: 0%;
 }
 
 @font-face {
-  font-family: "Helvetica Neue LT Pro";
-  src: url("../assets/fonts/helvetica-neue-medium.woff2") format("woff2");
-  font-weight: 500 600;
+  font-family: "Arial UI";
+  src:
+    local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"),
+    local("LiberationSans-Bold"), local("Arimo Bold"), local("Arimo-Bold");
+  font-weight: 600 900;
   font-style: normal;
-  font-display: swap;
   ascent-override: 97%;
   descent-override: 23%;
   line-gap-override: 0%;
 }
 
 @font-face {
-  font-family: "Helvetica Neue LT Pro";
-  src: url("../assets/fonts/helvetica-neue-bold.woff2") format("woff2");
-  font-weight: 700 900;
-  font-style: normal;
-  font-display: swap;
-  ascent-override: 97%;
-  descent-override: 23%;
-  line-gap-override: 0%;
-}
-
-@font-face {
-  font-family: "Helvetica Neue LT Pro";
-  src: url("../assets/fonts/helvetica-neue-bold-italic.woff2") format("woff2");
+  font-family: "Arial UI";
+  src:
+    local("Arial Bold Italic"), local("Arial-BoldItalicMT"), local("Liberation Sans Bold Italic"),
+    local("LiberationSans-BoldItalic"), local("Arimo Bold Italic"), local("Arimo-BoldItalic");
   font-weight: 600 900;
   font-style: italic;
-  font-display: swap;
   ascent-override: 97%;
   descent-override: 23%;
   line-gap-override: 0%;
 }
 
-/* Condensed, the figures' face, in the three steps the scores use: 67 Medium (answers 400 to 600, so a
-   figure that sets no weight is Medium), 77 Bold and 87 Heavy (answers 800 and 900, the winner). */
+/* Arial Narrow, the figures' face. Regular answers 100 to 600 and Bold 700 to 900, so a score's 600
+   and its winner's 800 stay apart. It comes with Office and macOS, not with every Windows; without
+   it, --font-figure falls back to the normal width. */
 @font-face {
-  font-family: "Helvetica Neue LT Pro Condensed";
-  src: url("../assets/fonts/helvetica-neue-medium-cn.woff2") format("woff2");
-  font-weight: 400 600;
+  font-family: "Arial Narrow UI";
+  src:
+    local("Arial Narrow"), local("ArialNarrow"), local("Liberation Sans Narrow"),
+    local("LiberationSansNarrow-Regular"), local("LiberationSansNarrow");
+  font-weight: 100 600;
   font-style: normal;
-  font-display: swap;
-  ascent-override: 97%;
-  descent-override: 23%;
-  line-gap-override: 0%;
-}
-
-@font-face {
-  font-family: "Helvetica Neue LT Pro Condensed";
-  src: url("../assets/fonts/helvetica-neue-bold-cn.woff2") format("woff2");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
   ascent-override: 97%;
   descent-override: 23%;
   line-gap-override: 0%;
 }
 
 @font-face {
-  font-family: "Helvetica Neue LT Pro Condensed";
-  src: url("../assets/fonts/helvetica-neue-heavy-cn.woff2") format("woff2");
-  font-weight: 800 900;
+  font-family: "Arial Narrow UI";
+  src:
+    local("Arial Narrow Bold"), local("ArialNarrow-Bold"), local("Liberation Sans Narrow Bold"),
+    local("LiberationSansNarrow-Bold");
+  font-weight: 700 900;
   font-style: normal;
-  font-display: swap;
-  ascent-override: 97%;
-  descent-override: 23%;
-  line-gap-override: 0%;
-}
-
-/* Extended: 43 Light and 63 Medium (also 600), the only weights the overlay sets. */
-@font-face {
-  font-family: "Helvetica Neue LT Pro Extended";
-  src: url("../assets/fonts/helvetica-neue-light-ex.woff2") format("woff2");
-  font-weight: 300;
-  font-style: normal;
-  font-display: swap;
-  ascent-override: 97%;
-  descent-override: 23%;
-  line-gap-override: 0%;
-}
-
-@font-face {
-  font-family: "Helvetica Neue LT Pro Extended";
-  src: url("../assets/fonts/helvetica-neue-medium-ex.woff2") format("woff2");
-  font-weight: 500 600;
-  font-style: normal;
-  font-display: swap;
   ascent-override: 97%;
   descent-override: 23%;
   line-gap-override: 0%;

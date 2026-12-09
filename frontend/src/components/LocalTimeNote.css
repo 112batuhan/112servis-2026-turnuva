@@ -1,0 +1,34 @@
+/* A footnote on a fixture sheet: small, muted, the zone's offset set as a figure. */
+.local-time-note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--color-text-subtle);
+  font-size: var(--text-sm);
+  line-height: 1.35;
+}
+
+.local-time-note-icon {
+  flex: none;
+  /* centred on the first line when the note wraps */
+  margin-top: calc((1.35em - 14px) / 2);
+  color: var(--color-text-subtle);
+}
+
+.local-time-note-zone {
+  margin-left: var(--space-2);
+  padding-left: var(--space-2);
+  border-left: 1px solid var(--color-border-strong);
+  color: var(--color-text-muted);
+  font-family: var(--font-figure);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* In a page header: its own row under the title and its aside, above the heavy rule. */
+.page-header > .local-time-note {
+  flex-basis: 100%;
+  order: 10;
+}

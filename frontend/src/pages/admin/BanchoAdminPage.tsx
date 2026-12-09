@@ -8,6 +8,7 @@ import { Icon } from "../../components/Icon";
 import { IconButton } from "../../components/IconButton";
 import { formatClock } from "../../lib/format";
 import { useLive } from "../../live/LiveContext";
+import { usePageTitle } from "../../lib/usePageTitle";
 import "./BanchoAdminPage.css";
 
 // While the page is visible it reads the bots this often, for their line counts; connections and
@@ -38,6 +39,7 @@ const REASONS: Record<string, string> = {
  * add one, change its IRC password, switch it off and on, or remove it.
  */
 export function BanchoAdminPage() {
+  usePageTitle("Bancho botları · Yönetim");
   const [view, setView] = useState<BotsView | null>(null);
   const [error, setError] = useState<string | null>(null);
 

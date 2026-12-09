@@ -20,11 +20,14 @@ import {
   useLinkedMatch,
 } from "../../components/bracket/BracketViewTabs";
 import { ErrorAlert } from "../../components/ErrorAlert";
+import { LocalTimeNote } from "../../components/LocalTimeNote";
 import { withScore } from "../../lib/bracket";
 import { useLiveRefresh } from "../../lib/useLiveRefresh";
 import { useLiveBracket } from "../../live/LiveContext";
+import { usePageTitle } from "../../lib/usePageTitle";
 
 export function BracketPage() {
+  usePageTitle("Maçlar");
   const { user } = useAuth();
   const [data, setData] = useState<PublicBracket | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -88,6 +91,7 @@ export function BracketPage() {
             <BracketViewTabs view={view} onChange={pickView} />
           </div>
         )}
+        {data && data.matches.length > 0 && <LocalTimeNote />}
       </div>
       <ErrorAlert message={error} onDismiss={() => setError(null)} />
       <ErrorAlert message={subs.error} onDismiss={subs.clearError} />

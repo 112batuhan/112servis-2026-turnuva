@@ -9,8 +9,10 @@ import { TeamCard } from "../../components/TeamCard";
 import { TeamRow, TeamRows } from "../../components/TeamRow";
 import { TeamViewTabs, useTeamView } from "../../components/TeamViewTabs";
 import { teamAnchorId } from "../../lib/teamLink";
+import { usePageTitle } from "../../lib/usePageTitle";
 
 export function TeamsPage() {
+  usePageTitle("Takımlar");
   const [list, setList] = useState<TeamList | null>(null);
   const teams = list?.teams;
   const [error, setError] = useState<string | null>(null);

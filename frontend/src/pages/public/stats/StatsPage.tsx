@@ -22,6 +22,7 @@ import {
   type StatsTab,
 } from "./statsModel";
 import { statsCache, useStageStats } from "./useStageStats";
+import { usePageTitle } from "../../../lib/usePageTitle";
 import "./StatsPage.css";
 
 /**
@@ -31,6 +32,7 @@ import "./StatsPage.css";
  * that played the same map. The qualifier's team standings are the bracket's seeding.
  */
 export function StatsPage() {
+  usePageTitle("İstatistik");
   const { user } = useAuth();
   const [params, setParams] = useSearchParams();
   const [stages, setStages] = useState<PublicStage[] | null>(null);

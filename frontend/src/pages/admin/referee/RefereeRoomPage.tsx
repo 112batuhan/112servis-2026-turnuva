@@ -14,7 +14,8 @@ import { LobbyPanel } from "./LobbyPanel";
 import { poolEntries } from "../../../lib/matchPool";
 import { PoolPanel } from "./PoolPanel";
 import { TurnStatus } from "../../../components/match/PoolView";
-import { roomLabel } from "../../../lib/liveRoom";
+import { roomLabel, roomTitle } from "../../../lib/liveRoom";
+import { usePageTitle } from "../../../lib/usePageTitle";
 import { useRefereeRoom, type RefereeRoomState } from "./useRefereeRoom";
 import { CockpitTabs, TABS, panelProps, useCockpit } from "../../../components/match/Cockpit";
 
@@ -43,6 +44,7 @@ function RefereeRoom({ matchId }: { matchId: string }) {
 
   const { tab, select, compact, pageRef, barRef, tabsRef } = useCockpit(room !== null);
   const [chatUnread, setChatUnread] = useState(0);
+  usePageTitle(room ? `Hakem · ${roomTitle(room)}` : "Hakem");
 
   const colors = useMemo(() => {
     const map = new Map<string, SlotTeam | null>();

@@ -6,9 +6,11 @@ import { BBCode } from "../../components/BBCode";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { type BBHeading, headingsOf, parseBBCode } from "../../lib/bbcode";
 import { formatDate } from "../../lib/format";
+import { usePageTitle } from "../../lib/usePageTitle";
 import "./RulesPage.css";
 
 export function RulesPage() {
+  usePageTitle("Kurallar");
   const [rules, setRules] = useState<Rules | null>(null);
   const [error, setError] = useState<string | null>(null);
 

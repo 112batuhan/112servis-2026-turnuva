@@ -1,6 +1,7 @@
 mod auth;
 mod bancho;
 mod banner;
+mod canonical_host;
 mod category;
 mod config;
 mod db;
@@ -14,7 +15,9 @@ mod mods;
 mod osu_api;
 mod pickem;
 mod potentials;
+mod preview;
 mod rank_refresh;
+mod rate_limit;
 mod role;
 mod room_scores;
 mod secret;
@@ -27,7 +30,11 @@ mod supervise;
 mod team_rank;
 mod views;
 
-use axum::Router;
+use axum::{
+    http::{header, HeaderValue, StatusCode},
+    routing::get,
+    Router,
+};
 use clap::Parser;
 use config::Config;
 use oauth2::{
@@ -46,7 +53,8 @@ use tower_http::{
         CompressionLayer,
     },
     cors::CorsLayer,
-    services::{ServeDir, ServeFile},
+    services::ServeDir,
+    set_header::{SetResponseHeader, SetResponseHeaderLayer},
     trace::{DefaultMakeSpan, DefaultOnResponse, TraceLayer},
 };
 
@@ -208,18 +216,31 @@ async fn main() {
         tracing::warn!("DEV_LOGIN is on: anyone can sign in as any account via /api/dev");
         api = api.merge(handlers::dev::routes());
     }
+    if !config.rate_limit {
+        tracing::warn!("RATE_LIMIT is off: the backend takes requests at any rate");
+    }
 
+    // Each part answers its own unknown paths, so only what's left over reaches the
+    // frontend below: an API caller gets a not_found error, never the app's HTML.
     let mut app = Router::new()
-        .nest("/auth", handlers::auth::routes())
-        .nest("/api", api)
-        .layer(cors)
-        .with_state(state);
+        .nest("/auth", handlers::auth::routes().fallback(not_found))
+        .nest("/api", api.fallback(not_found));
+    // Inside CORS, so a refusal still carries its headers and preflights aren't counted.
+    if config.rate_limit {
+        app = app.layer(rate_limit::api_layer(config.client_ip_header()));
+    }
+    let db = state.db.clone();
+    let mut app = app.layer(cors).with_state(state);
 
-    // Serves the built frontend (see STATIC_DIR) when present, falling back to
-    // index.html for client-side routes so a single container can host both.
-    if Path::new(&config.static_dir).join("index.html").exists() {
-        let index_file = ServeFile::new(Path::new(&config.static_dir).join("index.html"));
-        app = app.fallback_service(ServeDir::new(&config.static_dir).not_found_service(index_file));
+    // Serves the built frontend (see STATIC_DIR) when present, so a single container can
+    // host both.
+    let static_dir = Path::new(&config.static_dir);
+    if let Ok(index) = std::fs::read_to_string(static_dir.join("index.html")) {
+        let limit = config
+            .rate_limit
+            .then(|| rate_limit::frontend_layer(config.client_ip_header()));
+        let pages = preview::Pages::new(&index, &config.frontend_url, db);
+        app = serve_frontend(app, static_dir, Arc::new(pages), limit);
     }
 
     // Responses are compressed here unless a reverse proxy in front does it; a WebSocket
@@ -228,8 +249,13 @@ async fn main() {
         DefaultPredicate::new().and(|status: axum::http::StatusCode, _: _, _: &_, _: &_| {
             status != axum::http::StatusCode::SWITCHING_PROTOCOLS
         });
-    let app = app
+    let app = security_headers(app, config.secure_cookies())
         .layer(CompressionLayer::new().compress_when(compress))
+        // www.<site> (or the bare host, when the site is on www) goes to FRONTEND_URL.
+        .layer(axum::middleware::from_fn_with_state(
+            canonical_host::CanonicalHost::new(&config.frontend_url),
+            canonical_host::redirect,
+        ))
         .layer(
             TraceLayer::new_for_http()
                 .make_span_with(DefaultMakeSpan::new().level(tracing::Level::INFO))
@@ -240,6 +266,8 @@ async fn main() {
         .await
         .unwrap();
     tracing::info!("backend listening on http://{}", config.server_addr);
+    // With each connection's address, which the rate limit counts by.
+    let app = app.into_make_service_with_connect_info::<std::net::SocketAddr>();
     let server = axum::serve(listener, app).with_graceful_shutdown(async {
         shutdown_signal().await;
         tracing::info!("shutdown requested");
@@ -283,6 +311,80 @@ async fn bot_secret(config: &Config, db: &PgPool) -> Option<Arc<secret::BotSecre
     Some(Arc::new(secret))
 }
 
+// An /api or /auth path no route matches.
+async fn not_found() -> error::AppError {
+    error::GeneralError::NotFound.into()
+}
+
+// The built frontend, behind the backend's own routes. /assets holds the build's hashed
+// files, where a missing one is a real 404. Every other path is a file from public/ or
+// one of the app's pages, which the frontend's router draws, so it gets index.html with
+// a 200 (search engines and link previews take a 404 for a missing page) and the page's
+// link preview tags (`pages`). The build's file names carry a hash of their contents, so
+// a file found in /assets never changes and browsers may keep it for a year without
+// asking again. Everything else keeps its name across deploys, so browsers check it each
+// time (a public/ file gets a 304 when it's unchanged): a stale index.html would point at
+// build files the new deploy no longer has. With a `limit`,
+// all of it shares the frontend's (loose) rate limit.
+fn serve_frontend(
+    app: Router,
+    static_dir: &Path,
+    pages: Arc<preview::Pages>,
+    limit: Option<rate_limit::Layer>,
+) -> Router {
+    let assets = SetResponseHeader::overriding(
+        ServeDir::new(static_dir.join("assets")),
+        header::CACHE_CONTROL,
+        cache_hashed_file,
+    );
+    // index.html with the page's link preview (preview.rs), never the file as it is.
+    let page = get(preview::page).with_state(pages);
+    let files = SetResponseHeader::overriding(
+        ServeDir::new(static_dir)
+            .append_index_html_on_directories(false)
+            .fallback(page.clone()),
+        header::CACHE_CONTROL,
+        HeaderValue::from_static("no-cache"),
+    );
+    let frontend = Router::new()
+        .route("/", page)
+        .nest_service("/assets", assets)
+        .fallback_service(files);
+    match limit {
+        Some(limit) => app.merge(frontend.layer(limit)),
+        None => app.merge(frontend),
+    }
+}
+
+// Only a file that was found (or is unchanged) is cached; a 404 isn't.
+fn cache_hashed_file<B>(response: &axum::http::Response<B>) -> Option<HeaderValue> {
+    let status = response.status();
+    (status.is_success() || status == StatusCode::NOT_MODIFIED)
+        .then(|| HeaderValue::from_static("public, max-age=31536000, immutable"))
+}
+
+// On every response: no other site may frame ours (clickjacking), browsers don't guess
+// content types, and, when the site is on https, browsers use https only for a year.
+fn security_headers(app: Router, https: bool) -> Router {
+    let app = app
+        .layer(SetResponseHeaderLayer::if_not_present(
+            header::X_FRAME_OPTIONS,
+            HeaderValue::from_static("DENY"),
+        ))
+        .layer(SetResponseHeaderLayer::if_not_present(
+            header::X_CONTENT_TYPE_OPTIONS,
+            HeaderValue::from_static("nosniff"),
+        ));
+    if https {
+        app.layer(SetResponseHeaderLayer::if_not_present(
+            header::STRICT_TRANSPORT_SECURITY,
+            HeaderValue::from_static("max-age=31536000"),
+        ))
+    } else {
+        app
+    }
+}
+
 // How long requests in flight get to finish once the backend is told to stop.
 const SHUTDOWN_GRACE: Duration = Duration::from_secs(8);
 
@@ -305,5 +407,204 @@ async fn shutdown_signal() {
     tokio::select! {
         () = ctrl_c => {}
         _ = terminate => {}
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{not_found, security_headers, serve_frontend};
+    use axum::{
+        body::{to_bytes, Body},
+        http::{header, Request, StatusCode},
+        routing::get,
+        Router,
+    };
+    use tower::ServiceExt;
+
+    // The real wiring: a backend part with its own fallback, then the frontend.
+    fn app(static_dir: &std::path::Path) -> Router {
+        let api = Router::new().route("/ping", get(|| async { "pong" }));
+        let index = std::fs::read_to_string(static_dir.join("index.html")).unwrap();
+        // Never connected: no test here asks for a match that's there.
+        let db = sqlx::postgres::PgPoolOptions::new()
+            .connect_lazy("postgres://localhost/unused")
+            .unwrap();
+        let pages = crate::preview::Pages::new(&index, "https://example.com", db);
+        let app = serve_frontend(
+            Router::new().nest("/api", api.fallback(not_found)),
+            static_dir,
+            std::sync::Arc::new(pages),
+            Some(crate::rate_limit::frontend_layer(None)),
+        );
+        security_headers(app, true)
+    }
+
+    async fn headers(app: &Router, path: &str) -> axum::http::HeaderMap {
+        let request = Request::get(path).body(Body::empty()).unwrap();
+        app.clone()
+            .oneshot(request)
+            .await
+            .unwrap()
+            .headers()
+            .clone()
+    }
+
+    async fn get_path(app: &Router, path: &str) -> (StatusCode, String) {
+        let request = Request::get(path).body(Body::empty()).unwrap();
+        let response = app.clone().oneshot(request).await.unwrap();
+        let status = response.status();
+        let body = to_bytes(response.into_body(), usize::MAX).await.unwrap();
+        (status, String::from_utf8_lossy(&body).into_owned())
+    }
+
+    #[tokio::test]
+    async fn each_path_gets_its_own_answer() {
+        let dir = std::env::temp_dir().join(format!("spa-test-{}", std::process::id()));
+        std::fs::create_dir_all(dir.join("assets")).unwrap();
+        std::fs::write(dir.join("index.html"), "<div id=root>").unwrap();
+        std::fs::write(dir.join("favicon.png"), "png").unwrap();
+        std::fs::write(dir.join("assets/app.js"), "js").unwrap();
+        let app = app(&dir);
+
+        // Pages the frontend draws, known or not, get the app with a 200.
+        for page in [
+            "/",
+            "/bracket",
+            "/match/12",
+            "/admin/referee/3",
+            "/no-such-page",
+        ] {
+            assert_eq!(
+                get_path(&app, page).await,
+                (StatusCode::OK, "<div id=root>".into()),
+                "{page}"
+            );
+        }
+        // Files are served as themselves.
+        assert_eq!(
+            get_path(&app, "/favicon.png").await,
+            (StatusCode::OK, "png".into())
+        );
+        assert_eq!(
+            get_path(&app, "/assets/app.js").await,
+            (StatusCode::OK, "js".into())
+        );
+        // A missing build file is a real 404, not the app.
+        assert_eq!(
+            get_path(&app, "/assets/old.js").await.0,
+            StatusCode::NOT_FOUND
+        );
+        // The API keeps its routes and answers unknown ones with its own error.
+        assert_eq!(
+            get_path(&app, "/api/ping").await,
+            (StatusCode::OK, "pong".into())
+        );
+        let (status, body) = get_path(&app, "/api/nope").await;
+        assert_eq!(status, StatusCode::NOT_FOUND);
+        assert!(body.contains("\"code\":\"not_found\""), "{body}");
+
+        // Every response carries the security headers.
+        for path in [
+            "/",
+            "/assets/app.js",
+            "/assets/old.js",
+            "/api/ping",
+            "/api/nope",
+        ] {
+            let headers = headers(&app, path).await;
+            assert_eq!(headers[header::X_FRAME_OPTIONS], "DENY", "{path}");
+            assert_eq!(headers[header::X_CONTENT_TYPE_OPTIONS], "nosniff", "{path}");
+            assert_eq!(
+                headers[header::STRICT_TRANSPORT_SECURITY],
+                "max-age=31536000",
+                "{path}"
+            );
+        }
+        // Build files are cached for good, pages and public/ files are checked each time,
+        // and a missing build file isn't cached at all.
+        assert_eq!(
+            headers(&app, "/assets/app.js").await[header::CACHE_CONTROL],
+            "public, max-age=31536000, immutable"
+        );
+        for path in ["/", "/bracket", "/favicon.png"] {
+            assert_eq!(
+                headers(&app, path).await[header::CACHE_CONTROL],
+                "no-cache",
+                "{path}"
+            );
+        }
+        assert!(!headers(&app, "/assets/old.js")
+            .await
+            .contains_key(header::CACHE_CONTROL));
+
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    // Pages carry the link preview in their head; files are served as they are.
+    #[tokio::test]
+    async fn pages_carry_the_link_preview() {
+        let dir = std::env::temp_dir().join(format!("spa-preview-test-{}", std::process::id()));
+        std::fs::create_dir_all(dir.join("assets")).unwrap();
+        let index = "<html>
+  <head>
+    <title>Site</title>
+  </head>
+  <body><div id=root></div></body>
+</html>
+";
+        std::fs::write(dir.join("index.html"), index).unwrap();
+        std::fs::write(dir.join("preview.jpg"), "jpg").unwrap();
+        let app = app(&dir);
+
+        for page in ["/", "/bracket", "/match/12"] {
+            let (status, body) = get_path(&app, page).await;
+            assert_eq!(status, StatusCode::OK, "{page}");
+            assert!(
+                body.contains(r#"<meta property="og:title" content="112servis 2026 Turnuva" />"#),
+                "{page}: {body}"
+            );
+            assert!(!body.contains("<title>Site</title>"), "{page}: {body}");
+            assert!(body.contains("<div id=root>"), "{page}: {body}");
+        }
+        assert_eq!(
+            get_path(&app, "/preview.jpg").await,
+            (StatusCode::OK, "jpg".into())
+        );
+
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    // The frontend's limit covers its pages and files, one bucket for both, apart from
+    // the API's (which has its own, in main()).
+    #[tokio::test]
+    async fn the_frontend_has_its_own_rate_limit() {
+        let dir = std::env::temp_dir().join(format!("spa-limit-test-{}", std::process::id()));
+        std::fs::create_dir_all(dir.join("assets")).unwrap();
+        std::fs::write(dir.join("index.html"), "<div id=root>").unwrap();
+        std::fs::write(dir.join("assets/app.js"), "js").unwrap();
+        let app = app(&dir);
+
+        // The bucket refills as the test runs, so it sends until both kinds are refused,
+        // which happens only past the burst.
+        let mut sent = 0;
+        let mut refused = [false, false];
+        while refused != [true, true] {
+            assert!(sent < 5000, "never refused: {refused:?}");
+            let kind = sent % 2;
+            let path = ["/bracket", "/assets/app.js"][kind];
+            let (status, body) = get_path(&app, path).await;
+            if status == StatusCode::TOO_MANY_REQUESTS {
+                assert!(sent >= 1000, "refused after only {sent}");
+                assert!(body.contains("\"code\":\"too_many_requests\""), "{body}");
+                refused[kind] = true;
+            }
+            sent += 1;
+        }
+        assert_eq!(
+            get_path(&app, "/api/ping").await,
+            (StatusCode::OK, "pong".into())
+        );
+
+        std::fs::remove_dir_all(&dir).ok();
     }
 }

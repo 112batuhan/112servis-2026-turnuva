@@ -8,10 +8,16 @@
 .match-header {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-areas: "lead meta state";
+  grid-template-areas:
+    "lead meta state"
+    "note note note";
   align-items: baseline;
   gap: var(--space-2) var(--space-5);
   padding-bottom: var(--space-3);
+}
+
+.match-time-note {
+  grid-area: note;
 }
 
 .match-header-lead {
@@ -105,7 +111,8 @@
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
       "lead state"
-      "meta meta";
+      "meta meta"
+      "note note";
     gap: var(--space-2) var(--space-3);
   }
 
