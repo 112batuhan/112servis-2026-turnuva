@@ -71,6 +71,8 @@ pub fn is_tournament_badge(description: &str) -> bool {
 pub struct OsuStatistics {
     pub global_rank: Option<i64>,
     pub country_rank: Option<i64>,
+    #[serde(default)]
+    pub pp: Option<f64>,
 }
 
 // GET /me/osu — the authenticated user's own profile, with osu!standard stats
@@ -89,17 +91,64 @@ pub async fn fetch_current(
         .map_err(AppError::OsuProfileDecode)
 }
 
-// GET /users/{id}/osu — one user's profile, badges included. None when osu! doesn't
-// know them (restricted or deleted).
+// Who to look up: an osu! id, or a username.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum UserLookup {
+    Id(i64),
+    Name(String),
+}
+
+impl UserLookup {
+    // An id ("124493"), a profile link ("https://osu.ppy.sh/users/124493/osu", "osu.ppy.sh/u/
+    // chocomint", in <> as Discord leaves a link it shouldn't preview) or a username. All
+    // digits is an id, as on osu!'s own links. None when nothing is left to look up.
+    pub fn parse(input: &str) -> Option<Self> {
+        let input = input
+            .trim()
+            .trim_start_matches('<')
+            .trim_end_matches('>')
+            .trim();
+        let lower = input.to_ascii_lowercase();
+        let user = match ["/users/", "/u/"]
+            .iter()
+            .find_map(|p| lower.find(p).map(|i| i + p.len()))
+        {
+            Some(start) if lower.contains("osu.ppy.sh") => input[start..]
+                .split(['/', '?', '#'])
+                .next()
+                .unwrap_or_default(),
+            _ => input.trim_start_matches('@'),
+        }
+        .trim();
+        if user.is_empty() {
+            None
+        } else if let Ok(id) = user.parse::<i64>() {
+            (id > 0).then_some(Self::Id(id))
+        } else {
+            Some(Self::Name(user.to_string()))
+        }
+    }
+}
+
+// GET /users/{user}/osu — one user's profile, badges included. None when osu! doesn't
+// know them (restricted, deleted, or no such name).
 pub async fn fetch_one(
     http: &reqwest::Client,
     access_token: &str,
-    osu_id: i64,
+    user: &UserLookup,
 ) -> Result<Option<OsuProfile>, AppError> {
+    let (user, key) = match user {
+        UserLookup::Id(id) => (id.to_string(), "id"),
+        UserLookup::Name(name) => (name.clone(), "username"),
+    };
+    let mut url = reqwest::Url::parse(super::API_BASE).expect("API_BASE is a valid URL");
+    url.path_segments_mut()
+        .expect("API_BASE can have a path")
+        .extend(["users", &user, "osu"]);
     let response = http
-        .get(format!("{}/users/{osu_id}/osu", super::API_BASE))
+        .get(url)
         .bearer_auth(access_token)
-        .query(&[("key", "id")])
+        .query(&[("key", key)])
         .send()
         .await
         .map_err(AppError::OsuApiRequest)?;
@@ -194,6 +243,36 @@ mod tests {
         ] {
             assert!(!is_tournament_badge(other), "{other}");
         }
+    }
+
+    #[test]
+    fn parses_ids_links_and_names() {
+        let id = Some(UserLookup::Id(124493));
+        for input in [
+            "124493",
+            " 124493 ",
+            "https://osu.ppy.sh/users/124493",
+            "https://osu.ppy.sh/users/124493/osu",
+            "<https://osu.ppy.sh/users/124493>",
+            "osu.ppy.sh/u/124493",
+            "https://osu.ppy.sh/users/124493?mode=osu#top",
+        ] {
+            assert_eq!(UserLookup::parse(input), id, "{input}");
+        }
+        let name = Some(UserLookup::Name("chocomint".into()));
+        assert_eq!(UserLookup::parse("chocomint"), name);
+        assert_eq!(UserLookup::parse("@chocomint"), name);
+        assert_eq!(
+            UserLookup::parse("https://osu.ppy.sh/users/chocomint"),
+            name
+        );
+        assert_eq!(
+            UserLookup::parse("Some Name"),
+            Some(UserLookup::Name("Some Name".into()))
+        );
+        assert_eq!(UserLookup::parse(""), None);
+        assert_eq!(UserLookup::parse("https://osu.ppy.sh/users/"), None);
+        assert_eq!(UserLookup::parse("0"), None);
     }
 
     #[test]

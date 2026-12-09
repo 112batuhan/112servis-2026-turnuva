@@ -127,12 +127,12 @@ pub fn number(n: i64) -> String {
     out
 }
 
-// "#1.234", "#1.234 · 2 rozet" or "rank yok": a player's rank with their tournament
+// "#1.234", "#1.234 · 2 badge" or "rank yok": a player's rank with their tournament
 // badges, which count towards the team value.
 pub fn rank_text(rank: Option<i64>, badges: i32) -> String {
     match rank {
         None => "rank yok".into(),
-        Some(r) if badges > 0 => format!("#{} · {badges} rozet", number(r)),
+        Some(r) if badges > 0 => format!("#{} · {badges} badge", number(r)),
         Some(r) => format!("#{}", number(r)),
     }
 }

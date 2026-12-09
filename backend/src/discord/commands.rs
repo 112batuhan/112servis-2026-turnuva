@@ -21,7 +21,8 @@ use crate::{
         matches::MatchKind,
         notifications::Response,
     },
-    services,
+    osu_api::{self, user::UserLookup},
+    rank_refresh, services,
     team_rank::{self, Standing},
     AppState,
 };
@@ -63,8 +64,8 @@ pub fn definitions() -> Vec<CreateCommand> {
             .add_option(
                 CreateCommandOption::new(
                     CommandOptionType::Integer,
-                    "rozet1",
-                    "Birinci oyuncunun turnuva rozeti sayısı (varsayılan 0)",
+                    "badge1",
+                    "Birinci oyuncunun turnuva badge sayısı (varsayılan 0)",
                 )
                 .min_int_value(0)
                 .max_int_value(MAX_BADGES as u64),
@@ -72,11 +73,21 @@ pub fn definitions() -> Vec<CreateCommand> {
             .add_option(
                 CreateCommandOption::new(
                     CommandOptionType::Integer,
-                    "rozet2",
-                    "İkinci oyuncunun turnuva rozeti sayısı (varsayılan 0)",
+                    "badge2",
+                    "İkinci oyuncunun turnuva badge sayısı (varsayılan 0)",
                 )
                 .min_int_value(0)
                 .max_int_value(MAX_BADGES as u64),
+            ),
+        CreateCommand::new("oyuncu")
+            .description("Bir oyuncunun efektif pp'si ve olabileceği en iyi takım arkadaşı")
+            .add_option(
+                CreateCommandOption::new(
+                    CommandOptionType::String,
+                    "profil",
+                    "osu! profil linki, oyuncu id'si ya da kullanıcı adı",
+                )
+                .required(true),
             ),
         CreateCommand::new("maclar")
             .description("Yaklaşan maçlar")
@@ -128,8 +139,9 @@ enum Reply {
 }
 
 async fn command(state: &AppState, bot: &Bot, cmd: &CommandInteraction) -> super::BotResult {
-    // /mac reads osu! for a played match, which can take longer than Discord waits.
-    let slow = cmd.data.name == "mac";
+    // /mac reads osu! for a played match and /oyuncu a profile, which can take longer
+    // than Discord waits.
+    let slow = matches!(cmd.data.name.as_str(), "mac" | "oyuncu");
     if slow {
         cmd.defer(&bot.http).await?;
     }
@@ -192,13 +204,14 @@ async fn run_command(state: &AppState, cmd: &CommandInteraction) -> super::BotRe
         "rank" => Ok(rank(
             Standing {
                 rank: int_option(cmd, "rank1").unwrap_or(1),
-                badges: badge_option(cmd, "rozet1"),
+                badges: badge_option(cmd, "badge1"),
             },
             int_option(cmd, "rank2").map(|rank| Standing {
                 rank,
-                badges: badge_option(cmd, "rozet2"),
+                badges: badge_option(cmd, "badge2"),
             }),
         )),
+        "oyuncu" => player(state, &str_option(cmd, "profil").unwrap_or_default()).await,
         "maclar" => {
             let team = match str_option(cmd, "takim") {
                 Some(name) => match db::discord::find_team_by_name(&state.db, &name).await? {
@@ -285,14 +298,14 @@ fn rank(player1: Standing, player2: Option<Standing>) -> Reply {
     };
     embed.fields.push((
         messages::rank_text(Some(player1.rank), player1.badges),
-        format!("Değer: **{}**", value(player1)),
+        format!("Efektif pp: **{}**", value(player1)),
         true,
     ));
     match player2 {
         Some(player2) => {
             embed.fields.push((
                 messages::rank_text(Some(player2.rank), player2.badges),
-                format!("Değer: **{}**", value(player2)),
+                format!("Efektif pp: **{}**", value(player2)),
                 true,
             ));
             let total = team_rank::team_value(player1, player2);
@@ -315,7 +328,7 @@ fn rank(player1: Standing, player2: Option<Standing>) -> Reply {
             embed.fields.push((
                 "En iyi partner".into(),
                 format!(
-                    "Rozetsiz bir takım arkadaşı en iyi **#{}** olabilir.",
+                    "Badge'i olmayan bir takım arkadaşı en iyi **#{}** olabilir.",
                     number(team_rank::min_partner_rank(player1))
                 ),
                 false,
@@ -324,6 +337,88 @@ fn rank(player1: Standing, player2: Option<Standing>) -> Reply {
     }
     embed.footer = Some(format!("Takım değeri sınırı: {}", number(limit as i64)));
     Reply::Embed(embed)
+}
+
+// A player's effective pp (team_rank::player_value) from their current osu! profile, and
+// the best teammate they may have: their rank, the pp the fit gives that rank, and their
+// effective pp, for a teammate without badges. A profile of someone with an account is
+// saved, badges included.
+async fn player(state: &AppState, input: &str) -> super::BotResult<Reply> {
+    let Some(lookup) = UserLookup::parse(input) else {
+        return Ok(Reply::Text(
+            "Bir osu! profil linki, oyuncu id'si ya da kullanıcı adı yaz.".into(),
+        ));
+    };
+    let token =
+        osu_api::token::app_token(&state.osu_client, &state.oauth_http, &state.osu_app_token)
+            .await?;
+    let Some(profile) = osu_api::user::fetch_one(&state.http_client, &token, &lookup).await? else {
+        return Ok(Reply::Text("Bu osu! oyuncusu bulunamadı.".into()));
+    };
+    rank_refresh::save_if_known(state, &profile).await;
+
+    let badges = profile.tournament_badges().unwrap_or(0);
+    let mut embed = Embed {
+        title: Some(profile.username.clone()),
+        url: Some(format!("https://osu.ppy.sh/users/{}", profile.id)),
+        thumbnail: Some(profile.avatar_url.clone()),
+        color: Some(messages::COLOR),
+        ..Embed::default()
+    };
+    let Some(me) = Standing::of(profile.statistics.global_rank, badges) else {
+        embed.description = Some("Global rankı yok: rankı olmayan oyuncular takım kuramaz.".into());
+        return Ok(Reply::Embed(embed));
+    };
+    let pp = |value: f64| number(value.round() as i64);
+
+    let mut rank = messages::rank_text(Some(me.rank), badges);
+    if badges > 0 {
+        rank.push_str(&format!(
+            "\nBWS #{}",
+            number(team_rank::bws_rank(me).round() as i64)
+        ));
+    }
+    embed.fields.push(("Rank".into(), rank, true));
+    embed.fields.push((
+        "pp".into(),
+        profile.statistics.pp.map_or("—".into(), pp),
+        true,
+    ));
+    embed.fields.push((
+        "Efektif pp".into(),
+        format!("**{}**", pp(team_rank::player_value(me))),
+        true,
+    ));
+
+    let partner = Standing {
+        rank: team_rank::min_partner_rank(me),
+        badges: 0,
+    };
+    let partner_rank = if partner.rank == 1 {
+        "#1 (herkes)".to_string()
+    } else {
+        format!("#{}", number(partner.rank))
+    };
+    embed.fields.push((
+        "En iyi takım arkadaşı".into(),
+        format!("**{partner_rank}**"),
+        true,
+    ));
+    embed.fields.push((
+        "Takım arkadaşının pp'si".into(),
+        format!("≈ {}", pp(team_rank::fitted_pp(partner))),
+        true,
+    ));
+    embed.fields.push((
+        "Takım arkadaşının efektif pp'si".into(),
+        pp(team_rank::player_value(partner)),
+        true,
+    ));
+    embed.footer = Some(format!(
+        "Takım sınırı: {} efektif pp. Takım arkadaşının badge'i olmadığı varsayılır, pp'si rank'tan tahmin edilir.",
+        number(team_rank::LIMIT as i64)
+    ));
+    Ok(Reply::Embed(embed))
 }
 
 // "`W1` Sokak Kedileri vs Tatlı Krizi · <time>", or a lobby with its team count.

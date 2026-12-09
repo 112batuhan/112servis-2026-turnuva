@@ -13,7 +13,7 @@ const SECONDS_PER_PLAYER = 1.1;
 function summary(check: BadgeCheck): string {
   if (check.running) {
     const done = check.checked + check.missing + check.failed;
-    return `Rozetler okunuyor: ${done} / ${check.total}`;
+    return `Badge'ler okunuyor: ${done} / ${check.total}`;
   }
   const parts: string[] = [];
   if (check.finished_at) {
@@ -25,11 +25,11 @@ function summary(check: BadgeCheck): string {
     );
   }
   if (check.unchecked > 0) {
-    parts.push(`${check.unchecked} oyuncunun rozetleri hiç okunmadı`);
+    parts.push(`${check.unchecked} oyuncunun badge'leri hiç okunmadı`);
   } else if (check.oldest_badges_at) {
-    parts.push(`En eski rozet bilgisi: ${formatDateTime(check.oldest_badges_at)}`);
+    parts.push(`En eski badge bilgisi: ${formatDateTime(check.oldest_badges_at)}`);
   }
-  return parts.join(" · ") || "Rozetler henüz okunmadı";
+  return parts.join(" · ") || "Badge'ler henüz okunmadı";
 }
 
 /**
@@ -78,7 +78,7 @@ export function BadgeCheckControl({
   async function start() {
     const minutes = Math.max(1, Math.ceil(((check?.members ?? 0) * SECONDS_PER_PLAYER) / 60));
     const message =
-      "Her takım oyuncusunun osu! profili tek tek okunup turnuva rozetleri (ve rank'ı) güncellensin mi? " +
+      "Her takım oyuncusunun osu! profili tek tek okunup turnuva badge'leri (ve rank'ı) güncellensin mi? " +
       `Yaklaşık ${minutes} dakika sürer; bu sırada rank güncellemesi çalışmaz.`;
     if (!window.confirm(message)) return;
     setStarting(true);
@@ -98,10 +98,10 @@ export function BadgeCheckControl({
         type="button"
         className="btn btn-secondary btn-sm"
         disabled={starting || running || frozen}
-        title={frozen ? "Takımlar donduruluyken rozetler güncellenmez" : undefined}
+        title={frozen ? "Takımlar donduruluyken badge'ler güncellenmez" : undefined}
         onClick={start}
       >
-        {running ? "Rozetler okunuyor…" : "Rozetleri kontrol et"}
+        {running ? "Badge'ler okunuyor…" : "Badge'leri kontrol et"}
       </button>
     </>
   );

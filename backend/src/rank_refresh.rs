@@ -62,6 +62,25 @@ pub async fn save_profile(state: &AppState, profile: &OsuProfile) -> Result<OsuU
     Ok(user)
 }
 
+// Saves a profile read for another reason (the /oyuncu command) only for someone who
+// already has an account, so looking a player up doesn't sign them up. A failure is only
+// logged.
+pub async fn save_if_known(state: &AppState, profile: &OsuProfile) {
+    let result = async {
+        if db::ranks::find_by_osu_id(&state.db, profile.id)
+            .await?
+            .is_some()
+        {
+            save_profile(state, profile).await?;
+        }
+        Ok::<_, AppError>(())
+    }
+    .await;
+    if let Err(err) = result {
+        tracing::warn!(error = ?err, osu_id = profile.id, "could not save a looked-up profile");
+    }
+}
+
 // Tells a team's players and the hosts when rank or badge changes take the team over
 // the limit. Only a team that was within it before counts, so a team over the limit
 // isn't told again on every refresh. The member whose value rose the most is named as
@@ -331,7 +350,8 @@ async fn check_one(state: &AppState, osu_id: i64) -> Result<bool, AppError> {
     let token =
         osu_api::token::app_token(&state.osu_client, &state.oauth_http, &state.osu_app_token)
             .await?;
-    let Some(profile) = osu_api::user::fetch_one(&state.http_client, &token, osu_id).await? else {
+    let lookup = osu_api::user::UserLookup::Id(osu_id);
+    let Some(profile) = osu_api::user::fetch_one(&state.http_client, &token, &lookup).await? else {
         return Ok(false);
     };
     save_profile(state, &profile).await?;

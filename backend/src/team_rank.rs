@@ -48,8 +48,15 @@ fn softplus(x: f64) -> f64 {
     x.max(0.0) + (-x.abs()).exp().ln_1p()
 }
 
+// The pp the fit gives the badge-weighted rank (the sheet's P_bws): about the pp a
+// Turkish player at that rank has.
+pub fn fitted_pp(s: Standing) -> f64 {
+    FIT_PP - FIT_SLOPE * bws_rank(s).ln()
+}
+
+// The player's value, their effective pp: the fitted pp with its top flattened.
 pub fn player_value(s: Standing) -> f64 {
-    let pp = FIT_PP - FIT_SLOPE * bws_rank(s).ln();
+    let pp = fitted_pp(s);
     pp - (1.0 - SLOPE) * WIDTH * softplus((pp - TURN) / WIDTH)
 }
 

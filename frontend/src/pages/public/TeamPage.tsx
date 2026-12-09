@@ -504,8 +504,8 @@ function RankSummary({ status }: { status: TeamStatus }) {
           </p>
           <p className="team-limit-note">
             Rank'ın {formatRank(status.global_rank)}
-            {status.badge_count > 0 && `, ${status.badge_count} turnuva rozetin var`}. İkinizin
-            takım değeri {formatTeamValue(status.limit)} limitini aşmamalı. Rozetli bir takım
+            {status.badge_count > 0 && `, ${status.badge_count} turnuva badge'in var`}. İkinizin
+            takım değeri {formatTeamValue(status.limit)} limitini aşmamalı. Badge'i olan bir takım
             arkadaşının rank'ı bundan daha geride olmalı.
           </p>
         </>
