@@ -1224,11 +1224,11 @@ JOIN osu_users u ON u.id = tm.user_id
 WHERE u.osu_id < 0
 ORDER BY tm.user_id, r.match_id, r.created_at;
 
--- Rank Uçtu going over the limit when Kaymak climbed from #9,000 (19,140 with Bal)
--- to #2,400, told to its players and the hosts. 21,356 is team_rank::team_value.
+-- Rank Uçtu going over the limit when Kaymak climbed from #9,000 (19,142 with Bal)
+-- to #2,400, told to its players and the hosts. 21,365 is team_rank::team_value.
 INSERT INTO notifications (user_id, kind, team_id, actor_id, old_rank, new_rank, team_value,
                            created_at)
-SELECT r.id, 'rank_over_limit', t.id, k.id, 9000, 2400, 21356.28, now() - interval '3 hours'
+SELECT r.id, 'rank_over_limit', t.id, k.id, 9000, 2400, 21364.76, now() - interval '3 hours'
 FROM teams t
 JOIN osu_users k ON k.username = 'Kaymak' AND k.osu_id < 0
 CROSS JOIN LATERAL (

@@ -22,7 +22,7 @@ const FIT_SLOPE: f64 = 1892.0;
 // the pp does; WIDTH is how gradually it bends there.
 const TURN: f64 = 13700.0;
 const WIDTH: f64 = 1290.0;
-const SLOPE: f64 = 0.1;
+const SLOPE: f64 = 0.12;
 
 // What a player's value is made from: their global rank and tournament badge count.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -106,10 +106,10 @@ mod tests {
         // Below the turn the curve barely bends: the value is the fitted pp.
         let pp = FIT_PP - FIT_SLOPE * 300_000_f64.ln();
         assert!((player_value(s(300_000, 0)) - pp).abs() < 1.0);
-        // Far above it, a value rises a tenth as fast as the pp.
+        // Far above it, a value rises 12% as fast as the pp.
         let top = player_value(s(1, 0));
-        assert!((top - 15_033.0).abs() < 1.0, "{top}");
-        assert!((player_value(s(10_000, 0)) - 9_561.0).abs() < 1.0);
+        assert!((top - 15_300.2).abs() < 0.1, "{top}");
+        assert!((player_value(s(10_000, 0)) - 9_562.4).abs() < 0.1);
     }
 
     #[test]

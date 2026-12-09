@@ -13,7 +13,7 @@ fitted pp             P_bws = 27035 − 1892 · ln(R_bws)
 player value          P     = P_bws − (1 − S) · W · ln(1 + exp((P_bws − T) / W))
 team value            = player value (A) + player value (B)
 
-T = 13700, W = 1290, S = 0.1
+T = 13700, W = 1290, S = 0.12
 limit = 20500        (a team may register while team value ≤ 20500)
 ```
 
@@ -23,7 +23,7 @@ It follows the Desmos sheet [2026 Son Kis rank hesaplamasi](https://www.desmos.c
 
 1. **BWS.** The rank is lowered for every tournament badge the player has, with the badge-weighted seeding formula osu! tournaments usually use, so a player with badges counts as stronger than their rank alone says (#61 with 9 badges counts as #12). The sheet writes it as `R_real · 0.9937^(B²)`; the standard formula, used here, raises the rank to that power instead.
 2. **Rank to pp.** The badge-weighted rank becomes a pp-like number through a curve fitted to the global ranks and pp of Turkish players ([the fitted player curve](https://docs.google.com/spreadsheets/d/1yh7BeUyXR9o5S24P6TZvjDfKyDQSm4DFlNbT3f8wJis/edit?gid=519628769#gid=519628769)). The sheet writes this pair as `R = 27035 · exp((27035 − P) / 1892)` and `P = 27035 + 1892 · ln(27035 / R)`. The two cancel out on the sheet's graph, whose axis is pp, but started from a real rank they give about 28 900 at #10 000, and every team would be over the limit. A least-squares fit of pp against ln(rank) over the spreadsheet's 1000 players gives exactly `P = 27035 − 1892 · ln(R)` (#14 259: 8 939 pp real, 8 938 fitted), and that is what the site uses.
-3. **Flattening the top.** Below about `T` the value is the fitted pp; above it, the value rises only `S` (a tenth) as fast as the pp does, bending over a width of about `W`. This lets the top players team up with fair partners instead of only very low ranked ones.
+3. **Flattening the top.** Below about `T` the value is the fitted pp; above it, the value rises only `S` (12%) as fast as the pp does, bending over a width of about `W`. This lets the top players team up with fair partners instead of only very low ranked ones.
 
 `T`, `W`, `S` and the limit were set by discussion, minding the possible teams of the top players.
 
@@ -37,27 +37,27 @@ For a player without badges:
 
 | Player's rank | Player value | Best rank their teammate may have (no badges) |
 |---|---|---|
-| #1 | 15 033 | #89 214 |
-| #100 | 14 130 | #55 294 |
-| #1 000 | 13 035 | #30 907 |
-| #5 000 | 10 793 | #9 232 |
-| #6 823 | 10 250 | #6 823 (two equal players at the limit) |
-| #10 000 | 9 561 | #4 591 |
-| #50 000 | 6 559 | #203 |
-| #89 214 and beyond | ≤ 5 467 | anyone, #1 included |
+| #1 | 15 300 | #102 741 |
+| #100 | 14 224 | #58 095 |
+| #1 000 | 13 056 | #31 253 |
+| #5 000 | 10 796 | #9 252 |
+| #6 830 | 10 250 | #6 830 (two equal players at the limit) |
+| #10 000 | 9 562 | #4 603 |
+| #50 000 | 6 559 | #245 |
+| #102 741 and beyond | ≤ 5 200 | anyone, #1 included |
 
 And for a #5 000 player with badges:
 
 | Badges | Badge-weighted rank | Player value | Best rank their teammate may have (no badges) |
 |---|---|---|---|
-| 0 | #5 000 | 10 793 | #9 232 |
-| 1 | #4 739 | 10 885 | #9 709 |
-| 3 | #3 122 | 11 570 | #14 099 |
-| 5 | #1 440 | 12 646 | #25 120 |
-| 10 | #92 | 14 149 | #55 829 |
+| 0 | #5 000 | 10 796 | #9 252 |
+| 1 | #4 739 | 10 888 | #9 731 |
+| 3 | #3 122 | 11 575 | #14 145 |
+| 5 | #1 440 | 12 660 | #25 312 |
+| 10 | #92 | 14 245 | #58 747 |
 
-- **No rank is excluded.** Every player has possible partners: from about #89 000 on, a player can team up with anyone, #1 included.
-- The curve flattens towards the top, so the difference between #1 and #100 is small (903), and the difference between #1 000 and #5 000 is large (2 242).
+- **No rank is excluded.** Every player has possible partners: from about #103 000 on, a player can team up with anyone, #1 included.
+- The curve flattens towards the top, so the difference between #1 and #100 is small (1 076), and the difference between #1 000 and #5 000 is large (2 260).
 - One badge changes little (the weight grows with the square of the count); several count like a much better rank.
 
 ### How it is applied
