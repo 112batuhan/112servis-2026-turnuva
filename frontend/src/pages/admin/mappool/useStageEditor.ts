@@ -213,6 +213,14 @@ export function useStageEditor(userId: string) {
       await reloadDetail();
     });
 
+  function setMapCustom(mapId: string, custom: boolean) {
+    patchDetail((d) => ({
+      ...d,
+      maps: d.maps.map((m) => (m.id === mapId ? { ...m, is_custom: custom } : m)),
+    }));
+    saveInBackground(api.setMapCustom(mapId, custom));
+  }
+
   function saveMapNote(mapId: string, field: MapNoteField, value: string) {
     patchDetail((d) => ({
       ...d,
@@ -250,6 +258,7 @@ export function useStageEditor(userId: string) {
       recomputeMapStats,
       deleteMap,
       saveMapNote,
+      setMapCustom,
     },
   };
 }

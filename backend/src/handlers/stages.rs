@@ -16,6 +16,7 @@ use crate::{
     draft::DraftOrder,
     error::{AppError, GeneralError, PoolError},
     role::Role,
+    schedule::{DateRange, PrePhases},
     services, stage_track, AppState,
 };
 
@@ -33,7 +34,10 @@ pub fn routes() -> Router<AppState> {
         .route("/stages/{id}/abbreviation", put(set_stage_abbreviation))
         .route("/stages/{id}/best-of", put(set_stage_best_of))
         .route("/stages/{id}/draft-order", put(set_stage_draft_order))
+        .route("/stages/{id}/dates", put(set_stage_dates))
+        .route("/schedule", put(set_pre_phases))
         .route("/public/stages", get(list_public_stages))
+        .route("/public/schedule", get(public_schedule))
 }
 
 // GET /api/stages — every stage, published or not; readable by whoever may view the
@@ -236,6 +240,46 @@ async fn set_stage_draft_order(
     if !db::stages::set_stage_draft_order(&state.db, id, order.as_deref()).await? {
         return Err(GeneralError::NotFound.into());
     }
+    state.live.bracket_changed();
+    Ok(StatusCode::NO_CONTENT)
+}
+
+// PUT /api/stages/:id/dates — host-only. The days the stage is played, for the
+// tournament's calendar (crate::schedule); either may be null.
+async fn set_stage_dates(
+    State(state): State<AppState>,
+    user: AuthUser,
+    Path(id): Path<Uuid>,
+    Json(body): Json<DateRange>,
+) -> Result<impl IntoResponse, AppError> {
+    user.require_role(Role::Host)?;
+    if !body.in_order() {
+        return Err(PoolError::DatesOutOfOrder.into());
+    }
+    if !db::stages::set_stage_dates(&state.db, id, body).await? {
+        return Err(GeneralError::NotFound.into());
+    }
+    state.live.bracket_changed();
+    Ok(StatusCode::NO_CONTENT)
+}
+
+// GET /api/public/schedule — no auth. The phases before the first stage (registration and
+// screening); the stages' own days come with `/public/stages`.
+async fn public_schedule(State(state): State<AppState>) -> Result<impl IntoResponse, AppError> {
+    Ok(Json(db::stages::pre_phases(&state.db).await?))
+}
+
+// PUT /api/schedule — host-only. The days of registration and screening.
+async fn set_pre_phases(
+    State(state): State<AppState>,
+    user: AuthUser,
+    Json(body): Json<PrePhases>,
+) -> Result<impl IntoResponse, AppError> {
+    user.require_role(Role::Host)?;
+    if !body.registration.in_order() || !body.screening.in_order() {
+        return Err(PoolError::DatesOutOfOrder.into());
+    }
+    db::stages::set_pre_phases(&state.db, body).await?;
     state.live.bracket_changed();
     Ok(StatusCode::NO_CONTENT)
 }

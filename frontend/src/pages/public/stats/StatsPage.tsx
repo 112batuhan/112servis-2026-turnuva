@@ -6,7 +6,8 @@ import type { PublicStage, StageActivity } from "../../../api/types";
 import { useAuth } from "../../../auth/AuthContext";
 import { ErrorAlert } from "../../../components/ErrorAlert";
 import { IconButton } from "../../../components/IconButton";
-import { StageTabs, type StageMark } from "../../../components/StageTabs";
+import { SectionHead } from "../../../components/SectionHead";
+import type { StageMark } from "../../../components/StageTabs";
 import { bestOfLabel } from "../../../lib/bestOf";
 import { formatClock } from "../../../lib/format";
 import { MapBoard } from "./MapBoard";
@@ -85,24 +86,51 @@ export function StatsPage() {
 
   return (
     <div className="page stats-page">
-      <div className="page-header">
-        <h1>İstatistik</h1>
-        {stats.loadedAt && (
-          <div className="page-header-aside stats-fresh">
-            <span>
-              Kaydedilen skorlardan,{" "}
-              <span className="num">{formatClock(stats.loadedAt.toISOString())}</span> itibarıyla
-            </span>
-            <IconButton
-              icon="refresh"
-              label="Şimdi yenile"
-              variant="outlined"
-              disabled={stats.loading}
-              onClick={() => void stats.reload()}
-            />
-          </div>
-        )}
-      </div>
+      <SectionHead
+        level="page"
+        title="İstatistik"
+        lead={
+          stages &&
+          stages.length > 0 && (
+            <nav className="stage-pills" aria-label="Stage">
+              {stages.map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  className={s.id === selectedId ? "pill pill-sm pill-current" : "pill pill-sm"}
+                  aria-pressed={s.id === selectedId}
+                  title={stageMark(s, stats.activity).note ?? undefined}
+                  onClick={() => update({ stage: s.id, map: null })}
+                  onMouseEnter={() => statsCache.prefetch(s.id)}
+                  onFocus={() => statsCache.prefetch(s.id)}
+                >
+                  {s.name}
+                </button>
+              ))}
+            </nav>
+          )
+        }
+        below={
+          <>
+            {shown && index && <StageSummary stage={shown} index={index} />}
+            {stats.loadedAt && (
+              <span className="stats-fresh">
+                <span>
+                  Kaydedilen skorlardan,{" "}
+                  <span className="num">{formatClock(stats.loadedAt.toISOString())}</span>{" "}
+                  itibarıyla
+                </span>
+                <IconButton
+                  icon="refresh"
+                  label="Şimdi yenile"
+                  disabled={stats.loading}
+                  onClick={() => void stats.reload()}
+                />
+              </span>
+            )}
+          </>
+        }
+      />
       <ErrorAlert
         message={error}
         onDismiss={() => {
@@ -114,26 +142,15 @@ export function StatsPage() {
       {stages === null && !error && <p className="status">Yükleniyor…</p>}
       {stages?.length === 0 && <p className="status">Henüz yayınlanmış bir stage yok.</p>}
 
-      {stages && stages.length > 0 && (
-        <StageTabs
-          stages={stages}
-          mark={(s) => stageMark(s, stats.activity)}
-          selectedId={selectedId}
-          onSelect={(id) => update({ stage: id, map: null })}
-          onPrefetch={statsCache.prefetch}
-        />
-      )}
-
       {shown && index && (
         <div className={stats.stale ? "stats-body is-stale" : "stats-body"} aria-busy={stats.stale}>
-          <StageSummary stage={shown} index={index} />
           <div className="stats-bar">
             <nav className="stats-tabs" aria-label="İstatistik bölümleri">
               {TABS.map((t) => (
                 <button
                   key={t.id}
                   type="button"
-                  className="stats-tab"
+                  className={t.id === tab ? "pill stats-tab pill-current" : "pill stats-tab"}
                   aria-pressed={t.id === tab}
                   onClick={() => update({ tab: t.id })}
                 >
@@ -224,38 +241,35 @@ function stageMark(s: PublicStage, activity: StageActivity[] | null): StageMark 
 function StageSummary({ stage, index }: { stage: PublicStage; index: StatsIndex }) {
   const { stats, matches } = index.data;
   const live = matches.filter((m) => m.live).length;
+  // As the designs write it under the rule: "Bo9  16 Maç - 32 Takım - 226 Takım Skoru".
   return (
-    <section className="stats-stage" aria-labelledby="stats-stage-title">
-      <div className="stats-stage-line">
-        <h2 id="stats-stage-title">{stage.name}</h2>
+    <section className="stats-stage" aria-label={stage.name}>
+      <p className="stats-stage-facts">
         {stage.best_of !== null && !stage.is_qualifier && (
           <span className="stats-stage-bo">{bestOfLabel(stage.best_of)}</span>
         )}
-        <p className="stats-stage-facts">
+        <span>
           {stage.is_qualifier ? (
-            <span>
+            <>
               <span className="num">{stats.matches_played}</span>/
-              <span className="num">{matches.length}</span> lobi
-            </span>
+              <span className="num">{matches.length}</span> Lobi
+            </>
           ) : (
-            <span>
-              <span className="num">{stats.matches_played}</span> maç
-            </span>
+            <>
+              <span className="num">{stats.matches_played}</span> Maç
+            </>
           )}
-          <span>
-            <span className="num">{stats.teams.length}</span> takım
+          {" - "}
+          <span className="num">{stats.teams.length}</span> Takım{" - "}
+          <span className="num">{stats.plays.length}</span> Takım Skoru
+        </span>
+        {live > 0 && (
+          <span className="stats-stage-live">
+            <span className="num">{live}</span> maç oynanıyor
           </span>
-          <span>
-            <span className="num">{stats.plays.length}</span> takım skoru
-          </span>
-          {live > 0 && (
-            <span className="stats-stage-live">
-              <span className="num">{live}</span> maç oynanıyor
-            </span>
-          )}
-        </p>
-        <ZExplainer qualifier={stage.is_qualifier} />
-      </div>
+        )}
+      </p>
+      <ZExplainer qualifier={stage.is_qualifier} />
     </section>
   );
 }

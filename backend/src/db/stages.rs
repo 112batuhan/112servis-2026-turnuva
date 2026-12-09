@@ -3,7 +3,9 @@
 
 use serde::Serialize;
 use sqlx::{PgConnection, PgPool};
-use time::OffsetDateTime;
+use time::{Date, OffsetDateTime};
+
+use crate::schedule::{opt_day, DateRange, PrePhases};
 use uuid::Uuid;
 
 #[derive(Debug, Serialize, sqlx::FromRow)]
@@ -22,6 +24,11 @@ pub struct Stage {
     pub draft_order: Option<String>,
     // Where its beatmap pack is downloaded from (hosted elsewhere); null: none yet.
     pub pack_url: Option<String>,
+    // The days it's played, for the tournament's calendar (crate::schedule); null: not set.
+    #[serde(with = "opt_day")]
+    pub starts_on: Option<Date>,
+    #[serde(with = "opt_day")]
+    pub ends_on: Option<Date>,
     #[serde(with = "time::serde::rfc3339")]
     pub created_at: OffsetDateTime,
     #[serde(with = "time::serde::rfc3339")]
@@ -201,6 +208,8 @@ pub struct PublicStageRow {
     pub published: bool,
     pub is_qualifier: bool,
     pub best_of: Option<i32>,
+    pub starts_on: Option<Date>,
+    pub ends_on: Option<Date>,
     pub played: i64,
     pub live: i64,
     pub matches: i64,
@@ -211,6 +220,7 @@ pub async fn list_public_stages(pool: &PgPool) -> sqlx::Result<Vec<PublicStageRo
     sqlx::query_as::<_, PublicStageRow>(
         r#"
         SELECT s.id, s.name, s.position, s.published, s.is_qualifier, s.best_of,
+               s.starts_on, s.ends_on,
                CASE WHEN s.is_qualifier THEN (
                    SELECT count(*) FROM matches m
                    WHERE m.kind = 'qualifier'
@@ -299,4 +309,65 @@ pub async fn published_qualifier_stage_id(pool: &PgPool) -> sqlx::Result<Option<
     sqlx::query_scalar("SELECT id FROM stages WHERE is_qualifier AND published")
         .fetch_optional(pool)
         .await
+}
+
+// The days a stage is played; false when there's no such stage.
+pub async fn set_stage_dates(pool: &PgPool, id: Uuid, dates: DateRange) -> sqlx::Result<bool> {
+    let result = sqlx::query(
+        "UPDATE stages SET starts_on = $2, ends_on = $3, updated_at = now() WHERE id = $1",
+    )
+    .bind(id)
+    .bind(dates.starts_on)
+    .bind(dates.ends_on)
+    .execute(pool)
+    .await?;
+    Ok(result.rows_affected() > 0)
+}
+
+#[derive(sqlx::FromRow)]
+struct PrePhaseRow {
+    registration_starts_on: Option<Date>,
+    registration_ends_on: Option<Date>,
+    screening_starts_on: Option<Date>,
+    screening_ends_on: Option<Date>,
+}
+
+// The phases before the first stage (crate::schedule).
+pub async fn pre_phases(pool: &PgPool) -> sqlx::Result<PrePhases> {
+    let row = sqlx::query_as::<_, PrePhaseRow>(
+        r#"
+        SELECT registration_starts_on, registration_ends_on,
+               screening_starts_on, screening_ends_on
+        FROM app_settings
+        "#,
+    )
+    .fetch_one(pool)
+    .await?;
+    Ok(PrePhases {
+        registration: DateRange {
+            starts_on: row.registration_starts_on,
+            ends_on: row.registration_ends_on,
+        },
+        screening: DateRange {
+            starts_on: row.screening_starts_on,
+            ends_on: row.screening_ends_on,
+        },
+    })
+}
+
+pub async fn set_pre_phases(pool: &PgPool, phases: PrePhases) -> sqlx::Result<()> {
+    sqlx::query(
+        r#"
+        UPDATE app_settings
+        SET registration_starts_on = $1, registration_ends_on = $2,
+            screening_starts_on = $3, screening_ends_on = $4
+        "#,
+    )
+    .bind(phases.registration.starts_on)
+    .bind(phases.registration.ends_on)
+    .bind(phases.screening.starts_on)
+    .bind(phases.screening.ends_on)
+    .execute(pool)
+    .await?;
+    Ok(())
 }

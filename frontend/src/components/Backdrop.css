@@ -1,0 +1,120 @@
+/* The designs' frame is 1920×1440 (4:3). Each frame covers the window at that shape; the top one
+   hangs from the window's top, the bottom one from its bottom. Every layer's box is the designs'
+   own, as a share of the frame. */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--color-bg);
+}
+
+.backdrop-frame {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: max(100vw, 133.334vh);
+  aspect-ratio: 4 / 3;
+  transform: translateX(-50%);
+}
+
+.backdrop-frame.is-bottom {
+  top: auto;
+  bottom: 0;
+}
+
+.backdrop-frame > * {
+  position: absolute;
+  display: block;
+  max-width: none;
+  user-select: none;
+}
+
+.backdrop-grain {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.backdrop-beam {
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 83.25%;
+}
+
+.backdrop-beam.is-mist {
+  left: 0.755%;
+  width: 99.245%;
+}
+
+.backdrop-beam.is-violet {
+  height: 83.88%;
+}
+
+/* The designs' navy fall-off: lacivert-blue, from nothing at the top to about half at the
+   bottom, a little towards the right. */
+.backdrop-falloff {
+  inset: 0;
+  background: linear-gradient(
+    170deg,
+    transparent,
+    color-mix(in srgb, var(--color-surface) 55%, transparent)
+  );
+}
+
+.backdrop-flake {
+  animation: backdrop-drift 38s var(--ease-out) infinite alternate;
+}
+
+.backdrop-flake.is-top-left {
+  left: 3.884%;
+  top: 19.859%;
+  width: 17.446%;
+  height: 20.228%;
+}
+
+.backdrop-flake.is-top-right {
+  left: 63.07%;
+  top: -4.598%;
+  width: 22.206%;
+  height: 43.585%;
+  animation-duration: 46s;
+  animation-delay: -12s;
+}
+
+.backdrop-flake.is-bottom-left {
+  left: 25.672%;
+  top: 66.844%;
+  width: 13.304%;
+  height: 21.813%;
+  animation-duration: 42s;
+  animation-delay: -20s;
+}
+
+.backdrop-flake.is-bottom-right {
+  left: 69.159%;
+  top: 73.988%;
+  width: 26.957%;
+  height: 37.733%;
+  animation-duration: 52s;
+  animation-delay: -6s;
+}
+
+/* The snow hangs in the air: a slow sway and fall of a few pixels, never enough to read as motion
+   while reading. */
+@keyframes backdrop-drift {
+  from {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  to {
+    transform: translate3d(1.2vw, 2.2vh, 0) rotate(4deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backdrop-flake {
+    animation: none;
+  }
+}

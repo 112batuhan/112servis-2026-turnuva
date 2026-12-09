@@ -146,7 +146,7 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-family: var(--font-display);
+  font-family: var(--font-name);
 }
 
 .map-title:hover {
@@ -392,4 +392,37 @@
     width: auto;
     min-width: 0;
   }
+}
+
+/* Original or custom, as two pressed choices in one well; the pressed one raised. */
+.map-origin {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-sunken);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+}
+
+.map-origin-option {
+  height: 24px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: none;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+
+.map-origin-option:hover {
+  color: var(--color-text);
+}
+
+.map-origin-option[aria-pressed="true"] {
+  background: var(--gloss), var(--color-map-original);
+  color: var(--color-surface);
+}
+
+.map-origin-option[aria-pressed="true"]:last-child {
+  background: var(--gloss), var(--color-map-custom);
 }

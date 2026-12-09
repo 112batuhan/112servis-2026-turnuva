@@ -1,850 +1,940 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-25T21:12:01+00:00",
-  "title": "Design System: 112servis 2026 Turnuva",
+  "generatedAt": "2026-12-09T16:59:08+00:00",
+  "title": "Design System: 112servis 2026",
   "extensions": {
-    "paletteStatus": "from the designers' test banner (design/bannertest.png); every colour is consumed by role, so the final banner is a value swap in frontend/src/styles/tokens.css plus an asset re-export per frontend/src/assets/README.md",
-    "tokenSource": "frontend/src/styles/tokens.css",
     "colorMeta": {
-      "ground": {
+      "bg": {
         "role": "neutral",
-        "displayName": "Slate Ground",
-        "canonical": "#171e23",
-        "cssVar": "--color-bg",
-        "oklch": "oklch(23.0% 0.014 239)",
+        "displayName": "Lacivert Night",
+        "canonical": "oklch(23.5% 0.014 239.3)",
         "tonalRamp": [
-          "#060c11",
-          "#1e252a",
-          "#394147",
-          "#575f65",
-          "#767f85",
-          "#97a0a6",
-          "#bcc6cc",
-          "#e6f0f7"
-        ],
-        "note": "The banner's slate."
+          "oklch(15% 0.014 239.3)",
+          "oklch(26% 0.014 239.3)",
+          "oklch(37% 0.014 239.3)",
+          "oklch(48% 0.014 239.3)",
+          "oklch(59% 0.014 239.3)",
+          "oklch(70% 0.014 239.3)",
+          "oklch(82% 0.014 239.3)",
+          "oklch(95% 0.014 239.3)"
+        ]
       },
-      "ground-sunken": {
+      "surface-sunken": {
         "role": "neutral",
-        "displayName": "Ground Sunken",
-        "canonical": "#11171b",
-        "cssVar": "--color-surface-sunken",
-        "oklch": "oklch(20.0% 0.012 237)",
+        "displayName": "Sunken Navy",
+        "canonical": "oklch(18.0% 0.028 242.4)",
         "tonalRamp": [
-          "#070c10",
-          "#1f2529",
-          "#3a4145",
-          "#575f64",
-          "#777e84",
-          "#98a0a5",
-          "#bdc5cb",
-          "#e7f0f6"
+          "oklch(15% 0.028 242.4)",
+          "oklch(26% 0.028 242.4)",
+          "oklch(37% 0.028 242.4)",
+          "oklch(48% 0.028 242.4)",
+          "oklch(59% 0.028 242.4)",
+          "oklch(70% 0.028 242.4)",
+          "oklch(82% 0.028 242.4)",
+          "oklch(95% 0.028 242.4)"
         ]
       },
       "surface": {
         "role": "neutral",
-        "displayName": "Surface",
-        "canonical": "#1d262c",
-        "cssVar": "--color-surface",
-        "oklch": "oklch(26.3% 0.017 237)",
+        "displayName": "Deep Navy Capsule",
+        "canonical": "oklch(21.5% 0.040 246.4)",
         "tonalRamp": [
-          "#050c11",
-          "#1c252b",
-          "#384148",
-          "#555f66",
-          "#747f86",
-          "#95a0a8",
-          "#bac6ce",
-          "#e4f0f9"
+          "oklch(15% 0.040 246.4)",
+          "oklch(26% 0.040 246.4)",
+          "oklch(37% 0.040 246.4)",
+          "oklch(48% 0.040 246.4)",
+          "oklch(59% 0.040 246.4)",
+          "oklch(70% 0.040 246.4)",
+          "oklch(82% 0.040 246.4)",
+          "oklch(95% 0.040 246.4)"
         ]
       },
       "surface-raised": {
         "role": "neutral",
-        "displayName": "Surface Raised",
-        "canonical": "#26323a",
-        "cssVar": "--color-surface-raised",
-        "oklch": "oklch(31.0% 0.022 238)",
+        "displayName": "Raised Navy",
+        "canonical": "oklch(25.3% 0.051 240.1)",
         "tonalRamp": [
-          "#030c13",
-          "#1a262d",
-          "#35424a",
-          "#536069",
-          "#727f89",
-          "#92a1ab",
-          "#b8c7d1",
-          "#e2f1fc"
+          "oklch(15% 0.051 240.1)",
+          "oklch(26% 0.051 240.1)",
+          "oklch(37% 0.051 240.1)",
+          "oklch(48% 0.051 240.1)",
+          "oklch(59% 0.051 240.1)",
+          "oklch(70% 0.051 240.1)",
+          "oklch(82% 0.051 240.1)",
+          "oklch(95% 0.051 240.1)"
         ]
       },
-      "hover-wash": {
+      "text": {
         "role": "neutral",
-        "displayName": "Hover Wash",
-        "canonical": "rgba(207, 236, 242, 0.06)",
-        "cssVar": "--color-hover"
-      },
-      "hairline": {
-        "role": "neutral",
-        "displayName": "Hairline",
-        "canonical": "#2c3a41",
-        "cssVar": "--color-border",
-        "oklch": "oklch(33.9% 0.022 230)",
+        "displayName": "White Ink",
+        "canonical": "oklch(100.0% 0.000 89.9)",
         "tonalRamp": [
-          "#030d13",
-          "#19262d",
-          "#344249",
-          "#516068",
-          "#708088",
-          "#91a1aa",
-          "#b6c7d0",
-          "#e0f2fb"
+          "oklch(15% 0.000 89.9)",
+          "oklch(26% 0.000 89.9)",
+          "oklch(37% 0.000 89.9)",
+          "oklch(48% 0.000 89.9)",
+          "oklch(59% 0.000 89.9)",
+          "oklch(70% 0.000 89.9)",
+          "oklch(82% 0.000 89.9)",
+          "oklch(95% 0.000 89.9)"
         ]
       },
-      "hairline-strong": {
+      "text-muted": {
         "role": "neutral",
-        "displayName": "Hairline Strong",
-        "canonical": "#40535c",
-        "cssVar": "--color-border-strong",
-        "oklch": "oklch(43.0% 0.028 228)",
+        "displayName": "Muted Ink",
+        "canonical": "oklch(81.0% 0.018 219.7)",
         "tonalRamp": [
-          "#010d14",
-          "#15272f",
-          "#30434c",
-          "#4e616a",
-          "#6d818b",
-          "#8da2ac",
-          "#b2c8d3",
-          "#dcf3fe"
+          "oklch(15% 0.018 219.7)",
+          "oklch(26% 0.018 219.7)",
+          "oklch(37% 0.018 219.7)",
+          "oklch(48% 0.018 219.7)",
+          "oklch(59% 0.018 219.7)",
+          "oklch(70% 0.018 219.7)",
+          "oklch(82% 0.018 219.7)",
+          "oklch(95% 0.018 219.7)"
         ]
       },
-      "linework": {
+      "text-subtle": {
         "role": "neutral",
-        "displayName": "Gear Linework",
-        "canonical": "#2a383f",
-        "cssVar": "--color-linework",
-        "oklch": "oklch(33.1% 0.022 230)",
+        "displayName": "Subtle Ink",
+        "canonical": "oklch(70.3% 0.025 223.8)",
         "tonalRamp": [
-          "#030d13",
-          "#19262d",
-          "#344249",
-          "#516068",
-          "#708088",
-          "#91a1aa",
-          "#b6c7d0",
-          "#e0f2fb"
-        ],
-        "note": "Gear masks in the page corners only."
-      },
-      "ink": {
-        "role": "neutral",
-        "displayName": "Frost Ink",
-        "canonical": "#e9eef0",
-        "cssVar": "--color-text",
-        "oklch": "oklch(94.6% 0.006 223)",
-        "tonalRamp": [
-          "#090c0d",
-          "#212526",
-          "#3c4042",
-          "#5a5e60",
-          "#7a7e80",
-          "#9b9fa1",
-          "#c0c5c7",
-          "#eaeff1"
+          "oklch(15% 0.025 223.8)",
+          "oklch(26% 0.025 223.8)",
+          "oklch(37% 0.025 223.8)",
+          "oklch(48% 0.025 223.8)",
+          "oklch(59% 0.025 223.8)",
+          "oklch(70% 0.025 223.8)",
+          "oklch(82% 0.025 223.8)",
+          "oklch(95% 0.025 223.8)"
         ]
       },
-      "ink-muted": {
+      "frost": {
         "role": "neutral",
-        "displayName": "Ink Muted",
-        "canonical": "#a0b1b8",
-        "cssVar": "--color-text-muted",
-        "oklch": "oklch(74.9% 0.021 224)",
+        "displayName": "Frost",
+        "canonical": "oklch(96.0% 0.057 188.1)",
         "tonalRamp": [
-          "#020d12",
-          "#19262c",
-          "#344248",
-          "#516067",
-          "#708087",
-          "#91a2a8",
-          "#b6c7cf",
-          "#e0f2f9"
+          "oklch(15% 0.057 188.1)",
+          "oklch(26% 0.057 188.1)",
+          "oklch(37% 0.057 188.1)",
+          "oklch(48% 0.057 188.1)",
+          "oklch(59% 0.057 188.1)",
+          "oklch(70% 0.057 188.1)",
+          "oklch(82% 0.057 188.1)",
+          "oklch(95% 0.057 188.1)"
         ]
       },
-      "ink-subtle": {
+      "pill": {
         "role": "neutral",
-        "displayName": "Ink Subtle",
-        "canonical": "#8a9da4",
-        "cssVar": "--color-text-subtle",
-        "oklch": "oklch(68.3% 0.024 222)",
+        "displayName": "Inactive Grey",
+        "canonical": "oklch(63.8% 0.010 222.1)",
         "tonalRamp": [
-          "#010d12",
-          "#17272c",
-          "#324349",
-          "#4f6167",
-          "#6e8188",
-          "#8fa2a9",
-          "#b4c8cf",
-          "#def3fa"
+          "oklch(15% 0.010 222.1)",
+          "oklch(26% 0.010 222.1)",
+          "oklch(37% 0.010 222.1)",
+          "oklch(48% 0.010 222.1)",
+          "oklch(59% 0.010 222.1)",
+          "oklch(70% 0.010 222.1)",
+          "oklch(82% 0.010 222.1)",
+          "oklch(95% 0.010 222.1)"
         ]
       },
-      "brand": {
+      "primary": {
         "role": "primary",
-        "displayName": "Crystal Frost",
-        "canonical": "#a3dae4",
-        "cssVar": "--color-primary",
-        "oklch": "oklch(85.4% 0.058 210)",
+        "displayName": "Main-Button Blue",
+        "canonical": "oklch(66.0% 0.188 250.2)",
         "tonalRamp": [
-          "#001018",
-          "#002b33",
-          "#0e4851",
-          "#326770",
-          "#528790",
-          "#73a9b2",
-          "#98cfd9",
-          "#c2faff"
-        ],
-        "note": "The glow of the 112 crystal in the banner."
-      },
-      "brand-hover": {
-        "role": "primary",
-        "displayName": "Crystal Frost Hover",
-        "canonical": "#c3e8ee",
-        "cssVar": "--color-primary-hover",
-        "oklch": "oklch(90.6% 0.039 208)",
-        "tonalRamp": [
-          "#000f14",
-          "#06292e",
-          "#25464b",
-          "#436469",
-          "#62848a",
-          "#82a6ab",
-          "#a7ccd2",
-          "#d1f6fd"
+          "oklch(15% 0.188 250.2)",
+          "oklch(26% 0.188 250.2)",
+          "oklch(37% 0.188 250.2)",
+          "oklch(48% 0.188 250.2)",
+          "oklch(59% 0.188 250.2)",
+          "oklch(70% 0.188 250.2)",
+          "oklch(82% 0.188 250.2)",
+          "oklch(95% 0.188 250.2)"
         ]
       },
-      "on-brand": {
+      "current": {
         "role": "primary",
-        "displayName": "Slate Ink On Frost",
-        "canonical": "#0e171b",
-        "cssVar": "--color-on-primary",
-        "oklch": "oklch(19.8% 0.016 227)",
+        "displayName": "Now Green",
+        "canonical": "oklch(70.0% 0.186 132.6)",
         "tonalRamp": [
-          "#050c10",
-          "#1c262a",
-          "#374246",
-          "#556065",
-          "#747f85",
-          "#95a1a6",
-          "#bac6cc",
-          "#e4f1f7"
+          "oklch(15% 0.186 132.6)",
+          "oklch(26% 0.186 132.6)",
+          "oklch(37% 0.186 132.6)",
+          "oklch(48% 0.186 132.6)",
+          "oklch(59% 0.186 132.6)",
+          "oklch(70% 0.186 132.6)",
+          "oklch(82% 0.186 132.6)",
+          "oklch(95% 0.186 132.6)"
         ]
       },
-      "brand-soft": {
+      "osu": {
         "role": "primary",
-        "displayName": "Frost Wash",
-        "canonical": "rgba(163, 218, 228, 0.13)",
-        "cssVar": "--color-primary-soft"
-      },
-      "focus": {
-        "role": "primary",
-        "displayName": "Focus Frost",
-        "canonical": "#cdeef4",
-        "cssVar": "--color-focus",
-        "oklch": "oklch(92.7% 0.035 210)",
+        "displayName": "osu! Magenta",
+        "canonical": "oklch(67.0% 0.316 323.7)",
         "tonalRamp": [
-          "#000f13",
-          "#0c292d",
-          "#28454a",
-          "#466369",
-          "#658389",
-          "#86a5ab",
-          "#abcbd1",
-          "#d4f6fc"
+          "oklch(15% 0.300 323.7)",
+          "oklch(26% 0.300 323.7)",
+          "oklch(37% 0.300 323.7)",
+          "oklch(48% 0.300 323.7)",
+          "oklch(59% 0.300 323.7)",
+          "oklch(70% 0.300 323.7)",
+          "oklch(82% 0.300 323.7)",
+          "oklch(95% 0.300 323.7)"
         ]
       },
-      "team-red": {
+      "live": {
         "role": "secondary",
-        "displayName": "Team Red (Purple)",
-        "canonical": "#f3c7ff",
-        "cssVar": "--color-team-red",
-        "oklch": "oklch(88.5% 0.089 319)"
-      },
-      "team-red-soft": {
-        "role": "secondary",
-        "displayName": "Team Red Wash",
-        "canonical": "rgba(243, 199, 255, 0.14)",
-        "cssVar": "--color-team-red-soft"
-      },
-      "team-blue": {
-        "role": "secondary",
-        "displayName": "Team Blue (Green)",
-        "canonical": "#c7ffce",
-        "cssVar": "--color-team-blue",
-        "oklch": "oklch(94.9% 0.087 148)"
-      },
-      "team-blue-soft": {
-        "role": "secondary",
-        "displayName": "Team Blue Wash",
-        "canonical": "rgba(199, 255, 206, 0.14)",
-        "cssVar": "--color-team-blue-soft"
-      },
-      "osu-red": {
-        "role": "secondary",
-        "displayName": "osu! Red (referee page)",
-        "canonical": "#f06c74",
-        "cssVar": "--color-osu-red",
-        "oklch": "oklch(69.3% 0.163 19)"
-      },
-      "osu-blue": {
-        "role": "secondary",
-        "displayName": "osu! Blue (referee page)",
-        "canonical": "#62acff",
-        "cssVar": "--color-osu-blue",
-        "oklch": "oklch(73.2% 0.142 253)"
-      },
-      "code-winners": {
-        "role": "secondary",
-        "displayName": "Winners Code (Cyan)",
-        "canonical": "#c7fff9",
-        "cssVar": "--color-code-winners",
-        "oklch": "oklch(96.0% 0.057 188)"
-      },
-      "code-losers": {
-        "role": "secondary",
-        "displayName": "Losers Code (Red)",
-        "canonical": "#ff7575",
-        "cssVar": "--color-code-losers",
-        "oklch": "oklch(72.7% 0.169 22)"
-      },
-      "success": {
-        "role": "tertiary",
-        "displayName": "Success",
-        "canonical": "#5fd38d",
-        "cssVar": "--color-success",
-        "oklch": "oklch(78.2% 0.146 155)",
+        "displayName": "Live Red",
+        "canonical": "oklch(63.1% 0.255 22.8)",
         "tonalRamp": [
-          "#001600",
-          "#003202",
-          "#005120",
-          "#00703d",
-          "#36925c",
-          "#5ab47c",
-          "#81dba1",
-          "#acffcb"
+          "oklch(15% 0.255 22.8)",
+          "oklch(26% 0.255 22.8)",
+          "oklch(37% 0.255 22.8)",
+          "oklch(48% 0.255 22.8)",
+          "oklch(59% 0.255 22.8)",
+          "oklch(70% 0.255 22.8)",
+          "oklch(82% 0.255 22.8)",
+          "oklch(95% 0.255 22.8)"
         ]
       },
-      "warning": {
-        "role": "tertiary",
-        "displayName": "Warning",
-        "canonical": "#e8b84a",
-        "cssVar": "--color-warning",
-        "oklch": "oklch(80.6% 0.136 85)",
+      "live-ink": {
+        "role": "secondary",
+        "displayName": "Live Ink",
+        "canonical": "oklch(67.9% 0.213 14.7)",
         "tonalRamp": [
-          "#200000",
-          "#3d1a00",
-          "#5c3700",
-          "#7c5600",
-          "#9e7604",
-          "#c1983a",
-          "#e8be62",
-          "#ffe98d"
+          "oklch(15% 0.213 14.7)",
+          "oklch(26% 0.213 14.7)",
+          "oklch(37% 0.213 14.7)",
+          "oklch(48% 0.213 14.7)",
+          "oklch(59% 0.213 14.7)",
+          "oklch(70% 0.213 14.7)",
+          "oklch(82% 0.213 14.7)",
+          "oklch(95% 0.213 14.7)"
+        ]
+      },
+      "danger-fill": {
+        "role": "secondary",
+        "displayName": "Decline Red",
+        "canonical": "oklch(63.1% 0.255 22.8)",
+        "tonalRamp": [
+          "oklch(15% 0.255 22.8)",
+          "oklch(26% 0.255 22.8)",
+          "oklch(37% 0.255 22.8)",
+          "oklch(48% 0.255 22.8)",
+          "oklch(59% 0.255 22.8)",
+          "oklch(70% 0.255 22.8)",
+          "oklch(82% 0.255 22.8)",
+          "oklch(95% 0.255 22.8)"
         ]
       },
       "danger": {
-        "role": "tertiary",
+        "role": "secondary",
         "displayName": "Danger",
-        "canonical": "#f3877e",
-        "cssVar": "--color-danger",
-        "oklch": "oklch(73.9% 0.133 26)",
+        "canonical": "oklch(67.9% 0.213 14.7)",
         "tonalRamp": [
-          "#2d0000",
-          "#4f0000",
-          "#721c1b",
-          "#963d38",
-          "#ba5e57",
-          "#df7f77",
-          "#ffa59b",
-          "#ffcfc5"
+          "oklch(15% 0.213 14.7)",
+          "oklch(26% 0.213 14.7)",
+          "oklch(37% 0.213 14.7)",
+          "oklch(48% 0.213 14.7)",
+          "oklch(59% 0.213 14.7)",
+          "oklch(70% 0.213 14.7)",
+          "oklch(82% 0.213 14.7)",
+          "oklch(95% 0.213 14.7)"
         ]
       },
-      "danger-soft": {
-        "role": "tertiary",
-        "displayName": "Danger Wash",
-        "canonical": "rgba(243, 135, 126, 0.12)",
-        "cssVar": "--color-danger-soft"
-      },
-      "info": {
-        "role": "tertiary",
-        "displayName": "Info",
-        "canonical": "#aab2ff",
-        "cssVar": "--color-info",
-        "oklch": "oklch(78.6% 0.110 279)",
+      "code-losers": {
+        "role": "secondary",
+        "displayName": "Losers Red",
+        "canonical": "oklch(58.8% 0.217 17.2)",
         "tonalRamp": [
-          "#090037",
-          "#1c1757",
-          "#353678",
-          "#51559a",
-          "#7075bd",
-          "#9097e2",
-          "#b5bdff",
-          "#dee7ff"
+          "oklch(15% 0.217 17.2)",
+          "oklch(26% 0.217 17.2)",
+          "oklch(37% 0.217 17.2)",
+          "oklch(48% 0.217 17.2)",
+          "oklch(59% 0.217 17.2)",
+          "oklch(70% 0.217 17.2)",
+          "oklch(82% 0.217 17.2)",
+          "oklch(95% 0.217 17.2)"
         ]
       },
-      "info-soft": {
-        "role": "tertiary",
-        "displayName": "Info Wash",
-        "canonical": "rgba(88, 101, 242, 0.18)",
-        "cssVar": "--color-info-soft"
-      },
-      "now-line": {
-        "role": "tertiary",
-        "displayName": "Now Line",
-        "canonical": "#d93036",
-        "cssVar": "--color-now",
-        "oklch": "oklch(58.0% 0.204 25)",
+      "referee": {
+        "role": "secondary",
+        "displayName": "Whistle Orange",
+        "canonical": "oklch(66.7% 0.224 36.8)",
         "tonalRamp": [
-          "#2d0000",
-          "#4f0001",
-          "#721c1d",
-          "#963d3a",
-          "#ba5e58",
-          "#df7f78",
-          "#ffa59d",
-          "#ffcfc6"
+          "oklch(15% 0.224 36.8)",
+          "oklch(26% 0.224 36.8)",
+          "oklch(37% 0.224 36.8)",
+          "oklch(48% 0.224 36.8)",
+          "oklch(59% 0.224 36.8)",
+          "oklch(70% 0.224 36.8)",
+          "oklch(82% 0.224 36.8)",
+          "oklch(95% 0.224 36.8)"
+        ]
+      },
+      "streamer": {
+        "role": "secondary",
+        "displayName": "Headset Violet",
+        "canonical": "oklch(39.0% 0.191 316.0)",
+        "tonalRamp": [
+          "oklch(15% 0.191 316.0)",
+          "oklch(26% 0.191 316.0)",
+          "oklch(37% 0.191 316.0)",
+          "oklch(48% 0.191 316.0)",
+          "oklch(59% 0.191 316.0)",
+          "oklch(70% 0.191 316.0)",
+          "oklch(82% 0.191 316.0)",
+          "oklch(95% 0.191 316.0)"
         ]
       },
       "discord": {
+        "role": "secondary",
+        "displayName": "Discord Blue",
+        "canonical": "oklch(57.7% 0.209 273.9)",
+        "tonalRamp": [
+          "oklch(15% 0.209 273.9)",
+          "oklch(26% 0.209 273.9)",
+          "oklch(37% 0.209 273.9)",
+          "oklch(48% 0.209 273.9)",
+          "oklch(59% 0.209 273.9)",
+          "oklch(70% 0.209 273.9)",
+          "oklch(82% 0.209 273.9)",
+          "oklch(95% 0.209 273.9)"
+        ]
+      },
+      "success": {
+        "role": "secondary",
+        "displayName": "Success",
+        "canonical": "oklch(79.0% 0.175 132.1)",
+        "tonalRamp": [
+          "oklch(15% 0.175 132.1)",
+          "oklch(26% 0.175 132.1)",
+          "oklch(37% 0.175 132.1)",
+          "oklch(48% 0.175 132.1)",
+          "oklch(59% 0.175 132.1)",
+          "oklch(70% 0.175 132.1)",
+          "oklch(82% 0.175 132.1)",
+          "oklch(95% 0.175 132.1)"
+        ]
+      },
+      "warning": {
+        "role": "secondary",
+        "displayName": "Warning",
+        "canonical": "oklch(89.6% 0.170 95.7)",
+        "tonalRamp": [
+          "oklch(15% 0.170 95.7)",
+          "oklch(26% 0.170 95.7)",
+          "oklch(37% 0.170 95.7)",
+          "oklch(48% 0.170 95.7)",
+          "oklch(59% 0.170 95.7)",
+          "oklch(70% 0.170 95.7)",
+          "oklch(82% 0.170 95.7)",
+          "oklch(95% 0.170 95.7)"
+        ]
+      },
+      "info": {
+        "role": "secondary",
+        "displayName": "Info",
+        "canonical": "oklch(78.6% 0.110 279.0)",
+        "tonalRamp": [
+          "oklch(15% 0.110 279.0)",
+          "oklch(26% 0.110 279.0)",
+          "oklch(37% 0.110 279.0)",
+          "oklch(48% 0.110 279.0)",
+          "oklch(59% 0.110 279.0)",
+          "oklch(70% 0.110 279.0)",
+          "oklch(82% 0.110 279.0)",
+          "oklch(95% 0.110 279.0)"
+        ]
+      },
+      "team-blue": {
         "role": "tertiary",
-        "displayName": "Discord",
-        "canonical": "#5865f2",
-        "cssVar": "--color-discord",
-        "oklch": "oklch(57.7% 0.209 274)",
+        "displayName": "Mint Side (team 1)",
+        "canonical": "oklch(94.9% 0.087 148.2)",
         "tonalRamp": [
-          "#07003c",
-          "#16175c",
-          "#2e367e",
-          "#4956a0",
-          "#6776c4",
-          "#8798e9",
-          "#acbeff",
-          "#d5e9ff"
+          "oklch(15% 0.087 148.2)",
+          "oklch(26% 0.087 148.2)",
+          "oklch(37% 0.087 148.2)",
+          "oklch(48% 0.087 148.2)",
+          "oklch(59% 0.087 148.2)",
+          "oklch(70% 0.087 148.2)",
+          "oklch(82% 0.087 148.2)",
+          "oklch(95% 0.087 148.2)"
         ]
       },
-      "discord-hover": {
+      "team-red": {
         "role": "tertiary",
-        "displayName": "Discord Hover",
-        "canonical": "#4752c4",
-        "cssVar": "--color-discord-hover",
-        "oklch": "oklch(49.7% 0.176 274)",
+        "displayName": "Lilac Side (team 2)",
+        "canonical": "oklch(88.5% 0.089 318.9)",
         "tonalRamp": [
-          "#07003c",
-          "#16175c",
-          "#2e367e",
-          "#4956a0",
-          "#6776c4",
-          "#8798e9",
-          "#acbeff",
-          "#d5e9ff"
+          "oklch(15% 0.089 318.9)",
+          "oklch(26% 0.089 318.9)",
+          "oklch(37% 0.089 318.9)",
+          "oklch(48% 0.089 318.9)",
+          "oklch(59% 0.089 318.9)",
+          "oklch(70% 0.089 318.9)",
+          "oklch(82% 0.089 318.9)",
+          "oklch(95% 0.089 318.9)"
         ]
       },
-      "admin-bar": {
-        "role": "neutral",
-        "displayName": "Admin Bar",
-        "canonical": "#1f2438",
-        "cssVar": "--color-admin-surface",
-        "oklch": "oklch(26.5% 0.038 273)",
+      "osu-blue": {
+        "role": "tertiary",
+        "displayName": "osu! Blue (referee team 1)",
+        "canonical": "oklch(73.2% 0.142 252.7)",
         "tonalRamp": [
-          "#06091b",
-          "#1e2337",
-          "#393f54",
-          "#565d74",
-          "#757c95",
-          "#969db7",
-          "#bbc3de",
-          "#e6eeff"
+          "oklch(15% 0.142 252.7)",
+          "oklch(26% 0.142 252.7)",
+          "oklch(37% 0.142 252.7)",
+          "oklch(48% 0.142 252.7)",
+          "oklch(59% 0.142 252.7)",
+          "oklch(70% 0.142 252.7)",
+          "oklch(82% 0.142 252.7)",
+          "oklch(95% 0.142 252.7)"
         ]
       },
-      "admin-bar-border": {
-        "role": "neutral",
-        "displayName": "Admin Bar Border",
-        "canonical": "#3b4470",
-        "cssVar": "--color-admin-border",
-        "oklch": "oklch(40.0% 0.075 274)",
+      "osu-red": {
+        "role": "tertiary",
+        "displayName": "osu! Red (referee team 2)",
+        "canonical": "oklch(69.3% 0.163 18.7)",
         "tonalRamp": [
-          "#05042a",
-          "#191f48",
-          "#333c67",
-          "#505a88",
-          "#6f7aaa",
-          "#8f9cce",
-          "#b4c1f6",
-          "#deecff"
+          "oklch(15% 0.163 18.7)",
+          "oklch(26% 0.163 18.7)",
+          "oklch(37% 0.163 18.7)",
+          "oklch(48% 0.163 18.7)",
+          "oklch(59% 0.163 18.7)",
+          "oklch(70% 0.163 18.7)",
+          "oklch(82% 0.163 18.7)",
+          "oklch(95% 0.163 18.7)"
+        ]
+      },
+      "state-due": {
+        "role": "secondary",
+        "displayName": "Due Red",
+        "canonical": "oklch(72.7% 0.169 22.2)",
+        "tonalRamp": [
+          "oklch(15% 0.169 22.2)",
+          "oklch(26% 0.169 22.2)",
+          "oklch(37% 0.169 22.2)",
+          "oklch(48% 0.169 22.2)",
+          "oklch(59% 0.169 22.2)",
+          "oklch(70% 0.169 22.2)",
+          "oklch(82% 0.169 22.2)",
+          "oklch(95% 0.169 22.2)"
+        ]
+      },
+      "admin-surface": {
+        "role": "neutral",
+        "displayName": "Admin Indigo",
+        "canonical": "oklch(22.5% 0.050 268.8)",
+        "tonalRamp": [
+          "oklch(15% 0.050 268.8)",
+          "oklch(26% 0.050 268.8)",
+          "oklch(37% 0.050 268.8)",
+          "oklch(48% 0.050 268.8)",
+          "oklch(59% 0.050 268.8)",
+          "oklch(70% 0.050 268.8)",
+          "oklch(82% 0.050 268.8)",
+          "oklch(95% 0.050 268.8)"
+        ]
+      },
+      "admin-border": {
+        "role": "neutral",
+        "displayName": "Admin Indigo Edge",
+        "canonical": "oklch(40.0% 0.075 273.8)",
+        "tonalRamp": [
+          "oklch(15% 0.075 273.8)",
+          "oklch(26% 0.075 273.8)",
+          "oklch(37% 0.075 273.8)",
+          "oklch(48% 0.075 273.8)",
+          "oklch(59% 0.075 273.8)",
+          "oklch(70% 0.075 273.8)",
+          "oklch(82% 0.075 273.8)",
+          "oklch(95% 0.075 273.8)"
+        ]
+      },
+      "on-phase": {
+        "role": "neutral",
+        "displayName": "On-Phase Navy",
+        "canonical": "oklch(22.7% 0.035 241.9)",
+        "tonalRamp": [
+          "oklch(15% 0.035 241.9)",
+          "oklch(26% 0.035 241.9)",
+          "oklch(37% 0.035 241.9)",
+          "oklch(48% 0.035 241.9)",
+          "oklch(59% 0.035 241.9)",
+          "oklch(70% 0.035 241.9)",
+          "oklch(82% 0.035 241.9)",
+          "oklch(95% 0.035 241.9)"
+        ]
+      },
+      "phase-1": {
+        "role": "tertiary",
+        "displayName": "Phase 1",
+        "canonical": "oklch(83.5% 0.106 319.0)",
+        "tonalRamp": [
+          "oklch(15% 0.106 319.0)",
+          "oklch(26% 0.106 319.0)",
+          "oklch(37% 0.106 319.0)",
+          "oklch(48% 0.106 319.0)",
+          "oklch(59% 0.106 319.0)",
+          "oklch(70% 0.106 319.0)",
+          "oklch(82% 0.106 319.0)",
+          "oklch(95% 0.106 319.0)"
+        ]
+      },
+      "phase-2": {
+        "role": "tertiary",
+        "displayName": "Phase 2",
+        "canonical": "oklch(86.8% 0.070 184.6)",
+        "tonalRamp": [
+          "oklch(15% 0.070 184.6)",
+          "oklch(26% 0.070 184.6)",
+          "oklch(37% 0.070 184.6)",
+          "oklch(48% 0.070 184.6)",
+          "oklch(59% 0.070 184.6)",
+          "oklch(70% 0.070 184.6)",
+          "oklch(82% 0.070 184.6)",
+          "oklch(95% 0.070 184.6)"
+        ]
+      },
+      "phase-3": {
+        "role": "tertiary",
+        "displayName": "Phase 3",
+        "canonical": "oklch(88.9% 0.099 143.0)",
+        "tonalRamp": [
+          "oklch(15% 0.099 143.0)",
+          "oklch(26% 0.099 143.0)",
+          "oklch(37% 0.099 143.0)",
+          "oklch(48% 0.099 143.0)",
+          "oklch(59% 0.099 143.0)",
+          "oklch(70% 0.099 143.0)",
+          "oklch(82% 0.099 143.0)",
+          "oklch(95% 0.099 143.0)"
+        ]
+      },
+      "phase-4": {
+        "role": "tertiary",
+        "displayName": "Phase 4",
+        "canonical": "oklch(70.0% 0.186 132.6)",
+        "tonalRamp": [
+          "oklch(15% 0.186 132.6)",
+          "oklch(26% 0.186 132.6)",
+          "oklch(37% 0.186 132.6)",
+          "oklch(48% 0.186 132.6)",
+          "oklch(59% 0.186 132.6)",
+          "oklch(70% 0.186 132.6)",
+          "oklch(82% 0.186 132.6)",
+          "oklch(95% 0.186 132.6)"
+        ]
+      },
+      "phase-5": {
+        "role": "tertiary",
+        "displayName": "Phase 5",
+        "canonical": "oklch(63.6% 0.163 248.8)",
+        "tonalRamp": [
+          "oklch(15% 0.163 248.8)",
+          "oklch(26% 0.163 248.8)",
+          "oklch(37% 0.163 248.8)",
+          "oklch(48% 0.163 248.8)",
+          "oklch(59% 0.163 248.8)",
+          "oklch(70% 0.163 248.8)",
+          "oklch(82% 0.163 248.8)",
+          "oklch(95% 0.163 248.8)"
+        ]
+      },
+      "phase-6": {
+        "role": "tertiary",
+        "displayName": "Phase 6",
+        "canonical": "oklch(85.9% 0.162 99.8)",
+        "tonalRamp": [
+          "oklch(15% 0.162 99.8)",
+          "oklch(26% 0.162 99.8)",
+          "oklch(37% 0.162 99.8)",
+          "oklch(48% 0.162 99.8)",
+          "oklch(59% 0.162 99.8)",
+          "oklch(70% 0.162 99.8)",
+          "oklch(82% 0.162 99.8)",
+          "oklch(95% 0.162 99.8)"
+        ]
+      },
+      "phase-7": {
+        "role": "tertiary",
+        "displayName": "Phase 7",
+        "canonical": "oklch(70.2% 0.198 42.5)",
+        "tonalRamp": [
+          "oklch(15% 0.198 42.5)",
+          "oklch(26% 0.198 42.5)",
+          "oklch(37% 0.198 42.5)",
+          "oklch(48% 0.198 42.5)",
+          "oklch(59% 0.198 42.5)",
+          "oklch(70% 0.198 42.5)",
+          "oklch(82% 0.198 42.5)",
+          "oklch(95% 0.198 42.5)"
+        ]
+      },
+      "phase-8": {
+        "role": "tertiary",
+        "displayName": "Phase 8",
+        "canonical": "oklch(58.4% 0.228 19.7)",
+        "tonalRamp": [
+          "oklch(15% 0.228 19.7)",
+          "oklch(26% 0.228 19.7)",
+          "oklch(37% 0.228 19.7)",
+          "oklch(48% 0.228 19.7)",
+          "oklch(59% 0.228 19.7)",
+          "oklch(70% 0.228 19.7)",
+          "oklch(82% 0.228 19.7)",
+          "oklch(95% 0.228 19.7)"
+        ]
+      },
+      "phase-9": {
+        "role": "tertiary",
+        "displayName": "Phase 9",
+        "canonical": "oklch(63.6% 0.293 322.0)",
+        "tonalRamp": [
+          "oklch(15% 0.293 322.0)",
+          "oklch(26% 0.293 322.0)",
+          "oklch(37% 0.293 322.0)",
+          "oklch(48% 0.293 322.0)",
+          "oklch(59% 0.293 322.0)",
+          "oklch(70% 0.293 322.0)",
+          "oklch(82% 0.293 322.0)",
+          "oklch(95% 0.293 322.0)"
+        ]
+      },
+      "phase-10": {
+        "role": "tertiary",
+        "displayName": "Phase 10",
+        "canonical": "oklch(72.6% 0.129 274.9)",
+        "tonalRamp": [
+          "oklch(15% 0.129 274.9)",
+          "oklch(26% 0.129 274.9)",
+          "oklch(37% 0.129 274.9)",
+          "oklch(48% 0.129 274.9)",
+          "oklch(59% 0.129 274.9)",
+          "oklch(70% 0.129 274.9)",
+          "oklch(82% 0.129 274.9)",
+          "oklch(95% 0.129 274.9)"
+        ]
+      },
+      "hover": {
+        "role": "neutral",
+        "displayName": "Frost Wash 7%",
+        "canonical": "rgba(199, 255, 249, …) over the night"
+      },
+      "border": {
+        "role": "neutral",
+        "displayName": "Frost Hairline 14%",
+        "canonical": "rgba(199, 255, 249, …) over the night"
+      },
+      "border-strong": {
+        "role": "neutral",
+        "displayName": "Frost Outline 30%",
+        "canonical": "rgba(199, 255, 249, …) over the night"
+      },
+      "frost-soft": {
+        "role": "neutral",
+        "displayName": "Frost Soft 12%",
+        "canonical": "rgba(199, 255, 249, …) over the night"
+      },
+      "map-custom": {
+        "role": "secondary",
+        "displayName": "Custom Frost",
+        "canonical": "oklch(85.9% 0.037 174.6)",
+        "tonalRamp": [
+          "oklch(15% 0.037 174.6)",
+          "oklch(26% 0.037 174.6)",
+          "oklch(37% 0.037 174.6)",
+          "oklch(48% 0.037 174.6)",
+          "oklch(59% 0.037 174.6)",
+          "oklch(70% 0.037 174.6)",
+          "oklch(82% 0.037 174.6)",
+          "oklch(95% 0.037 174.6)"
+        ]
+      },
+      "map-original": {
+        "role": "secondary",
+        "displayName": "Original Gold",
+        "canonical": "oklch(81.2% 0.126 97.5)",
+        "tonalRamp": [
+          "oklch(15% 0.126 97.5)",
+          "oklch(26% 0.126 97.5)",
+          "oklch(37% 0.126 97.5)",
+          "oklch(48% 0.126 97.5)",
+          "oklch(59% 0.126 97.5)",
+          "oklch(70% 0.126 97.5)",
+          "oklch(82% 0.126 97.5)",
+          "oklch(95% 0.126 97.5)"
         ]
       }
     },
     "typographyMeta": {
       "display": {
         "displayName": "Display",
-        "purpose": "The landing wordmark \"112servis 2026\" only (--text-hero), Hecate Regular."
-      },
-      "tagline": {
-        "displayName": "Tagline",
-        "purpose": "The banner's line \"112'nin Son Kış Turnuvası\" under the landing wordmark, Hecate Italic in muted ink; the italic's only use."
-      },
-      "wordmark": {
-        "displayName": "Wordmark",
-        "purpose": "The top bar's brand beside the trophy mark, the year in frost."
+        "purpose": "Italic frost Hecate for every page and section title, at the start of a frost rule. Sub-sections clamp(22px, 1.6vw, 28px)."
       },
       "headline": {
         "displayName": "Headline",
-        "purpose": "Page titles, every h1 (--text-title; 34px under 560px)."
+        "purpose": "Panel heads (h2) in the name face."
       },
       "title": {
         "displayName": "Title",
-        "purpose": "Landing section heads and panel titles (--text-3xl)."
-      },
-      "section": {
-        "displayName": "Section",
-        "purpose": "Every h2 (--text-xl)."
-      },
-      "score": {
-        "displayName": "Score",
-        "purpose": "Fixture row and pick'em score halves, the score sheet's team totals: condensed 600, the winner 800 (--text-2xl; 24px in narrow rows)."
-      },
-      "figure": {
-        "displayName": "Figure",
-        "purpose": "Times, countdowns, clocks, Bo labels, status chips, table values, ranks, counts, ids; condensed 600-800 with tabular digits; the .num utility."
+        "purpose": "Card heads (h3) and names in rows."
       },
       "body": {
         "displayName": "Body",
-        "purpose": "Reading text; prose caps at 72ch."
-      },
-      "control": {
-        "displayName": "Control",
-        "purpose": "Buttons and inputs (the top bar's links and buttons are Hecate)."
+        "purpose": "Sentences, map details, help text; rows and controls at 13 to 14px."
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Badges and small meta."
-      }
-    },
-    "rules": [
-      {
-        "name": "rule-heavy",
-        "value": "3px solid var(--color-text)",
-        "purpose": "Under page and section headings; over each lobby and team block."
+        "purpose": "Pills, top-bar links, button text."
       },
-      {
-        "name": "rule",
-        "value": "1px solid var(--color-border)",
-        "purpose": "Between rows."
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "Scores, times, countdowns, codes, values, counts and ids, tabular."
+      },
+      "code": {
+        "displayName": "Code",
+        "purpose": "Only the referee page's !mp lines to paste."
       }
-    ],
-    "fontLoading": {
-      "source": "Hecate Display is self-hosted WOFF2 in frontend/src/assets/fonts (font-display: swap), rebuilt from its zip in design/ by design/fonts/build.sh, subset to Latin-1, Latin Extended-A and punctuation. Arial is the visitor's installed copy, declared with local() in frontend/src/styles/fonts.css (Liberation Sans, Arimo as fallbacks); no file of it is shipped.",
-      "display": "Hecate Display Regular and Italic, each declared over 100-900 (one weight, never faux-bolded); Ğ ğ İ Ş ş added by design/fonts/patch_hecate.py.",
-      "sans": "Arial UI (--font-sans): Regular 100-500, Bold 600-900, with their italics.",
-      "figure": "Arial Narrow UI (--font-figure): Narrow Regular 100-600, Narrow Bold 700-900; no oblique; falls back to Arial UI where Arial Narrow is not installed.",
-      "wide": "Arial UI (--font-wide), the overlay only; Arial has no extended width.",
-      "faces": 8,
-      "metrics": "ascent/descent/line-gap overrides centre capitals in their line box: Arial 97/23/0, Hecate 91/19/0.",
-      "loading": "A face downloads only when a page renders text in it."
     },
     "shadows": [
       {
-        "name": "popover",
-        "value": "0 10px 28px rgba(0, 0, 0, 0.5)",
-        "purpose": "Notification panel, team popovers, mini player, map card menus, bracket board floating controls."
+        "name": "pill-gloss",
+        "value": "inset 0 -1px 0 rgba(0,0,0,0.18), 0 2px 6px rgba(0,0,0,0.28) over background linear-gradient(180deg, rgba(255,255,255,0.34), rgba(255,255,255,0.06) 52%, rgba(0,0,0,0.06))",
+        "purpose": "Every pill, the active top-bar link, the red bell."
       },
       {
-        "name": "card",
-        "value": "0 12px 32px rgba(0, 0, 0, 0.35)",
-        "purpose": "The single centred card on card pages."
+        "name": "capsule-glow",
+        "value": "assets/glow/row.png or cover.png under the element, opacity 0.85",
+        "purpose": "Match rows and map covers."
       },
       {
-        "name": "focus-halo",
-        "value": "0 0 0 3px var(--color-primary-soft)",
-        "purpose": "Input focus."
+        "name": "capsule-lift",
+        "value": "0 8px 20px rgba(0,0,0,0.3) to 0 12px 28px rgba(0,0,0,0.35)",
+        "purpose": "Map titles, lobby bodies, calendar month cards."
+      },
+      {
+        "name": "shadow-card",
+        "value": "0 12px 32px rgba(0,0,0,0.35)",
+        "purpose": "Centred single cards."
+      },
+      {
+        "name": "shadow-popover",
+        "value": "0 12px 32px rgba(0,0,0,0.55)",
+        "purpose": "Menus and popovers."
+      },
+      {
+        "name": "glow-live",
+        "value": "0 0 8px rgba(255,0,55,0.75)",
+        "purpose": "The breathing live dot."
       },
       {
         "name": "glow",
-        "value": "0 0 10px rgba(163, 218, 228, 0.55)",
-        "cssVar": "--glow",
-        "purpose": "The crystal glow; only the live dot and the current stage rule on the stage track."
-      }
-    ],
-    "atmosphere": [
-      {
-        "name": "gear-linework",
-        "value": "body::before, --color-linework through gear-tl.svg (left top, min(52vw, 560px)) and gear-br.svg (right bottom, min(60vw, 640px)) masks, fixed, z-index -1",
-        "purpose": "The banner cogs on the page ground, behind content."
-      },
-      {
-        "name": "grain",
-        "value": "body::after, desaturated fractal noise SVG at --grain-opacity (0.07), mix-blend-mode overlay, fixed, z-index -1",
-        "purpose": "The banner grain; neutral grey so it never lifts the slate."
-      }
-    ],
-    "assets": [
-      {
-        "name": "banner",
-        "files": [
-          "frontend/src/assets/banner-1316.webp",
-          "frontend/src/assets/banner-760.webp"
-        ],
-        "where": "Landing hero from 1200px wide, feathered on four sides."
-      },
-      {
-        "name": "crest",
-        "files": [
-          "frontend/src/assets/crest.webp"
-        ],
-        "where": "Landing hero under 1200px, elliptical feather."
-      },
-      {
-        "name": "trophy-mark",
-        "files": [
-          "frontend/src/assets/mark.png",
-          "frontend/public/favicon.png",
-          "frontend/public/apple-touch-icon.png"
-        ],
-        "where": "Nav brand (.brand-mark, CSS mask in currentColor, 263:278) and favicon / touch icon only."
-      },
-      {
-        "name": "gears",
-        "files": [
-          "frontend/src/assets/gear-tl.svg",
-          "frontend/src/assets/gear-br.svg"
-        ],
-        "where": "Page ground corners only."
+        "value": "0 0 10px rgba(199,255,249,0.5)",
+        "purpose": "Lit things: the current stage."
       }
     ],
     "motion": [
       {
         "name": "duration-fast",
         "value": "150ms",
-        "purpose": "Hover and focus colour/background transitions."
+        "purpose": "Hover colour, pill brightness and press."
       },
       {
         "name": "duration-normal",
         "value": "220ms",
-        "purpose": "Larger state changes."
+        "purpose": "Stale-data fade, trophy tilt."
       },
       {
         "name": "ease-out",
         "value": "cubic-bezier(0.2, 0.8, 0.2, 1)",
-        "purpose": "Default easing."
+        "purpose": "Presses, fades, the snow's drift."
       },
       {
-        "name": "reduced-motion",
-        "value": "transitions and animations collapse to 0.01ms",
-        "purpose": "prefers-reduced-motion: reduce."
+        "name": "backdrop-drift",
+        "value": "38-52s alternate, translate 1.2vw/2.2vh, rotate 4deg",
+        "purpose": "Snowflakes hanging in the air; off under reduced motion."
+      },
+      {
+        "name": "live-breathe",
+        "value": "1.8s ease-in-out infinite, opacity to 0.55",
+        "purpose": "The live dot."
+      },
+      {
+        "name": "score-flash",
+        "value": "900ms ease-out from frost",
+        "purpose": "A score figure that just changed."
       }
     ],
     "breakpoints": [
       {
-        "name": "title-compact",
-        "value": "560px",
-        "purpose": "--text-title drops to 34px."
+        "name": "phone",
+        "value": "560px"
       },
       {
-        "name": "fixture-row-stack",
-        "value": "720px (container)",
-        "purpose": "Fixture row stacks time and code above the teams."
-      },
-      {
-        "name": "team-grid-single",
+        "name": "section-head-narrow",
         "value": "720px"
       },
       {
-        "name": "lobby-grid-single",
-        "value": "1100px"
+        "name": "topbar-stack",
+        "value": "1180px"
       },
       {
-        "name": "coarse-pointer",
-        "value": "(pointer: coarse)",
-        "purpose": "Controls 44px tall."
+        "name": "fixture-two-line (container)",
+        "value": "640px"
       },
       {
-        "name": "landing-hero-wide",
-        "value": "1200px",
-        "purpose": "Banner beside the headline; below it the crest crop above."
+        "name": "fixture-no-staff (container)",
+        "value": "1080px"
+      },
+      {
+        "name": "touch",
+        "value": "pointer: coarse"
       }
     ]
   },
   "components": [
     {
+      "name": "Glossy Pill",
+      "kind": "chip",
+      "refersTo": "pill",
+      "description": "The capsule that carries every state, code, id and public action; its colour is a role.",
+      "html": "<div style=\"display:flex;gap:8px;flex-wrap:wrap;padding:16px;background:#081b2b\"><a class=\"ds-pill\" style=\"--pill:#6fb51f\" href=\"#\">Quarterfinals</a><a class=\"ds-pill\" href=\"#\">Semifinals</a><a class=\"ds-pill\" style=\"--pill:#0095ff\" href=\"#\">MP</a><a class=\"ds-pill\" style=\"--pill:#ea00ff\" href=\"#\">112234028</a><a class=\"ds-pill\" style=\"--pill:#ff0037\" href=\"#\">Reddet</a><span class=\"ds-pill\" style=\"--pill:#c7fff9;--pill-ink:#081b2b;text-shadow:none\">Bo9</span></div>",
+      "css": ".ds-pill { display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 24px; padding: 0 10px; border: 0; border-radius: 999px; background: var(--gloss, linear-gradient(180deg, rgba(255,255,255,0.34), rgba(255,255,255,0.06) 52%, rgba(0,0,0,0.06))), var(--pill, var(--color-pill, #858d90)); box-shadow: inset 0 -1px 0 rgba(0,0,0,0.18), 0 2px 6px rgba(0,0,0,0.28); color: var(--pill-ink, #fff); font-family: var(--font-sans, Arial, sans-serif); font-size: 14px; font-weight: 700; line-height: 1; white-space: nowrap; text-decoration: none; text-shadow: 0 1px 1px rgba(0,0,0,0.25); cursor: pointer; transition: filter 150ms ease, transform 150ms cubic-bezier(0.2,0.8,0.2,1); } .ds-pill:hover { filter: brightness(1.12); } .ds-pill:active { transform: translateY(1px); } .ds-pill:focus-visible { outline: 2px solid #c7fff9; outline-offset: 2px; } "
+    },
+    {
+      "name": "Match Code Pill",
+      "kind": "chip",
+      "refersTo": "pill-code-winners",
+      "description": "A match's code in the figure face: winners green, losers red.",
+      "html": "<div style=\"display:flex;gap:8px;padding:16px;background:#081b2b\"><span class=\"ds-pill ds-code\">W28</span><span class=\"ds-pill ds-code ds-losers\">L7</span></div>",
+      "css": ".ds-pill { display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 24px; padding: 0 10px; border: 0; border-radius: 999px; background: var(--gloss, linear-gradient(180deg, rgba(255,255,255,0.34), rgba(255,255,255,0.06) 52%, rgba(0,0,0,0.06))), var(--pill, var(--color-pill, #858d90)); box-shadow: inset 0 -1px 0 rgba(0,0,0,0.18), 0 2px 6px rgba(0,0,0,0.28); color: var(--pill-ink, #fff); font-family: var(--font-sans, Arial, sans-serif); font-size: 14px; font-weight: 700; line-height: 1; white-space: nowrap; text-decoration: none; text-shadow: 0 1px 1px rgba(0,0,0,0.25); cursor: pointer; transition: filter 150ms ease, transform 150ms cubic-bezier(0.2,0.8,0.2,1); } .ds-pill:hover { filter: brightness(1.12); } .ds-pill:active { transform: translateY(1px); } .ds-pill:focus-visible { outline: 2px solid #c7fff9; outline-offset: 2px; } .ds-code { --pill: #6fb51f; min-width: 2.6em; font-family: var(--font-figure, 'Arial Narrow', Arial, sans-serif); font-variant-numeric: tabular-nums; } .ds-losers { --pill: #e0244b; }"
+    },
+    {
       "name": "Primary Button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "The one primary action per view; disabled turns grey, not dim frost.",
-      "html": "<button class=\"ds-btn ds-btn-primary\">Takım kur</button> <button class=\"ds-btn ds-btn-primary\" disabled>Takım kur</button>",
-      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;height:var(--control-height,36px);padding:0 var(--space-4,16px);border:1px solid transparent;border-radius:var(--radius-md,8px);font-family:var(--font-sans);font-size:var(--text-md,14px);font-weight:600;cursor:pointer;transition:background-color 150ms ease,border-color 150ms ease,color 150ms ease}.ds-btn:focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}.ds-btn-primary{background:var(--color-primary);color:var(--color-on-primary)}.ds-btn-primary:hover:not(:disabled){background:var(--color-primary-hover)}.ds-btn-primary:disabled{cursor:not-allowed;background:var(--color-surface-raised);border-color:var(--color-border);color:var(--color-text-subtle)}"
+      "description": "The one blue main action per view on staff and form pages.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Davet et</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 36px; padding: 0 16px; border: 1px solid transparent; border-radius: 8px; font-family: var(--font-sans, Arial, sans-serif); font-size: 14px; font-weight: 600; cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease; } .ds-btn-primary { background: #0095ff; color: #fff; } .ds-btn-primary:hover { background: #33aaff; } .ds-btn:focus-visible { outline: 2px solid #c7fff9; outline-offset: 2px; }"
     },
     {
       "name": "Secondary Button",
       "kind": "button",
       "refersTo": "button-secondary",
-      "description": "Outlined, muted; most actions.",
-      "html": "<button class=\"ds-btn-secondary\">Bracket'i aç</button>",
-      "css": ".ds-btn-secondary{display:inline-flex;align-items:center;height:var(--control-height,36px);padding:0 var(--space-4,16px);background:transparent;border:1px solid var(--color-border-strong);border-radius:var(--radius-md,8px);color:var(--color-text-muted);font-family:var(--font-sans);font-size:var(--text-md,14px);font-weight:600;cursor:pointer;transition:color 150ms ease,border-color 150ms ease}.ds-btn-secondary:hover{color:var(--color-text);border-color:var(--color-text-muted)}.ds-btn-secondary:focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}"
+      "description": "Transparent with a frost outline; brightens on hover or when pressed.",
+      "html": "<div style=\"padding:16px;background:#081b2b\"><button class=\"ds-btn ds-btn-secondary\">Siteye dön</button></div>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; height: 36px; padding: 0 16px; border: 1px solid transparent; border-radius: 8px; font-family: var(--font-sans, Arial, sans-serif); font-size: 14px; font-weight: 600; cursor: pointer; transition: border-color 150ms ease, color 150ms ease; } .ds-btn-secondary { background: transparent; border-color: rgba(199,255,249,0.3); color: #b5c4c9; } .ds-btn-secondary:hover { color: #fff; border-color: #b5c4c9; } .ds-btn:focus-visible { outline: 2px solid #c7fff9; outline-offset: 2px; }"
     },
     {
-      "name": "Danger Button",
-      "kind": "button",
-      "refersTo": "button-danger",
-      "description": "Destructive actions, kept apart from primary.",
-      "html": "<button class=\"ds-btn-danger\">Takımı dağıt</button>",
-      "css": ".ds-btn-danger{display:inline-flex;align-items:center;height:var(--control-height,36px);padding:0 var(--space-4,16px);background:transparent;border:1px solid color-mix(in srgb,var(--color-danger) 45%,transparent);border-radius:var(--radius-md,8px);color:var(--color-danger);font-family:var(--font-sans);font-size:var(--text-md,14px);font-weight:600;cursor:pointer;transition:background-color 150ms ease}.ds-btn-danger:hover{background:var(--color-danger-soft)}.ds-btn-danger:focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}"
-    },
-    {
-      "name": "Input",
+      "name": "Text Field",
       "kind": "input",
       "refersTo": "input",
-      "description": "Sunken well; frost border and soft halo on focus.",
-      "html": "<input class=\"ds-input\" placeholder=\"Maç, takım, oyuncu veya hakem ara\">",
-      "css": ".ds-input{height:var(--control-height,36px);width:320px;padding:0 var(--space-3,12px);background:var(--color-surface-sunken);border:1px solid var(--color-border-strong);border-radius:var(--radius-md,8px);color:var(--color-text);font-family:var(--font-sans);font-size:var(--text-md,14px)}.ds-input::placeholder{color:var(--color-text-subtle)}.ds-input:focus-visible{outline:none;border-color:var(--color-primary);box-shadow:0 0 0 3px var(--color-primary-soft)}"
+      "description": "Sunken navy field; focus turns the outline blue with a soft halo.",
+      "html": "<div style=\"padding:16px;background:#081b2b\"><input class=\"ds-input\" placeholder=\"Takım adı\"></div>",
+      "css": ".ds-input { height: 36px; padding: 0 12px; background: #06131d; border: 1px solid rgba(199,255,249,0.3); border-radius: 8px; color: #fff; font-family: var(--font-sans, Arial, sans-serif); font-size: 14px; } .ds-input::placeholder { color: #8fa3ab; } .ds-input:focus-visible { outline: none; border-color: #0095ff; box-shadow: 0 0 0 3px rgba(0,149,255,0.18); }"
     },
     {
-      "name": "Badge",
-      "kind": "chip",
-      "refersTo": "badge",
-      "description": "Small status pill; status variants tint by status colour.",
-      "html": "<span class=\"ds-badge\">Kaptan</span> <span class=\"ds-badge ds-badge-warning\">Limit aşıldı</span>",
-      "css": ".ds-badge{display:inline-flex;align-items:center;padding:2px 10px;border-radius:999px;background:var(--color-hover);color:var(--color-text-muted);font-family:var(--font-sans);font-size:var(--text-xs,12px);font-weight:600}.ds-badge-warning{background:color-mix(in srgb,var(--color-warning) 16%,transparent);color:var(--color-warning)}"
-    },
-    {
-      "name": "Status Chip",
-      "kind": "chip",
-      "refersTo": null,
-      "description": "A match or lobby state, squared so it never reads as a count: 22px, 6px radius, a 7px mark that says it at a glance; Canlı is the one frost chip, its dot glowing.",
-      "html": "<span class=\"ds-sc\"><i></i>Planlandı</span> <span class=\"ds-sc is-done\"><i></i>Tamamlandı</span> <span class=\"ds-sc is-live\"><i></i>Canlı</span>",
-      "css": ".ds-sc{--ink:var(--color-text-muted);--fill:var(--color-state-waiting);--edge:var(--color-border-strong);display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px 0 7px;border:1px solid var(--edge);border-radius:var(--radius-sm,6px);background:var(--fill);color:var(--ink);font-family:var(--font-figure);font-size:var(--text-md,14px);font-weight:700;line-height:1}.ds-sc i{width:7px;height:7px;border-radius:50%;box-shadow:inset 0 0 0 1.5px currentColor}.ds-sc.is-done{--ink:var(--color-state-done);--fill:color-mix(in srgb,var(--color-state-done) 9%,transparent);--edge:color-mix(in srgb,var(--color-state-done) 30%,transparent)}.ds-sc.is-done i{background:currentColor}.ds-sc.is-live{--ink:var(--color-primary);--fill:var(--color-primary-soft);--edge:color-mix(in srgb,var(--color-primary) 45%,transparent);font-weight:800}.ds-sc.is-live i{background:currentColor;box-shadow:var(--glow)}"
-    },
-    {
-      "name": "Navigation",
-      "kind": "nav",
-      "refersTo": "nav-link-active",
-      "description": "Trophy mark and the Hecate wordmark with its year in frost; links in Hecate, muted; the active one on the frost wash with a 2px frost underline. The trophy (26px, a CSS mask of frontend/src/assets/mark.png in currentColor) is designer artwork, so the snippet leaves it out rather than redraw it.",
-      "html": "<nav class=\"ds-nav\"><span class=\"ds-brand\">112servis <b>2026</b></span><a class=\"ds-link is-active\" href=\"#\">Ana sayfa</a><a class=\"ds-link\" href=\"#\">Mappool</a><a class=\"ds-link\" href=\"#\">Maçlar</a></nav>",
-      "css": ".ds-nav{display:flex;align-items:center;gap:8px;padding:8px 16px;background:var(--color-bg);border-bottom:1px solid var(--color-border)}.ds-brand{margin-right:12px;font-family:var(--font-display);font-size:var(--text-xl,24px);font-weight:400;line-height:1;color:var(--color-text)}.ds-brand b{font-weight:400;color:var(--color-primary)}.ds-link{padding:6px 12px;border-radius:var(--radius-md,8px);color:var(--color-text-muted);font-family:var(--font-display);font-size:var(--text-base,16px);text-decoration:none;transition:background-color var(--duration-fast,150ms) var(--ease-out),color var(--duration-fast,150ms) var(--ease-out)}.ds-link:hover{color:var(--color-text);background:var(--color-hover)}.ds-link.is-active{color:var(--color-text);background:var(--color-primary-soft);box-shadow:inset 0 -2px 0 var(--color-primary)}.ds-link:focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}"
-    },
-    {
-      "name": "Fixture Row",
+      "name": "Section Head",
       "kind": "custom",
-      "refersTo": "fixture-row",
-      "description": "Signature versus row: time | blue team | score halves | red team | code and stage. Names in Hecate, every number a condensed figure.",
-      "html": "<ul class=\"ds-fl\"><li><a class=\"ds-fr\" href=\"#\"><span class=\"ds-when\"><span class=\"ds-live\">Canlı</span></span><span class=\"ds-team ds-t1 is-own\">Sokak Kedileri</span><span class=\"ds-score\"><span class=\"ds-vs\">vs</span></span><span class=\"ds-team ds-t2\">Kış Hazırlığı</span><span class=\"ds-meta\"><b class=\"ds-code\">W58</b><small>Quarterfinals</small></span></a></li><li><a class=\"ds-fr\" href=\"#\"><span class=\"ds-when\"><span class=\"ds-time\">14 Eki 19:00</span><small>2 gün sonra</small></span><span class=\"ds-team ds-t1\">Kış Hazırlığı</span><span class=\"ds-score\"><span class=\"is-winner\">5</span><span>4</span></span><span class=\"ds-team ds-t2 is-loser\">Şerbet Ustaları</span><span class=\"ds-meta\"><b class=\"ds-code is-losers\">L12</b><small>Round of 16</small></span></a></li></ul>",
-      "css": ".ds-fl{list-style:none;margin:0;padding:0;font-family:var(--font-sans);color:var(--color-text)}.ds-fr{display:grid;grid-template-columns:9.5rem minmax(0,1fr) auto minmax(0,1fr) 8.5rem;align-items:center;gap:16px;padding:12px 8px;border-bottom:var(--rule);color:inherit;text-decoration:none;transition:background-color var(--duration-fast,150ms) var(--ease-out)}.ds-fr:hover{background:var(--color-hover)}.ds-fr:focus-visible{background:var(--color-hover);outline:2px solid var(--color-focus);outline-offset:2px}.ds-when{display:flex;flex-direction:column;gap:2px}.ds-when small{color:var(--color-text-muted);font-family:var(--font-figure);font-size:var(--text-md,14px);font-weight:600}.ds-time{font-family:var(--font-figure);font-size:var(--text-lg,18px);font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}.ds-live{display:inline-flex;align-items:center;gap:6px;color:var(--color-primary);font-family:var(--font-figure);font-size:var(--text-lg,18px);font-weight:800;line-height:1}.ds-live::before{content:\"\";width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:var(--glow)}.ds-team{display:flex;font-family:var(--font-display);font-size:var(--text-lg,18px);font-weight:600;white-space:nowrap}.ds-t1{justify-content:flex-end;text-align:right}.ds-team.is-own{color:var(--color-primary);font-weight:700}.ds-team.is-loser{color:var(--color-text-muted);font-weight:400}.ds-score{display:grid;grid-template-columns:1fr 1fr;min-width:76px;border-radius:var(--radius-sm,6px);overflow:hidden;font-family:var(--font-figure);line-height:1;font-variant-numeric:tabular-nums;background-image:linear-gradient(90deg,var(--color-team-blue) 50%,var(--color-team-red) 50%),linear-gradient(90deg,color-mix(in srgb,var(--color-team-blue) 30%,transparent) 50%,color-mix(in srgb,var(--color-team-red) 30%,transparent) 50%);background-size:100% 3px,100% 100%;background-position:bottom,center;background-repeat:no-repeat}.ds-score>span{padding:8px;text-align:center;font-size:var(--text-2xl,30px);font-weight:600;color:var(--color-text-muted)}.ds-score>.is-winner{color:var(--color-text);font-weight:800}.ds-score>.ds-vs{grid-column:1/-1;font-size:var(--text-lg,18px);font-weight:700}.ds-meta{display:flex;flex-direction:column;align-items:flex-end;gap:2px}.ds-code{font-family:var(--font-display);font-size:var(--text-lg,18px);font-weight:400;line-height:1;color:var(--color-code-winners)}.ds-code.is-losers{color:var(--color-code-losers)}.ds-meta small{color:var(--color-text-muted);font-size:var(--text-xs,12px)}"
+      "refersTo": "",
+      "description": "Italic frost Hecate title, dot, long round-ended 3.75px frost rule, dot, snowflake. Opens every page and section.",
+      "html": "<div class=\"ds-head\"><h2 class=\"ds-head-title\">Sıradaki Maçlar</h2><span class=\"ds-head-rule\"></span><svg viewBox=\"0 0 24 24\" width=\"40\" height=\"40\" fill=\"none\" stroke=\"#c7fff9\" stroke-width=\"1.6\" stroke-linecap=\"round\"><path d=\"M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9 4.9 19.1M9.5 3.5 12 6l2.5-2.5M9.5 20.5 12 18l2.5 2.5M3.5 9.5 6 12l-2.5 2.5M20.5 9.5 18 12l2.5 2.5\"/></svg></div>",
+      "css": ".ds-head { display: flex; align-items: center; gap: 16px; padding: 16px; background: #181f24; } .ds-head-title { margin: 0; color: #c7fff9; font-family: var(--font-display, 'Hecate Display', Didot, Georgia, serif); font-style: italic; font-weight: 400; font-size: clamp(34px, 3vw, 44px); line-height: 1; white-space: nowrap; } .ds-head-rule { flex: 1; height: 6px; background: radial-gradient(circle, #c7fff9 2px, transparent 2.6px) left center / 6px 6px no-repeat, radial-gradient(circle, #c7fff9 2px, transparent 2.6px) right center / 6px 6px no-repeat, linear-gradient(#c7fff9, #c7fff9) center / calc(100% - 44px) 3.75px no-repeat; }"
     },
     {
-      "name": "Ruled Section Head",
-      "kind": "custom",
-      "description": "A Hecate head over the heavy ink rule; the \"yours\" variant rules in frost with \"Takımın\" in frost display type.",
-      "html": "<div class=\"ds-head\"><h2>Sıradaki maçlar</h2><a href=\"#\">Tüm maçlar</a></div><div class=\"ds-head is-mine\"><h2><span>Takımın</span> Sokak Kedileri</h2></div>",
-      "css": ".ds-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-bottom:8px;margin-bottom:24px;border-bottom:var(--rule-heavy)}.ds-head h2{margin:0;font-family:var(--font-display);font-size:var(--text-3xl,40px);font-weight:400;line-height:1;color:var(--color-text);text-wrap:balance}.ds-head a{color:var(--color-text-muted);font-family:var(--font-sans);font-size:var(--text-sm,13px);font-weight:600;transition:color var(--duration-fast,150ms) var(--ease-out)}.ds-head a:hover{color:var(--color-text)}.ds-head a:focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}.ds-head.is-mine{border-bottom-color:var(--color-primary)}.ds-head.is-mine h2 span{color:var(--color-primary)}",
-      "refersTo": null
-    },
-    {
-      "name": "Bracket Card",
+      "name": "Match Capsule",
       "kind": "card",
-      "description": "Board card: the code in Hecate and the time as a figure in a raised head; score cells tinted in their team colour (34%), winner ink 800; the own row on the frost wash with its name in frost 700. Names are sans 600 here, as the shipped card sets them.",
-      "html": "<div class=\"ds-bm\"><div class=\"ds-bm-h\"><b>W53</b><span>14 Eki 19:00</span></div><div class=\"ds-bm-t is-win is-mine\"><span>Kış Hazırlığı</span><span class=\"ds-bm-s b\">5</span></div><div class=\"ds-bm-t\"><span>Şerbet Ustaları</span><span class=\"ds-bm-s r\">4</span></div></div>",
-      "css": ".ds-bm{width:240px;background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-md,8px);overflow:hidden;font-family:var(--font-sans);font-size:var(--text-sm,13px);color:var(--color-text);transition:border-color var(--duration-fast,150ms) var(--ease-out)}.ds-bm:hover{border-color:var(--color-border-strong)}.ds-bm-h{display:flex;align-items:center;gap:8px;height:24px;padding:0 8px;background:var(--color-surface-raised);color:var(--color-text-muted);font-size:var(--text-xs,12px)}.ds-bm-h b{font-family:var(--font-display);font-size:var(--text-md,14px);font-weight:400;color:var(--color-code-winners)}.ds-bm-h span{font-family:var(--font-figure);font-variant-numeric:tabular-nums}.ds-bm-t{display:flex;justify-content:space-between;align-items:stretch;padding-left:8px;border-top:1px solid var(--color-border);font-size:var(--text-md,14px);font-weight:600;color:var(--color-text-muted)}.ds-bm-t>span:first-child{padding:6px 0}.ds-bm-t.is-win{color:var(--color-text)}.ds-bm-t.is-mine{background:var(--color-primary-soft)}.ds-bm-t.is-mine>span:first-child{color:var(--color-primary);font-weight:700}.ds-bm-s{display:flex;align-items:center;justify-content:center;min-width:2.25em;font-family:var(--font-figure);font-size:var(--text-lg,18px);font-weight:700;font-variant-numeric:tabular-nums}.ds-bm-s.b{background:color-mix(in srgb,var(--color-team-blue) 34%,transparent)}.ds-bm-s.r{background:color-mix(in srgb,var(--color-team-red) 34%,transparent)}.is-win .ds-bm-s{font-weight:800;color:var(--color-text)}",
-      "refersTo": null
+      "refersTo": "fixture-row",
+      "description": "The deep-navy row that names a match: code, time, teams around the score, stage, MP, room id, live dot.",
+      "html": "<div style=\"padding:16px;background:#181f24\"><div class=\"ds-fixture\"><span class=\"ds-pill ds-code\">W28</span><span class=\"ds-when\">9 Ara 19:00</span><span class=\"ds-versus\"><span class=\"ds-t1\">Hamur Tatlıları</span><b class=\"ds-score\">1 <span class=\"ds-vs\">×</span> 1</b><span class=\"ds-t2\">Sarma Dolma</span></span><span class=\"ds-stage\">Quarterfinals</span><span class=\"ds-pill\" style=\"--pill:#0095ff\">MP</span><span class=\"ds-pill\" style=\"--pill:#ea00ff\">112234028</span><span class=\"ds-pill\" style=\"--pill:#ff0037;padding:0 8px\"><span class=\"ds-dot\"></span></span></div></div>",
+      "css": ".ds-pill { display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 24px; padding: 0 10px; border: 0; border-radius: 999px; background: var(--gloss, linear-gradient(180deg, rgba(255,255,255,0.34), rgba(255,255,255,0.06) 52%, rgba(0,0,0,0.06))), var(--pill, var(--color-pill, #858d90)); box-shadow: inset 0 -1px 0 rgba(0,0,0,0.18), 0 2px 6px rgba(0,0,0,0.28); color: var(--pill-ink, #fff); font-family: var(--font-sans, Arial, sans-serif); font-size: 14px; font-weight: 700; line-height: 1; white-space: nowrap; text-decoration: none; text-shadow: 0 1px 1px rgba(0,0,0,0.25); cursor: pointer; transition: filter 150ms ease, transform 150ms cubic-bezier(0.2,0.8,0.2,1); } .ds-pill:hover { filter: brightness(1.12); } .ds-pill:active { transform: translateY(1px); } .ds-pill:focus-visible { outline: 2px solid #c7fff9; outline-offset: 2px; } .ds-code { --pill: #6fb51f; min-width: 2.6em; font-family: var(--font-figure, 'Arial Narrow', Arial, sans-serif); } .ds-fixture { display: flex; align-items: center; gap: 16px; min-height: 34px; padding: 4px 6px 4px 4px; border-radius: 999px; background: linear-gradient(90deg, #081b2b 0%, rgba(8,27,43,0.92) 70%, rgba(8,27,43,0.35) 100%); box-shadow: 0 10px 24px rgba(0,0,0,0.35); color: #fff; font-family: var(--font-sans, Arial, sans-serif); font-size: 14px; } .ds-fixture:hover { box-shadow: 0 0 0 2px #c7fff9; } .ds-when { white-space: nowrap; } .ds-versus { flex: 1; display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: center; } .ds-t1 { color: #c7ffce; text-align: right; font-weight: 700; font-size: 15.5px; } .ds-t2 { color: #f3c7ff; font-weight: 700; font-size: 15.5px; } .ds-score { font-family: var(--font-figure, 'Arial Narrow', Arial, sans-serif); font-variant-numeric: tabular-nums; } .ds-vs { color: #ff0037; } .ds-stage { font-weight: 700; white-space: nowrap; } .ds-dot { width: 9px; height: 9px; border-radius: 50%; background: #fff; box-shadow: 0 0 8px rgba(255,0,55,0.75); animation: ds-breathe 1.8s ease-in-out infinite; } @keyframes ds-breathe { 50% { opacity: 0.55; } }"
     },
     {
-      "name": "Landing Headline",
-      "kind": "custom",
-      "description": "The Hecate wordmark with its year in frost, the banner's line in Hecate Italic, the facts and the actions over the heavy rule (the banner image is the designers' artwork, so it is left out).",
-      "html": "<div class=\"ds-lh\"><h1>112servis <span>2026</span></h1><p class=\"ds-tag\">112'nin Son Kış Turnuvası</p><p class=\"ds-lead\">osu! 2v2 turnuvası · 32 takım</p><div class=\"ds-act\"><button class=\"ds-p\">osu! ile giriş yap!</button><button class=\"ds-s\">Mappool</button></div></div>",
-      "css": ".ds-lh{display:flex;flex-direction:column;gap:12px;padding-bottom:24px;border-bottom:var(--rule-heavy);color:var(--color-text);font-family:var(--font-sans)}.ds-lh h1{margin:0;font-family:var(--font-display);font-size:var(--text-hero);font-weight:400;line-height:.95}.ds-lh h1 span{color:var(--color-primary)}.ds-tag{margin:0;color:var(--color-text-muted);font-family:var(--font-display);font-size:var(--text-xl,24px);font-style:italic;font-weight:400;line-height:1.2}.ds-lead{margin:0;max-width:72ch;color:var(--color-text-muted);font-size:var(--text-lg,18px)}.ds-act{display:flex;gap:12px;margin-top:12px}.ds-p,.ds-s{height:48px;padding:0 24px;border-radius:var(--radius-md,8px);font:600 var(--text-base,16px)/1 var(--font-sans);cursor:pointer;transition:background-color var(--duration-fast,150ms) var(--ease-out),color var(--duration-fast,150ms) var(--ease-out)}.ds-p{background:var(--color-primary);color:var(--color-on-primary);border:1px solid transparent}.ds-p:hover{background:var(--color-primary-hover)}.ds-s{background:transparent;color:var(--color-text-muted);border:1px solid var(--color-border-strong)}.ds-s:hover{color:var(--color-text)}.ds-p:focus-visible,.ds-s:focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}",
-      "refersTo": null
+      "name": "Public Top Bar",
+      "kind": "nav",
+      "refersTo": "topbar-link",
+      "description": "Bold white links in capsules over a long frost rule; the active link is the frost-glass pill.",
+      "html": "<nav class=\"ds-nav\"><div class=\"ds-nav-links\"><a class=\"ds-nav-link is-active\" href=\"#\">Ana Sayfa</a><a class=\"ds-nav-link\" href=\"#\">Kurallar</a><a class=\"ds-nav-link\" href=\"#\">Mappool</a><a class=\"ds-nav-link\" href=\"#\">Maçlar</a></div></nav>",
+      "css": ".ds-nav { padding: 12px 16px 16px; background: #181f24; } .ds-nav-links { display: flex; gap: 2px; padding-bottom: 12px; position: relative; } .ds-nav-links::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3.75px; border-radius: 999px; background: #c7fff9; } .ds-nav-link { display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border-radius: 999px; color: #fff; font-family: var(--font-sans, Arial, sans-serif); font-size: 18px; font-weight: 700; text-decoration: none; transition: background-color 150ms ease; } .ds-nav-link:hover { background: rgba(199,255,249,0.07); } .ds-nav-link.is-active { background: linear-gradient(180deg, rgba(255,255,255,0.34), rgba(255,255,255,0.06) 52%, rgba(0,0,0,0.06)), color-mix(in srgb, #c7fff9 42%, #858d90); text-shadow: 0 1px 1px rgba(0,0,0,0.25); } .ds-nav-link:focus-visible { outline: 2px solid #c7fff9; outline-offset: 2px; }"
     },
     {
-      "name": "Stage Track",
-      "kind": "custom",
-      "description": "Stages as 3px top rules: done muted, upcoming hairline, current in frost with the crystal glow and \"Şu an\" under its Hecate name.",
-      "html": "<ol class=\"ds-st\"><li class=\"is-done\"><b>Elemeler</b></li><li class=\"is-current\"><b>Round of 16</b><small>Şu an</small></li><li><b>Quarterfinals</b></li><li><b>Grand Final</b></li></ol>",
-      "css": ".ds-st{display:flex;gap:4px;margin:0;padding:0;list-style:none;font-family:var(--font-sans)}.ds-st li{display:flex;flex-direction:column;gap:2px;flex:1 0 auto;min-width:7.5rem;padding-top:8px;border-top:3px solid var(--color-border);color:var(--color-text-subtle)}.ds-st li.is-done{border-top-color:var(--color-text-muted);color:var(--color-text-muted)}.ds-st li.is-current{border-top-color:var(--color-primary);color:var(--color-text)}.ds-st li.is-current::before{content:\"\";height:3px;margin:-11px 0 6px;box-shadow:var(--glow)}.ds-st b{font-family:var(--font-display);font-size:var(--text-lg,18px);font-weight:700;line-height:1.1;white-space:nowrap}.ds-st small{color:var(--color-primary);font-size:var(--text-xs,12px);font-weight:600}",
-      "refersTo": null
+      "name": "Panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "A staff or match-page column: navy at 88% over the night, frost hairline, 28px radius.",
+      "html": "<div style=\"padding:16px;background:#181f24\"><section class=\"ds-panel\"><h3 class=\"ds-panel-title\">Oda sohbeti</h3><p class=\"ds-panel-body\">19:03 BanchoBot Changed beatmap</p></section></div>",
+      "css": ".ds-panel { background: rgba(8,27,43,0.88); border: 1px solid rgba(199,255,249,0.14); border-radius: 28px; padding: 24px; color: #fff; } .ds-panel-title { margin: 0 0 8px; font-family: Arial, sans-serif; font-weight: 700; font-size: 24px; line-height: 1.1; } .ds-panel-body { margin: 0; color: #b5c4c9; font-family: Arial, sans-serif; font-size: 14px; }"
     }
   ],
   "narrative": {
-    "northStar": "The Fikstür Sheet",
-    "overview": "The tournament reads like a Turkish sports fixture sheet: big condensed headlines, numbers as the heroes, matches as versus rows, and content grouped by horizontal rules rather than boxed in nested cards. Every public page (landing, teams, qualifiers, bracket list, team page) is a stack of ruled sections under a heavy-ruled headline, with dense rows on hairlines beneath. The admin side keeps boxed tool panels where a tool genuinely needs a container (the referee page, the map pool editor, the bracket board), but its page headers follow the same sheet.\n\nThe sheet is printed in the world of the designers' first banner (`design/bannertest.png`, \"112'nin Son Kış Turnuvası\", still a test version): a cold slate ground, frost-white ink, and the icy glow of the tournament's mark, an ice crystal drawn with the digits 1, 1 and 2. The banner also lends the page its atmosphere (faint gear linework in two corners and a film of grain, behind the content) and the wordmark its voice (the display face expanded and light). The artwork is the designers'; the site uses what was cut from it and invents none of its own.\n\nDensity is high and calm: a 16px body, a dense 4px-based spacing scale, rows of about 60px, and a 1440px content width. Motion is limited to short colour and background transitions on hover and focus.",
+    "northStar": "The Trophy's Winter Night",
+    "overview": "**Creative North Star: \"The Trophy's Winter Night\"**\n\nThe tournament is a glassy, frost-cyan control strip laid over a dark snowfall. Behind every page hangs the designers' own night (a navy-black grain, a violet beam from the top left, a teal one from the top right, a mist beam, a navy fall-off and four blurred snowflakes that drift a few pixels over forty seconds), fixed and decorative. The trophy sits at the top centre on its halo; the bar splits around it. Everything in front of the night is either frost ink (titles and their long rules) or a capsule: a glossy pill that carries a fact, or a deep-navy row that carries a match, a map, a lobby or a team.\n\nState is colour on a pill, never a grey label row. Green is what is happening now, grey is what isn't, blue is the one primary action, magenta leads into osu!, red is live, decline and news. Sections open the same way everywhere: an italic Hecate title in frost, a dot, a long rounded frost rule, a dot and a snowflake. The public pages follow the designers' page mockups; the admin and referee pages keep their own dense layouts but wear the same skin through the shared tokens, so a staff page is a panel on the same night rather than a separate product. The overlay pages (pages/overlay) are a separate broadcast world and outside this system.\n\nThe site is Turkish. The wordmark, \"KAYIT OL\" and \"Staff Kayıt\" lettering are placeholders (assets/lettering/) until the designers' outlined SVG exports replace them under the same names; treat them as artwork slots, not type to imitate.",
     "keyCharacteristics": [
-      "Hecate Display, a high-contrast condensed display serif, by role: every title and heading, stage names, team names, player names, map names, bracket match codes (W12, L3) and the top bar's links and buttons (and the wordmark, the banner's line in its italic, team monograms).",
-      "Arial for everything else: normal width for body, controls and map details (difficulty, mapper, stats); Arial Narrow for every score, time, countdown, code, value and count, with tabular digits.",
-      "A heavy ink rule opens each page and section; hairline rules separate rows.",
-      "Team red and team blue structure every head-to-head; one frost accent marks live, yours, current and the primary action.",
-      "Slate ground with gear linework and grain behind the content; the trophy mark in the nav and favicon; the banner as the landing hero.",
-      "Every colour is a role token taken from the test banner, so the final banner is a value swap."
+      "A fixed winter-night backdrop built from the designers' layers at their 1920×1440 coordinates.",
+      "Frost-cyan italic Hecate titles on long round-ended rules that end in a snowflake.",
+      "Glossy rounded pills for every state, code, id, tab and action.",
+      "Deep-navy capsule rows with the designers' soft glow shadows, columns aligned row to row.",
+      "Bold Arial for everything that is not a title; Arial Narrow tabular figures for numbers."
     ],
     "rules": [
       {
-        "name": "The Banner Palette Rule",
-        "body": "The palette comes from the designers' test banner, and every colour is still consumed by role only: components reference role tokens (`--color-*`, `--rule*`, `--glow` in `frontend/src/styles/tokens.css`), and a raw colour value in a component stylesheet is a defect (mask gradients, which carry only alpha, are the exception). When the final banner arrives: (1) change the values in `tokens.css` only, keeping every role name; (2) keep `on-brand` legible on `brand` (frost is a light fill, so it takes slate ink); (3) keep team red and team blue distinguishable from each other and from `brand` and `danger` (both are light fills on the public site, so a solid side fill takes slate ink); (4) re-export the assets from the final banner as `frontend/src/assets/README.md` describes, keeping the file names; (5) re-run the document pass so this file and its sidecar record the new values. Soft variants (`brand-soft`, `team-*-soft`, `danger-soft`) are the base colour at 12–18% alpha, and several components derive tints with `color-mix()` from the base team and brand colours, so they follow automatically.",
+        "name": "The Pill Means It Rule",
+        "body": "Every pill colour is a role, not a decoration: green is now, grey is not, blue is the one primary action, magenta leads into osu!, red is live, decline or news. A pill takes its colour from `--pill` (a role token); `.pill` itself leaves `--pill` and `--pill-ink` unset so whichever rule sets them wins regardless of stylesheet order.",
         "section": "colors"
       },
       {
-        "name": "The One Accent Rule",
-        "body": "Frost appears only for live, yours, current position, the single primary action and the wordmark's year. It never decorates a heading, a divider or a category.",
+        "name": "The Frost Is Ink Rule",
+        "body": "Frost draws structure (titles, rules, ornaments, focus) and is never the fill of an action.",
         "section": "colors"
       },
       {
-        "name": "The Strong Yours Rule",
-        "body": "Frost sits close to the ink, so \"yours\" is never carried by a wash alone: an own team name is frost at 700, an own lobby title frost at 900, and an own bracket row that is hovered steps to a deeper frost wash (10%) so hover never reads as just \"yours\".",
+        "name": "The Two Sides Rule",
+        "body": "Team 1 is always the team-blue token and team 2 the team-red token. Write components against the role tokens, never the raw mint, lilac, or osu! colours, so the referee page's re-binding reaches them.",
         "section": "colors"
       },
       {
-        "name": "The Sides Rule",
-        "body": "Any time two teams face each other, team 1 is blue and team 2 is red (the room's slots 1-2 and 3-4; green and purple on the public site, osu!'s own blue and red on the referee page), and both colours appear. A head-to-head without its side colours is incomplete.",
-        "section": "colors"
-      },
-      {
-        "name": "The Naming Rule",
-        "body": "Hecate is for what something is called; Arial is for everything said about it. Never set a quantity in Hecate (a score, time, count or value), and never set a title, a match code, a team, a player, a stage or a map standing on its own in Arial. A match code is the match's name, so it is Hecate though it holds a number. One exception: on the public Mappool page the slot labels (NM1, HD2…) are Hecate, as the categories' own headings are; everywhere else a slot label is a figure.",
+        "name": "The Italic Is a Title Rule",
+        "body": "Hecate italic sets titles and nothing else; its regular sets only the calendar's day figures and team monograms. Every other head is a name in bold Arial.",
         "section": "typography"
       },
       {
-        "name": "The Size Floor",
-        "body": "Hecate's hairlines need room: a name is never set under 14px, and small Hecate names are one step larger than the Arial text beside them.",
+        "name": "The Names Are Bold Rule",
+        "body": "Team, player, map and stage names use the name face; they are bold whatever weight a rule asks for.",
         "section": "typography"
       },
       {
-        "name": "The Ruled Sheet Rule",
-        "body": "Content is grouped by rules, not boxes: `--rule-heavy` (3px ink) under page and section headings and over each lobby and team block; `--rule` (1px hairline) between rows. Public pages prefer ruled lists over bordered cards. Admin tool panels may keep boxes.",
-        "section": "layout"
+        "name": "The Figures Line Up Rule",
+        "body": "Anything compared or watched change is in the narrow figure face with tabular digits.",
+        "section": "typography"
       },
       {
-        "name": "The Flat Sheet Rule",
-        "body": "A row, a section or a team block never takes a shadow. If it needs separation, it gets a rule.",
-        "section": "elevation"
-      },
-      {
-        "name": "The Lit Things Rule",
-        "body": "The crystal's glow is the one sanctioned exception to the flat sheet and to zero-offset halos, earned by the banner: it is allowed only on the live dot and on the current stage's rule on the stage track. A button, a card, a heading or the primary action never glows.",
+        "name": "The Glass Not Paper Rule",
+        "body": "Raised things are glossy glass or navy capsules floating on soft glows. Depth never comes from offset, hard-edged shadows.",
         "section": "elevation"
       }
     ],
     "dos": [
-      "**Do** reference role tokens from `frontend/src/styles/tokens.css` for every colour, size, radius and timing.",
-      "**Do** take the palette from the designers' banner and swap it by changing values in `tokens.css` while keeping role names; re-export the assets per `frontend/src/assets/README.md`.",
-      "**Do** set titles, stage names, team names, player names, map names, match codes and the top bar in Hecate Display, and every score, time, countdown and value in Arial Narrow with tabular figures.",
-      "**Do** keep Hecate's italic for the banner's line.",
-      "**Do** group public content with a heavy rule under headings and over blocks, and hairlines between rows.",
-      "**Do** show both team colours in every head-to-head: team 1 blue, team 2 red.",
-      "**Do** reuse the fixture row for any list of matches.",
-      "**Do** mark the viewer's own team, lobby or row with frost ink at full weight, a frost rule or the frost wash, never the wash alone on a name.",
-      "**Do** show disabled primary buttons as grey (surface-raised, subtle ink), not as a dimmed frost fill.",
-      "**Do** feather the banner into the ground rather than framing it."
+      "**Do** take every colour, size and timing from `styles/tokens.css` by its role name; restyling happens there.",
+      "**Do** open every page and section with the italic frost title, the round-ended 3.75px frost rule and the snowflake (`.page-header` or `<SectionHead>`).",
+      "**Do** carry state on a glossy pill whose `--pill` is a role token: green now, grey inactive, blue primary, magenta osu!, red live or decline.",
+      "**Do** show matches as match capsules, codes as code pills (winners green, losers red) and room ids as magenta pills.",
+      "**Do** frame avatars and covers in pill shapes, and set names in the bold name face.",
+      "**Do** write head-to-head colours against the team-blue and team-red tokens so the referee page's osu! colours apply.",
+      "**Do** keep the backdrop decorative, fixed and hidden from assistive tech, and stop the snow's drift under reduced motion.",
+      "**Do** keep the lettering files in assets/lettering/ as replaceable artwork slots under the same names."
     ],
     "donts": [
-      "**Don't** invent artwork, illustration or a new mark; use only what the designers supplied, in the places listed under Atmosphere and artwork.",
-      "**Don't** put the glow on anything but the live dot and the current stage.",
-      "**Don't** use frost for decoration, headings, dividers or categories; it means live, yours, current or primary.",
-      "**Don't** box public lists in same-size bordered cards or nest boxes inside boxes; use rules.",
-      "**Don't** put shadows on rows, sections or blocks, or let the gear linework and grain into a surface.",
-      "**Don't** set a number in Hecate, a name under 14px, or ask Hecate for a weight it doesn't have to tell two things apart.",
-      "**Don't** add small uppercase tracked labels above headings or fields; let the heading and the value carry the hierarchy."
+      "**Don't** box content in dashboard cards or label it with grey caption rows; a fact is a pill or a capsule.",
+      "**Don't** use frost as the fill of an action button.",
+      "**Don't** set anything but titles in Hecate italic, or titles in anything else.",
+      "**Don't** add small uppercase tracked labels (eyebrows or kickers) above titles; the section head is the only lead-in.",
+      "**Don't** use hard, offset, solid shadows; depth is gloss and soft glow.",
+      "**Don't** use the referee page's osu! blue and red for teams on the public site, or the public mint and lilac on the referee page.",
+      "**Don't** apply this system to the broadcast overlay pages; they are their own world."
     ]
   }
 }

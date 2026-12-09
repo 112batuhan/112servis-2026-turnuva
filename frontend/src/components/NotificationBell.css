@@ -127,7 +127,7 @@
 
 .notif-code {
   font-weight: 400;
-  font-family: var(--font-display);
+  font-family: var(--font-name);
 }
 
 .notif-code.is-winners {
@@ -156,6 +156,9 @@
 }
 
 .notif-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   align-self: flex-start;
   font-weight: 600;
 }

@@ -5,7 +5,9 @@ import { DiscordMention } from "../../../components/DiscordMention";
 import { ErrorAlert } from "../../../components/ErrorAlert";
 import { LocalTimeNote } from "../../../components/LocalTimeNote";
 import { LiveMark } from "../../../components/LiveMark";
-import { TeamCard } from "../../../components/TeamCard";
+import { Icon } from "../../../components/Icon";
+import { SectionHead } from "../../../components/SectionHead";
+import { TeamPlate } from "../../../components/TeamPlate";
 import { normalizeName, type SlotTeam } from "../../../lib/bancho";
 import { stageLabel } from "../../../lib/bestOf";
 import { bracketMatchPath } from "../../../lib/bracket";
@@ -58,7 +60,7 @@ function MatchView({ matchId }: { matchId: string }) {
       return (
         <div className="page referee-page match-page">
           <ErrorAlert message={loadError} />
-          <Link to="/bracket">← Bracket</Link>
+          <Link to="/bracket">Braket'e dön</Link>
         </div>
       );
     }
@@ -73,72 +75,102 @@ function MatchView({ matchId }: { matchId: string }) {
 
   return (
     <div className="page referee-page match-page" ref={pageRef}>
-      <header className="referee-header match-header">
-        <div className="match-header-lead">
-          <Link
-            to={bracket ? bracketMatchPath(match.id, false) : "/qualifiers"}
-            className="referee-back"
-          >
-            {bracket ? "← Bracket" : "← Elemeler"}
-          </Link>
-          <h1 className="referee-title">
-            <span className={match.side ? `match-code is-${match.side}` : undefined}>
+      <SectionHead
+        level="page"
+        title="Maçlar"
+        className="match-head"
+        lead={
+          <>
+            <Link
+              to={bracket ? bracketMatchPath(match.id, false) : "/qualifiers"}
+              className="match-back"
+              aria-label={bracket ? "Braket'e dön" : "Qualifier lobilerine dön"}
+            >
+              <Icon name="chevronLeft" size={16} />
+              {bracket ? "Braket" : "Lobi"}
+            </Link>
+            <span className={match.side ? `match-code is-${match.side}` : "match-code is-lobby"}>
               {roomLabel(match)}
-            </span>{" "}
+            </span>
             {bracket ? (
-              <span className={named ? "sr-only" : "referee-title-teams"}>
+              <span className={named ? "sr-only" : "match-head-teams"}>
                 {teamName(match.team1_id)} vs {teamName(match.team2_id)}
               </span>
             ) : (
-              <span className="referee-title-teams">· {match.teams.length} takım</span>
+              <span className="match-head-teams">{match.teams.length} takım</span>
             )}
-          </h1>
-        </div>
-        <p className="referee-meta match-meta">
-          {match.starts_at && (
-            <time className="match-meta-time" dateTime={match.starts_at}>
-              {formatMatchTime(match.starts_at)}
-            </time>
-          )}
-          {match.stage && (
-            <span className="match-meta-value">
-              {match.kind === "bracket" ? stageLabel(match.stage) : match.stage.name}
-            </span>
-          )}
-          <span>
-            Hakem{" "}
-            {match.referee ? (
-              <>
-                <span className="match-meta-value">{match.referee.username}</span>{" "}
-                <DiscordMention player={match.referee} fallback="" />
-              </>
-            ) : (
-              "henüz yok"
-            )}
-          </span>
-          {bracket && (
-            <span>
-              Yayıncı{" "}
-              {match.streamer ? (
-                <span className="match-meta-value">{match.streamer.username}</span>
-              ) : (
-                "henüz yok"
+          </>
+        }
+        below={
+          <>
+            <p className="referee-meta match-meta">
+              {match.starts_at && (
+                <time className="match-meta-time" dateTime={match.starts_at}>
+                  {formatMatchTime(match.starts_at)}
+                </time>
               )}
-            </span>
-          )}
-        </p>
-        {page.live ? (
-          <div className="match-onair">
-            <LiveMark large />
-            {page.spectators && <MatchSpectators spectators={page.spectators} />}
-          </div>
-        ) : (
-          match.concluded_at && (
-            <span className="match-done">{match.forfeit_slot ? "Hükmen bitti" : "Bitti"}</span>
-          )
-        )}
-        {match.starts_at && <LocalTimeNote subject="saatler" className="match-time-note" />}
-      </header>
+              {match.stage && (
+                <span className="match-meta-value">
+                  {match.kind === "bracket" ? stageLabel(match.stage) : match.stage.name}
+                </span>
+              )}
+              <span>
+                Hakem{" "}
+                {match.referee ? (
+                  <>
+                    <span className="match-meta-value">{match.referee.username}</span>{" "}
+                    <DiscordMention player={match.referee} fallback="" />
+                  </>
+                ) : (
+                  "henüz yok"
+                )}
+              </span>
+              {bracket && (
+                <span>
+                  Yayıncı{" "}
+                  {match.streamer ? (
+                    <span className="match-meta-value">{match.streamer.username}</span>
+                  ) : (
+                    "henüz yok"
+                  )}
+                </span>
+              )}
+            </p>
+            {match.starts_at && <LocalTimeNote subject="saatler" className="match-time-note" />}
+          </>
+        }
+        aside={
+          <>
+            {match.rooms.length > 0 && (
+              <a
+                className="pill pill-osu num"
+                href={match.rooms[match.rooms.length - 1].url}
+                target="_blank"
+                rel="noreferrer"
+                title="osu!'daki maç odası"
+              >
+                {match.rooms[match.rooms.length - 1].mp_id}
+              </a>
+            )}
+            {page.live ? (
+              <div className="match-onair">
+                <LiveMark large />
+                {page.spectators && <MatchSpectators spectators={page.spectators} />}
+              </div>
+            ) : (
+              match.concluded_at && (
+                <span
+                  className="pill pill-current match-done"
+                  title={match.forfeit_slot ? "Hükmen bitti" : "Bitti"}
+                >
+                  <Icon name="checkBold" size={16} />
+                  {match.forfeit_slot ? "Hükmen bitti" : "Bitti"}
+                </span>
+              )
+            )}
+          </>
+        }
+      />
 
       <div className="referee-bar" ref={barRef}>
         <CockpitTabs
@@ -299,7 +331,7 @@ function MatchTeamCards({ page }: { page: MatchPageState }) {
         const color = colorOf(team.id);
         return (
           <div key={team.id} className={`match-team-side${color ? ` is-team-${color}` : ""}`}>
-            <TeamCard team={team} />
+            <TeamPlate team={team} />
           </div>
         );
       })}

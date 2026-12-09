@@ -1,0 +1,93 @@
+.pool-page-bo {
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-style: italic;
+}
+
+/* The stages as pills under the rule: the open one green. Shared by the pages that pick a stage. */
+.stage-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.stage-pills .pill {
+  font-weight: 400;
+}
+
+.pool-categories {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-left: clamp(0px, 10vw, 200px);
+}
+
+.pool-category-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-frost);
+}
+
+.pool-category-pill {
+  min-width: 70px;
+  gap: 2px;
+  font-size: var(--text-lg);
+  font-weight: 400;
+}
+
+.pool-category-caret {
+  transition: transform var(--duration-normal) var(--ease-out);
+}
+
+.pool-category.is-open .pool-category-caret {
+  transform: rotate(180deg);
+}
+
+.pool-category-toggle:hover .pool-category-pill {
+  filter: brightness(1.12);
+}
+
+.pool-category-maps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding: var(--space-6) 0 var(--space-4) clamp(0px, 3vw, 60px);
+  animation: pool-open var(--duration-normal) var(--ease-out);
+}
+
+@keyframes pool-open {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+.pool-slot-empty {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 48px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-full);
+  border: 1px dashed var(--color-border-strong);
+  color: var(--color-text-muted);
+}
+
+.pool-empty {
+  color: var(--color-text-muted);
+}
+
+@media (max-width: 720px) {
+  .pool-categories {
+    padding-left: 0;
+  }
+
+  .pool-category-maps {
+    padding-left: 0;
+  }
+}

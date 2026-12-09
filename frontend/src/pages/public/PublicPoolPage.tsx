@@ -1,19 +1,18 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useState, type CSSProperties } from "react";
 import { useSearchParams } from "react-router-dom";
 import { errorMessage } from "../../api/client";
 import { fetchPublicStage, fetchPublicStages } from "../../api/mappool";
 import type { Category, PublicStage, PublicStageDetail } from "../../api/types";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { Icon } from "../../components/Icon";
-import { MapCard } from "../../components/MapCard";
-import { PoolSection } from "../../components/PoolSection";
-import { EmptySlot, Slot } from "../../components/Slot";
-import { StageTabs } from "../../components/StageTabs";
+import { MapCapsule } from "../../components/MapCapsule";
+import { SectionHead } from "../../components/SectionHead";
 import { showsHrStats, slotLabel } from "../../lib/category";
 import { useStoredSet } from "../../lib/useExpandedSet";
 import { createStageCache, useStageCache } from "../../lib/useStageCache";
 import { useLiveBracket } from "../../live/LiveContext";
 import { usePageTitle } from "../../lib/usePageTitle";
+import "./PublicPoolPage.css";
 
 /** Every published pool as last read: a stage opened again shows at once while it's read again. */
 const poolCache = createStageCache(fetchPublicStage);
@@ -69,10 +68,53 @@ export function PublicPoolPage() {
   const shownError = error ?? pool.error;
 
   return (
-    <div className="page">
-      <div className="page-header">
-        <h1>Mappool</h1>
-      </div>
+    <div className="page pool-page">
+      <SectionHead
+        level="page"
+        title={detail?.name ?? "Mappool"}
+        below={
+          <>
+            {detail?.best_of && <span className="pool-page-bo">Bo{detail.best_of}</span>}
+            {stages && stages.length > 1 && (
+              <nav className="stage-pills" aria-label="Stage">
+                {stages.map((s) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    className={s.id === selectedId ? "pill pill-sm pill-current" : "pill pill-sm"}
+                    aria-pressed={s.id === selectedId}
+                    onClick={() => setSearchParams({ stage: s.id })}
+                    onMouseEnter={() => poolCache.prefetch(s.id)}
+                    onFocus={() => poolCache.prefetch(s.id)}
+                    title={
+                      s.id === currentId
+                        ? "Turnuva bu stage'de"
+                        : live.get(s.id)
+                          ? `${live.get(s.id)} maç oynanıyor`
+                          : undefined
+                    }
+                  >
+                    {s.name}
+                  </button>
+                ))}
+              </nav>
+            )}
+          </>
+        }
+        aside={
+          detail?.pack_url && (
+            <a
+              className="pill pill-lg pill-current"
+              href={detail.pack_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={`${detail.name} beatmap pack'ini indir`}
+            >
+              Map Pack
+            </a>
+          )
+        }
+      />
       <ErrorAlert
         message={shownError}
         onDismiss={() => {
@@ -84,34 +126,9 @@ export function PublicPoolPage() {
       {stages === null && !shownError && <p className="status">Yükleniyor…</p>}
       {stages?.length === 0 && <p className="status">Henüz yayınlanmış bir stage yok.</p>}
 
-      {stages && stages.length > 0 && (
-        <StageTabs
-          stages={stages}
-          selectedId={selectedId}
-          onSelect={(id) => setSearchParams({ stage: id })}
-          onPrefetch={poolCache.prefetch}
-          currentId={currentId}
-          live={live}
-        >
-          {/* The pack of the pool on screen: the stage list has no pack links, the pool does. */}
-          {detail?.pack_url && (
-            <a
-              className="btn btn-primary"
-              href={detail.pack_url}
-              target="_blank"
-              rel="noopener noreferrer"
-              title={`${detail.name} beatmap pack'ini indir`}
-            >
-              <Icon name="download" />
-              Toplu indir
-            </a>
-          )}
-        </StageTabs>
-      )}
-
       {detail && (
         <div
-          className={pool.stale ? "pool-board is-public is-stale" : "pool-board is-public"}
+          className={pool.stale ? "pool-categories is-stale" : "pool-categories"}
           aria-busy={pool.stale}
         >
           {detail.categories.length === 0 && (
@@ -140,30 +157,51 @@ interface PublicCategoryProps {
   onToggle: () => void;
 }
 
+/** A category as the designs draw it: a pill of its colour ("5NM") that opens its maps. */
 function PublicCategory({ category, detail, expanded, onToggle }: PublicCategoryProps) {
   const slots = detail.slots.filter((s) => s.category_id === category.id);
+  const bodyId = useId();
+  const style = { "--pill": category.color } as CSSProperties;
 
   return (
-    <PoolSection
-      title={category.name}
-      meta={`${slots.length} map`}
-      color={category.color}
-      expanded={expanded}
-      onToggle={onToggle}
-    >
-      {slots.length === 0 && <p className="pool-empty">Henüz map yok.</p>}
-      {slots.map((slot, i) => {
-        const map = detail.maps.find((m) => m.slot_id === slot.id);
-        return (
-          <Slot key={slot.id} number={i + 1} label={slotLabel(category, i, slots.length)}>
-            {map ? (
-              <MapCard map={map} showHr={showsHrStats(map, category.kind)} />
+    <section className={expanded ? "pool-category is-open" : "pool-category"}>
+      <button
+        type="button"
+        className="pool-category-toggle"
+        aria-expanded={expanded}
+        aria-controls={bodyId}
+        onClick={onToggle}
+      >
+        <span className="pill pool-category-pill" style={style}>
+          {slots.length > 1 && <span className="num">{slots.length}</span>}
+          {category.abbreviation}
+        </span>
+        <span className="sr-only">{category.name}</span>
+        <Icon name="caretDown" size={16} className="pool-category-caret" />
+      </button>
+      {expanded && (
+        <div id={bodyId} className="pool-category-maps">
+          {slots.length === 0 && <p className="pool-empty">Henüz map yok.</p>}
+          {slots.map((slot, i) => {
+            const map = detail.maps.find((m) => m.slot_id === slot.id);
+            const label = slotLabel(category, i, slots.length);
+            return map ? (
+              <MapCapsule
+                key={slot.id}
+                map={map}
+                label={label}
+                color={category.color}
+                showHr={showsHrStats(map, category.kind)}
+              />
             ) : (
-              <EmptySlot>Daha sonra açıklanacak</EmptySlot>
-            )}
-          </Slot>
-        );
-      })}
-    </PoolSection>
+              <div key={slot.id} className="pool-slot-empty" style={style}>
+                <span className="pill pill-sm">{label}</span>
+                Daha sonra açıklanacak
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </section>
   );
 }

@@ -252,7 +252,7 @@
 
 .cal-match-head > strong {
   color: var(--color-code-winners);
-  font-family: var(--font-display);
+  font-family: var(--font-name);
   font-weight: 400;
 }
 

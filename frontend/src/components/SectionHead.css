@@ -1,0 +1,130 @@
+.section-head {
+  display: grid;
+  grid-template-columns: auto auto minmax(60px, 1fr) auto;
+  grid-template-areas:
+    "title lead rule ornament"
+    ". below below below";
+  align-items: center;
+  column-gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+
+.section-head.is-sub {
+  grid-template-columns: auto auto auto minmax(60px, 1fr);
+  grid-template-areas:
+    "ornament title lead rule"
+    ". below below below";
+  column-gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.section-head-title {
+  grid-area: title;
+  margin: 0;
+  padding-bottom: 0.08em;
+  color: var(--color-frost);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.section-head.is-page .section-head-title,
+.section-head.is-section .section-head-title {
+  font-size: var(--text-page);
+}
+
+.section-head.is-sub .section-head-title {
+  font-size: clamp(22px, 1.6vw, 28px);
+}
+
+.section-head-lead {
+  grid-area: lead;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+/* The dot before the rule, the rule with round ends, the dot after it. */
+.section-head-rule {
+  grid-area: rule;
+  height: 6px;
+  background:
+    radial-gradient(circle, var(--color-frost) 2px, transparent 2.6px) left center / 6px 6px
+      no-repeat,
+    radial-gradient(circle, var(--color-frost) 2px, transparent 2.6px) right center / 6px 6px
+      no-repeat,
+    linear-gradient(var(--color-frost), var(--color-frost)) center / calc(100% - 44px) 3.75px
+      no-repeat;
+}
+
+.section-head.is-sub .section-head-rule {
+  background:
+    radial-gradient(circle, var(--color-frost) 1.4px, transparent 2px) left center / 6px 6px
+      no-repeat,
+    linear-gradient(var(--color-frost), var(--color-frost)) right center / calc(100% - 22px) 1.875px
+      no-repeat;
+}
+
+.section-head-ornament {
+  grid-area: ornament;
+  width: 46px;
+  height: 46px;
+  background: var(--color-frost);
+  mask: url("../assets/ornament.svg") center / contain no-repeat;
+}
+
+.section-head.is-sub .section-head-ornament {
+  width: 32px;
+  height: 32px;
+}
+
+.section-head-below {
+  grid-area: below;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  min-width: 0;
+  margin-top: var(--space-1);
+}
+
+.section-head-aside {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+/* Narrow: the lead drops under the title, the rule keeps the row's end. */
+@media (max-width: 720px) {
+  .section-head {
+    grid-template-columns: auto minmax(40px, 1fr) auto;
+    grid-template-areas:
+      "title rule ornament"
+      "lead lead lead"
+      "below below below";
+    row-gap: var(--space-2);
+  }
+
+  /* A sub-section's lead is a count: it keeps its place beside the title. */
+  .section-head.is-sub {
+    grid-template-columns: auto auto auto minmax(32px, 1fr);
+    grid-template-areas:
+      "ornament title lead rule"
+      ". below below below";
+  }
+
+  .section-head-ornament {
+    width: 34px;
+    height: 34px;
+  }
+
+  .section-head-title {
+    white-space: normal;
+  }
+}

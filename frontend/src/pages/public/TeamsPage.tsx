@@ -5,7 +5,7 @@ import { fetchPublicTeams } from "../../api/teams";
 import type { TeamList } from "../../api/types";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { RanksUpdated } from "../../components/RanksUpdated";
-import { TeamCard } from "../../components/TeamCard";
+import { TeamPlate } from "../../components/TeamPlate";
 import { TeamRow, TeamRows } from "../../components/TeamRow";
 import { TeamViewTabs, useTeamView } from "../../components/TeamViewTabs";
 import { teamAnchorId } from "../../lib/teamLink";
@@ -36,7 +36,7 @@ export function TeamsPage() {
   return (
     <div className="page">
       <div className="page-header">
-        <h1>Takımlar</h1>
+        <h1>Kayıtlı Takımlar</h1>
         {teams && <span className="badge">{teams.length}</span>}
         {list?.frozen && (
           <span className="badge badge-success" title="Takımlar kesinleşti">
@@ -54,13 +54,14 @@ export function TeamsPage() {
       {!teams && !error && <p className="status">Yükleniyor…</p>}
       {teams?.length === 0 && <p className="status">Henüz takım yok.</p>}
       {teams && teams.length > 0 && view === "cards" && (
-        <div className="team-grid is-ruled">
+        <div className="team-plate-grid">
           {teams.map((team) => (
-            <TeamCard
+            <TeamPlate
               key={team.id}
               team={team}
               qualifier={seeded ? team.qualifier : undefined}
               highlight={teamAnchorId(team.id) === target}
+              showMatches
             />
           ))}
         </div>

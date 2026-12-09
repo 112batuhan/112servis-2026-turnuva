@@ -1,0 +1,40 @@
+.bracket-page .bracket-search .input {
+  height: 28px;
+  border-radius: var(--radius-full);
+}
+
+.match-capsules {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding-left: clamp(0px, 13vw, 260px);
+}
+
+.match-capsules-stage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* Each stage's name as the designs set a small title: italic frost Hecate. */
+.match-capsules-title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  color: var(--color-frost);
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-style: italic;
+  font-weight: 400;
+}
+
+.match-capsules-bo {
+  color: var(--color-text-muted);
+  font-size: var(--text-lg);
+}
+
+@media (max-width: 900px) {
+  .match-capsules {
+    padding-left: 0;
+  }
+}

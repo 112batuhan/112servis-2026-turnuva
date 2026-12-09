@@ -80,9 +80,9 @@ span.status-chip-mark {
 
 /* Live is the one frost chip, and its dot carries the crystal's glow and breathes, as LiveMark's does. */
 .status-chip.is-live {
-  --chip-ink: var(--color-primary);
-  --chip-fill: var(--color-primary-soft);
-  --chip-edge: color-mix(in srgb, var(--color-primary) 45%, transparent);
+  --chip-ink: var(--color-live-ink);
+  --chip-fill: var(--color-live-soft);
+  --chip-edge: color-mix(in srgb, var(--color-live) 45%, transparent);
   font-weight: 800;
 }
 

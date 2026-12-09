@@ -45,6 +45,7 @@ pub fn routes() -> Router<AppState> {
         .route("/mappool/maps", post(add_map))
         .route("/mappool/maps/{id}", patch(move_map).delete(delete_map))
         .route("/mappool/maps/{id}/notes", patch(update_map_notes))
+        .route("/mappool/maps/{id}/custom", put(set_map_custom))
         .route("/mappool/maps/{id}/stats", post(recompute_map_stats))
         .route("/public/mappool/stages/{id}", get(get_public_stage))
 }
@@ -436,6 +437,26 @@ async fn update_map_notes(
         body.editor_notes.as_deref(),
     )
     .await?;
+    Ok(Json(map))
+}
+
+#[derive(Debug, Deserialize)]
+pub struct MapCustomBody {
+    custom: bool,
+}
+
+// PUT /api/mappool/maps/:id/custom — map poolers. Whether the map was mapped for the
+// tournament (its CUSTOM / ORIGINAL tag on the public pool and the statistics).
+async fn set_map_custom(
+    State(state): State<AppState>,
+    user: AuthUser,
+    Path(id): Path<Uuid>,
+    Json(body): Json<MapCustomBody>,
+) -> Result<impl IntoResponse, AppError> {
+    guard(&user)?;
+    let map = db::mappool::set_map_custom(&state.db, id, body.custom)
+        .await?
+        .ok_or(GeneralError::NotFound)?;
     Ok(Json(map))
 }
 

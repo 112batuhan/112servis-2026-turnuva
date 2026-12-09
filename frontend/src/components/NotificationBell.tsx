@@ -14,6 +14,7 @@ import { hasRole, ROLE_LABELS } from "../auth/roles";
 import { RELOAD_DELAY_MS, useLive } from "../live/LiveContext";
 import { bracketMatchPath, matchCode } from "../lib/bracket";
 import { formatDateTime, formatRank, formatShortMatchTime, formatTeamValue } from "../lib/format";
+import { Icon } from "./Icon";
 import { IconButton } from "./IconButton";
 import "./NotificationBell.css";
 
@@ -369,7 +370,8 @@ function NotificationItem({ n, isHost, busy, onConfirm, onDecline }: ItemProps) 
 
       {forPlayers && (
         <Link to={footPath} className="notif-link">
-          {FOOT_LABELS[footPath]} →
+          {FOOT_LABELS[footPath]}
+          <Icon name="arrowRight" size={14} />
         </Link>
       )}
       {n.kind === "confirm_time" &&

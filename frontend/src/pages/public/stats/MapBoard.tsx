@@ -1,4 +1,6 @@
 import { useMemo, useState } from "react";
+import { Icon } from "../../../components/Icon";
+import { MapOrigin } from "../../../components/MapCapsule";
 import type { StatPlayerPlay, StatTeamPlay } from "../../../api/types";
 import { ZValue } from "../../../components/ZValue";
 import { MapLabel, MatchCode, PanelTools, PlayerName, TeamWho } from "./StatsParts";
@@ -94,8 +96,9 @@ export function MapBoard({ kind, index, ownTeam, mapId, onMap }: Props) {
             </a>
           </h3>
           <p className="map-board-sub">
-            {entry.map.artist} · [{entry.map.version}] ·{" "}
-            <span className="num">{entry.map.star_rating.toFixed(2)}</span>★
+            <MapOrigin custom={entry.map.is_custom} /> {entry.map.artist} · [{entry.map.version}] ·{" "}
+            <Icon name="snowflake" size={12} />
+            <span className="num">{entry.map.star_rating.toFixed(2)}</span>
           </p>
         </div>
         {field && field.count > 0 && (

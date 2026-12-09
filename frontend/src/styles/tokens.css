@@ -1,60 +1,89 @@
 /* Every colour, size and timing used by the app. Components should reference these
    variables rather than raw values, so restyling happens here.
 
-   PALETTE: taken from the designers' first banner (design/bannertest.png, "112'nin Son Kış
-   Turnuvası"): a cold slate ground, frost-white ink and the icy glow of the 112 crystal mark. The
-   banner is still a test, so keep every colour behind its role name; a final palette changes the
-   values here and the whole site follows. Each colour is named for the job it does:
-   - surfaces/text: the ground and its ink
-   - brand: frost, the crystal's glow; only for "live", "yours" and the one primary action per view
+   PALETTE: taken from the designers' page designs (design/publicpagedesigns/*.svg, 2026-12-09): a
+   winter night over the tournament's lacivert, the designers' light beams and snowfall behind it
+   (components/Backdrop), frost-cyan titles and rules, and glossy pills that carry state. Each colour
+   is named for the job it does:
+   - surfaces/text: the night and its ink; rows and panels are deep navy capsules
+   - frost: titles, section rules and their snowflake; never a fill for actions
+   - primary: the blue of the designs' main buttons ("Davet et"), one per view
+   - current: the green pill of what's happening now (the stage being played, the open tab, a won
+     map, a winners code)
+   - osu: the magenta of everything that leads into osu! (the login, a room's id)
+   - live: the red dot of a match being played now
    - team red/blue: osu! multiplayer sides; the structure of every head-to-head (purple/green on the
      public site, osu!'s red/blue on the referee page)
-   - the tournament's own colours (purple, cyan, green, navy, red): consumed through roles only
    - status: success / warning / danger / info, never decoration */
 :root {
   color-scheme: dark;
 
-  /* surfaces, darkest to lightest */
-  --color-bg: #171e23; /* the banner's slate */
-  --color-surface-sunken: #11171b;
-  --color-surface: #1d262c;
-  --color-surface-raised: #26323a;
-  --color-hover: rgba(207, 236, 242, 0.06);
-  --color-border: #2c3a41;
-  --color-border-strong: #40535c;
+  /* surfaces, darkest to lightest. The ground is the designers' grain, whose mean is lacivert. */
+  --color-bg: #181f24;
+  --color-surface-sunken: #06131d;
+  --color-surface: #081b2b; /* a row's or panel's capsule */
+  --color-surface-raised: #062538; /* a navy pill, a raised control */
+  --color-hover: rgba(199, 255, 249, 0.07);
+  --color-border: rgba(199, 255, 249, 0.14);
+  --color-border-strong: rgba(199, 255, 249, 0.3);
 
   /* text */
-  --color-text: #e9eef0;
-  --color-text-muted: #a0b1b8;
-  --color-text-subtle: #8a9da4;
+  --color-text: #ffffff;
+  --color-text-muted: #b5c4c9;
+  --color-text-subtle: #8fa3ab;
+
+  /* frost: the designs' titles and the long rules under them, ending in a snowflake */
+  --color-frost: #c7fff9;
+  --color-frost-soft: rgba(199, 255, 249, 0.12);
 
   /* brand */
-  --color-primary: #a3dae4; /* frost: the glow around the 112 crystal */
-  --color-primary-hover: #c3e8ee;
-  --color-on-primary: #0e171b; /* slate ink: frost is a light fill */
-  --color-primary-soft: rgba(163, 218, 228, 0.13);
+  --color-primary: #0095ff;
+  --color-primary-hover: #33aaff;
+  --color-on-primary: #ffffff;
+  --color-primary-soft: rgba(0, 149, 255, 0.18);
+  --color-current: #6fb51f;
+  --color-current-hover: #82c932;
+  --color-on-current: #ffffff;
+  --color-current-soft: rgba(111, 181, 31, 0.2);
+  --color-osu: #ea00ff;
+  --color-osu-hover: #f03dff;
+  --color-on-osu: #ffffff;
+  --color-live: #ff0037;
+  /* "Canlı" set as words on the dark ground: the live red a step lighter, so it reads */
+  --color-live-ink: #ff4d6d;
+  --color-live-soft: rgba(255, 0, 55, 0.16);
+  /* an inactive pill: an upcoming stage, a closed tab (the designs' grey, a step darker so white
+     text holds on it) */
+  --color-pill: #858d90;
+  --color-on-pill: #ffffff;
+  /* a pool map's origin tag: mapped for the tournament, or taken from the osu! catalogue as it is */
+  --color-map-custom: #b9d9cf;
+  --color-map-original: #d8c25a;
+  /* who runs and shows a match: the referee's whistle, the streamer's headset */
+  --color-referee: #ff4c00;
+  --color-streamer: #6a0087;
   --color-discord: #5865f2;
   --color-discord-hover: #4752c4;
   --color-on-discord: #ffffff;
 
   /* status */
-  --color-success: #5fd38d;
-  --color-warning: #e8b84a;
-  --color-danger: #f3877e;
-  --color-danger-soft: rgba(243, 135, 126, 0.12);
-  --color-now: #d93036; /* the calendar's current-time line */
+  --color-success: #8fd14f;
+  --color-warning: #ffdb38;
+  --color-danger: #ff4d6d;
+  --color-danger-fill: #ff0037; /* a decline or leave pill, the bell with news */
+  --color-danger-soft: rgba(255, 0, 55, 0.14);
+  --color-now: #ff0037; /* the calendar's current-time line */
   --color-on-now: #ffffff;
-  --color-info-soft: rgba(88, 101, 242, 0.18);
+  --color-info-soft: rgba(88, 101, 242, 0.2);
   --color-info: #aab2ff;
 
-  --color-focus: #cdeef4;
+  --color-focus: #c7fff9;
 
   /* the top bar on the admin pages, tinted so it's clear which side of the site you're on */
-  --color-admin-surface: #1f2438;
+  --color-admin-surface: #121a33;
   --color-admin-border: #3b4470;
 
-  /* the tournament's own colours, beside the banner's palette. Use them through the role tokens
-     below, not directly. */
+  /* the tournament's own colours. Use them through the role tokens below, not directly. */
   --color-purple: #f3c7ff;
   --color-cyan: #c7fff9;
   --color-green: #c7ffce;
@@ -69,18 +98,18 @@
      team 2 ("red", slots 3-4) purple. The names keep osu!'s sides; the referee page sets them back
      to osu!'s colours (.osu-team-colors, below) so a referee never has to translate. */
   --color-team-blue: var(--color-green);
-  --color-team-blue-soft: rgba(199, 255, 206, 0.14);
+  --color-team-blue-soft: rgba(199, 255, 206, 0.16);
   --color-team-red: var(--color-purple);
-  --color-team-red-soft: rgba(243, 199, 255, 0.14);
+  --color-team-red-soft: rgba(243, 199, 255, 0.16);
 
-  /* match codes by side of the bracket: winners (W12) cyan, losers (L7) red */
-  --color-code-winners: var(--color-cyan);
-  --color-code-losers: var(--color-red);
+  /* match codes by side of the bracket, as pills: winners (W12) green, losers (L7) red */
+  --color-code-winners: var(--color-current);
+  --color-code-losers: #e0244b;
+  --color-on-code: #ffffff;
 
-  /* a match's state on its status chip (StatusChip): lacivert for waiting on its time (a recessed
-     well, since navy sits on the ground), kırmızı for a time that has come without a room, yeşil for
-     done. Live stays frost, the one accent. */
-  --color-state-waiting: var(--color-navy);
+  /* a match's state on its status chip (StatusChip): lacivert for waiting on its time, kırmızı for
+     a time that has come without a room, yeşil for done, the live red while it's played. */
+  --color-state-waiting: var(--color-surface-raised);
   --color-state-due: var(--color-red);
   --color-state-done: var(--color-green);
 
@@ -89,35 +118,53 @@
   --color-draft-team: var(--color-cyan);
   --color-draft-opponent: var(--color-red);
 
+  /* the tournament's phases on the landing calendar, in play order (lib/schedule.ts): registration,
+     screening, the qualifier, then each bracket stage */
+  --phase-1: #e7b3f5;
+  --phase-2: #9fe3d9;
+  --phase-3: #b4ecb0;
+  --phase-4: #6fb51f;
+  --phase-5: #1f8fe8;
+  --phase-6: #ead23a;
+  --phase-7: #ff6a1f;
+  --phase-8: #e3133f;
+  --phase-9: #d618f0;
+  --phase-10: #8f9ff7;
+  --on-phase: #0c1e2b;
+
   /* outlines text drawn over user images, which can be any colour */
   --color-text-outline: #000000;
 
   /* darkens what's behind a layer drawn over it, e.g. a team card behind its matches */
-  --color-scrim: rgba(8, 13, 16, 0.72);
-  --color-scrim-control: rgba(8, 13, 16, 0.72);
+  --color-scrim: rgba(6, 14, 22, 0.74);
+  --color-scrim-control: rgba(6, 14, 22, 0.74);
 
-  /* the banner's atmosphere on the page ground: faint gear linework in two corners and a film of
-     grain. Both sit behind the content; surfaces stay clean. */
-  --color-linework: #2a383f;
-  --grain-opacity: 0.07;
-  /* the crystal's glow, for things that are lit: the live dot, the current stage */
-  --glow: 0 0 10px rgba(163, 218, 228, 0.55);
+  /* a glossy pill's light: a white sheen over its top half */
+  --gloss: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.34),
+    rgba(255, 255, 255, 0.06) 52%,
+    rgba(0, 0, 0, 0.06)
+  );
+  /* the glow of lit things: the live dot, the current stage */
+  --glow: 0 0 10px rgba(199, 255, 249, 0.5);
+  --glow-live: 0 0 8px rgba(255, 0, 55, 0.75);
 
-  /* rules: the fixture-sheet grouping. A heavy rule opens a section, a hairline separates rows.
-     Prefer these over boxing content in bordered cards. */
-  --rule-heavy: 3px solid var(--color-text);
+  /* rules: a section opens on a long frost rule (SectionHead); rows part on hairlines */
+  --rule-heavy: 3.75px solid var(--color-frost);
   --rule: 1px solid var(--color-border);
 
   /* type (faces in fonts.css), by role, not by size
-     display: Hecate Display, for titles (every heading), stage names, team names, player names, map
-       names, bracket match codes (W12, L3) and the top bar's links and buttons, plus team
-       monograms. A name inside a sentence stays with the
-       sentence's face. One weight, so nothing is told apart by weight in it.
-     sans: Arial, for everything else: body text, controls, labels, map details
+     display: Hecate Display. Its italic sets every title (page and section heads, panel titles);
+       its regular the calendar's days. Nothing else.
+     sans: Arial, bold for names (teams, players, maps, stages), the top bar and controls, regular
+       for sentences and map details
      figure: Arial Narrow, for numbers and codes: scores, times, countdowns, clocks, values, counts
-       and ids (tabular digits; Arial's own digits are all one width)
+       and ids (tabular digits)
      wide: Arial, for the broadcast overlay's numbers and codes (Arial has no extended width) */
   --font-display: "Hecate Display", Didot, Georgia, serif;
+  /* names and the panels' own titles: bold Arial at any weight (fonts.css) */
+  --font-name: "Arial Name", Arial, sans-serif;
   --font-sans: "Arial UI", Arial, sans-serif;
   --font-figure: "Arial Narrow UI", "Arial UI", Arial, sans-serif;
   --font-wide: "Arial UI", Arial, sans-serif;
@@ -133,6 +180,8 @@
   --text-3xl: 40px;
   /* page titles and the big figures under them (the team value) */
   --text-title: 44px;
+  /* the italic page title at the start of a section rule ("Kurallar", "Maçlar") */
+  --text-page: clamp(34px, 3vw, 44px);
   --text-hero: clamp(44px, 7.4vw, 88px);
 
   /* spacing (dense scale) */
@@ -147,9 +196,11 @@
   --radius-sm: 6px;
   --radius-md: 8px;
   --radius-lg: 12px;
+  /* the designs' big panels (the match page's columns, the pick'em standings) */
+  --radius-xl: 28px;
   --radius-full: 999px;
 
-  --shadow-popover: 0 10px 28px rgba(0, 0, 0, 0.5);
+  --shadow-popover: 0 12px 32px rgba(0, 0, 0, 0.55);
   --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.35);
 
   --duration-fast: 150ms;
@@ -172,7 +223,7 @@
   --control-height-sm: 30px;
   --icon-button-size: 32px;
 
-  --content-width: 1440px;
+  --content-width: 1840px;
 }
 
 @media (max-width: 560px) {

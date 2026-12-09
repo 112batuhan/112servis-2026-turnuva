@@ -17,28 +17,18 @@ import { fetchPublicQualifiers } from "../../api/matches";
 import type { Invite, PlayerResult, PublicQualifiers, Team, TeamStatus } from "../../api/types";
 import { useSignedInUser } from "../../auth/AuthContext";
 import { canPlay } from "../../auth/roles";
-import { Countdown } from "../../components/Countdown";
 import { DiscordMark } from "../../components/DiscordMark";
-import { DiscordMention } from "../../components/DiscordMention";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { LocalTimeNote } from "../../components/LocalTimeNote";
 import { Icon } from "../../components/Icon";
 import { MatchReschedules } from "../../components/MatchReschedules";
-import { PlayerChip } from "../../components/PlayerChip";
-import { LobbyStatus } from "../../components/LobbyCard";
-import { MatchPageLink } from "../../components/MatchPageLink";
-import { RoomLinks } from "../../components/RoomLinks";
-import { TeamCard } from "../../components/TeamCard";
+import { InlineEdit } from "../../components/InlineEdit";
+import { LobbyCapsule } from "../../components/LobbyCapsule";
+import { SectionHead } from "../../components/SectionHead";
 import { TeamMatches } from "../../components/TeamMatches";
-import { isLobbyLive } from "../../lib/bracket";
+import { TeamPlate } from "../../components/TeamPlate";
 import { ELIGIBILITY_LABELS, eligibilityBadgeClass } from "../../lib/eligibility";
-import {
-  BANNER_MAX_BYTES,
-  formatMatchTime,
-  formatRank,
-  formatTeamValue,
-  TEAM_NAME_MAX,
-} from "../../lib/format";
+import { BANNER_MAX_BYTES, formatRank, formatTeamValue, TEAM_NAME_MAX } from "../../lib/format";
 import { usePageTitle } from "../../lib/usePageTitle";
 import "./TeamPage.css";
 
@@ -108,25 +98,45 @@ export function TeamPage() {
   const staffOnly = isStaff && status !== null && !status.team;
 
   return (
-    <div className="page page-narrow team-page">
-      <div className="page-header">
-        <h1>Takımım</h1>
-        {status?.team && <LocalTimeNote subject="saatler" />}
-      </div>
+    <div className="page team-page">
+      <SectionHead
+        level="page"
+        title="Takımım"
+        aside={
+          status?.team &&
+          !frozen &&
+          !banned && (
+            <button
+              type="button"
+              className="pill pill-sm pill-danger"
+              disabled={busy}
+              onClick={() => {
+                if (
+                  window.confirm(
+                    "Takımını dağıtmak istiyor musun? Sen ve takım arkadaşın yeniden takımsız kalırsınız.",
+                  )
+                ) {
+                  run(disbandMyTeam);
+                }
+              }}
+            >
+              Takımı Dağıt
+            </button>
+          )
+        }
+      />
       <ErrorAlert message={error} onDismiss={() => setError(null)} />
       {!status && !error && <p className="status">Yükleniyor…</p>}
 
       {staffOnly && (
-        <section className="panel">
-          <p className="status">
-            Yetkililer (hostlar, map pooler'lar ve hakemler) turnuvayı yönettiği için takıma
-            katılamaz. Yayıncılar oynayabilir.
-          </p>
-        </section>
+        <p className="team-note">
+          Yetkililer (hostlar, map pooler'lar ve hakemler) turnuvayı yönettiği için takıma
+          katılamaz. Yayıncılar oynayabilir.
+        </p>
       )}
 
       {status && !staffOnly && (
-        <>
+        <div className="team-body">
           {user.ban && (
             <div className="alert alert-error team-ban-notice" role="status">
               <Icon name="ban" size={20} />
@@ -144,143 +154,103 @@ export function TeamPage() {
           )}
           <RankSummary status={status} />
           {frozen && (
-            <section className="panel">
-              <p className="status">
-                Hostlar takımları dondurdu, artık takım kurulamaz veya değiştirilemez.
-              </p>
-            </section>
+            <p className="team-note">
+              Hostlar takımları dondurdu, artık takım kurulamaz veya değiştirilemez.
+            </p>
           )}
           {!user.discord && !status.team && !frozen && !banned && (
-            <section className="panel team-discord-notice">
-              <p>Davet göndermek ve kabul etmek için Discord hesabını bağla.</p>
-              <Link to="/discord" className="btn btn-discord btn-sm">
+            <p className="team-note team-discord-notice">
+              Davet göndermek ve kabul etmek için Discord hesabını bağla.
+              <Link to="/discord" className="pill pill-sm team-discord-link">
                 <DiscordMark />
-                Discord bağla
+                Discord Bağla
               </Link>
-            </section>
+            </p>
           )}
 
           {status.team ? (
             <>
-              <section className="panel" aria-label="Takımın">
-                {status.team.rank_warning && (
-                  <p className="alert alert-error team-rank-warning" role="status">
-                    {status.team.rank_warning === "over_limit"
-                      ? `Rank güncellemesinden sonra takımın değeri ${formatTeamValue(status.team.team_value)} oldu ve ${formatTeamValue(status.limit)} limitini aşıyor.`
-                      : "Takımdan birinin artık rank'ı yok (restrict ya da ban olabilir), bu yüzden takım limite göre kontrol edilemiyor."}{" "}
-                    Hostlar bilgilendirildi.
-                  </p>
-                )}
-                <LeftDiscordNotice team={status.team} left={status.left_discord} myId={user.id} />
-                <MyTeam
-                  team={status.team}
-                  readOnly={frozen || banned}
-                  busy={busy}
-                  run={run}
-                  onError={setError}
-                />
-                <QualifierInfo teamId={status.team.id} canJoin={!banned} onError={setError} />
-              </section>
-              <section className="panel">
-                <h2>Maçlar</h2>
-                <TeamMatches key={matchesVersion} teamId={status.team.id} timeNote={false} />
-              </section>
-              <MatchReschedules
-                onRescheduled={() => setMatchesVersion((v) => v + 1)}
+              {status.team.rank_warning && (
+                <p className="alert alert-error team-rank-warning" role="status">
+                  {status.team.rank_warning === "over_limit"
+                    ? `Rank güncellemesinden sonra takımın değeri ${formatTeamValue(status.team.team_value)} oldu ve ${formatTeamValue(status.limit)} limitini aşıyor.`
+                    : "Takımdan birinin artık rank'ı yok (restrict ya da ban olabilir), bu yüzden takım limite göre kontrol edilemiyor."}{" "}
+                  Hostlar bilgilendirildi.
+                </p>
+              )}
+              <LeftDiscordNotice team={status.team} left={status.left_discord} myId={user.id} />
+              <MyTeam
+                team={status.team}
+                readOnly={frozen || banned}
+                busy={busy}
+                run={run}
                 onError={setError}
               />
+              <QualifierInfo teamId={status.team.id} canJoin={!banned} onError={setError} />
+              <section className="team-section" aria-labelledby="team-matches">
+                <SectionHead level="sub" id="team-matches" title="Maçlar" />
+                <div className="team-section-body">
+                  <TeamMatches key={matchesVersion} teamId={status.team.id} timeNote={false} />
+                  <LocalTimeNote subject="saatler" />
+                </div>
+              </section>
+              <section className="team-section team-reschedules" aria-label="Maç saatini değiştir">
+                <SectionHead level="sub" title="Maç Saatini Değiştir" />
+                <div className="team-section-body">
+                  <MatchReschedules
+                    onRescheduled={() => setMatchesVersion((v) => v + 1)}
+                    onError={setError}
+                  />
+                </div>
+              </section>
             </>
           ) : (
             <>
-              <InviteList
-                title="Sana gelen davetler"
-                empty="Henüz kimse seni davet etmedi."
-                invites={status.received}
-                actions={(invite) => (
-                  <>
-                    <button
-                      type="button"
-                      className="btn btn-primary btn-sm"
-                      disabled={busy || !canForm || invite.eligibility !== "eligible"}
-                      title={
-                        !user.discord
-                          ? "Kabul etmek için Discord hesabını bağla"
-                          : invite.eligibility !== "eligible"
-                            ? `Bu takım kurulamaz: ${ELIGIBILITY_LABELS[invite.eligibility].toLocaleLowerCase("tr-TR")}`
-                            : undefined
-                      }
-                      onClick={() => run(() => acceptInvite(invite.id))}
-                    >
-                      Kabul et
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-secondary btn-sm"
-                      disabled={busy}
-                      onClick={() => run(() => deleteInvite(invite.id))}
-                    >
-                      Reddet
-                    </button>
-                  </>
-                )}
-              />
-              <InviteList
-                title="Gönderdiğin davetler"
-                empty="Henüz kimseyi davet etmedin."
-                invites={status.sent}
-                actions={(invite) => (
-                  <button
-                    type="button"
-                    className="btn btn-secondary btn-sm"
-                    disabled={busy}
-                    onClick={() => run(() => deleteInvite(invite.id))}
-                  >
-                    İptal et
-                  </button>
-                )}
-              />
-
               {!frozen && !banned && (
-                <section className="panel">
-                  <h2>Takım arkadaşı bul</h2>
-                  <label className="team-name-field">
-                    <span>Takım adı</span>
+                <section className="team-section" aria-labelledby="team-invite">
+                  <SectionHead id="team-invite" title="Davet et" />
+                  <div className="team-invite-form">
+                    <label className="team-name-field">
+                      <span className="team-name-label">Takım Adı</span>
+                      <input
+                        className="input team-pill-input"
+                        placeholder="Takım Adı"
+                        maxLength={TEAM_NAME_MAX}
+                        value={teamName}
+                        onChange={(e) => setTeamName(e.target.value)}
+                      />
+                    </label>
                     <input
-                      className="input"
-                      placeholder="Takımına bir ad ver"
-                      maxLength={TEAM_NAME_MAX}
-                      value={teamName}
-                      onChange={(e) => setTeamName(e.target.value)}
+                      className="input team-pill-input team-search"
+                      type="search"
+                      placeholder="osu! kullanıcı adıyla ara"
+                      aria-label="Oyuncu ara"
+                      value={query}
+                      onChange={(e) => setQuery(e.target.value)}
                     />
-                  </label>
-                  <p className="muted team-name-hint">
-                    Her davetle birlikte gönderilir. Takım kurulduktan sonra ikiniz de
+                  </div>
+                  <p className="team-name-hint">
+                    Takım adı her davetle birlikte gönderilir. Takım kurulduktan sonra ikiniz de
                     değiştirebilirsiniz.
                   </p>
-                  <input
-                    className="input team-search"
-                    type="search"
-                    placeholder="osu! kullanıcı adıyla ara"
-                    aria-label="Oyuncu ara"
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                  />
                   {results?.length === 0 && <p className="status">Oyuncu bulunamadı.</p>}
                   {results && results.length > 0 && (
-                    <ul className="team-rows">
+                    <InviteRows>
                       {results.map((p) => (
-                        <li key={p.id} className="team-row">
-                          <PlayerChip player={p} />
-                          <RowMeta eligibility={p.eligibility} teamValue={p.team_value} />
-                          <div className="team-row-actions">
-                            {p.invite_received ? (
-                              <span className="badge">Seni davet etti</span>
+                        <InviteRow
+                          key={p.id}
+                          player={p}
+                          eligibility={p.eligibility}
+                          teamValue={p.team_value}
+                          actions={
+                            p.invite_received ? (
+                              <span className="pill pill-sm pill-navy">Seni davet etti</span>
                             ) : p.invite_sent ? (
-                              <span className="badge">Davet gönderildi</span>
+                              <span className="pill pill-sm pill-navy">Davet gönderildi</span>
                             ) : (
                               <button
                                 type="button"
-                                className="btn btn-primary btn-sm"
+                                className="pill pill-primary team-invite-button"
                                 disabled={
                                   busy ||
                                   !canForm ||
@@ -292,17 +262,69 @@ export function TeamPage() {
                               >
                                 Davet et
                               </button>
-                            )}
-                          </div>
-                        </li>
+                            )
+                          }
+                        />
                       ))}
-                    </ul>
+                    </InviteRows>
                   )}
                 </section>
               )}
+              <InviteList
+                title="Gelen Davetler"
+                empty="Henüz kimse seni davet etmedi."
+                invites={status.received}
+                actions={(invite) => (
+                  <>
+                    <button
+                      type="button"
+                      className="pill pill-danger team-round"
+                      disabled={busy}
+                      aria-label="Reddet"
+                      title="Reddet"
+                      onClick={() => run(() => deleteInvite(invite.id))}
+                    >
+                      <Icon name="close" size={18} />
+                    </button>
+                    <button
+                      type="button"
+                      className="pill pill-current team-round"
+                      disabled={busy || !canForm || invite.eligibility !== "eligible"}
+                      aria-label="Kabul et"
+                      title={
+                        !user.discord
+                          ? "Kabul etmek için Discord hesabını bağla"
+                          : invite.eligibility !== "eligible"
+                            ? `Bu takım kurulamaz: ${ELIGIBILITY_LABELS[invite.eligibility].toLocaleLowerCase("tr-TR")}`
+                            : "Kabul et"
+                      }
+                      onClick={() => run(() => acceptInvite(invite.id))}
+                    >
+                      <Icon name="checkBold" size={18} />
+                    </button>
+                  </>
+                )}
+              />
+              <InviteList
+                title="Gönderilen Davetler"
+                empty="Henüz kimseyi davet etmedin."
+                invites={status.sent}
+                actions={(invite) => (
+                  <button
+                    type="button"
+                    className="pill pill-danger team-round"
+                    disabled={busy}
+                    aria-label="Daveti iptal et"
+                    title="Daveti iptal et"
+                    onClick={() => run(() => deleteInvite(invite.id))}
+                  >
+                    <Icon name="close" size={18} />
+                  </button>
+                )}
+              />
             </>
           )}
-        </>
+        </div>
       )}
     </div>
   );
@@ -319,7 +341,7 @@ interface MyTeamProps {
 
 function MyTeam({ team, readOnly, busy, run, onError }: MyTeamProps) {
   const fileInput = useRef<HTMLInputElement>(null);
-  if (readOnly) return <TeamCard team={team} showMatches={false} showValue={false} />;
+  if (readOnly) return <TeamPlate team={team} size="lg" value={<TeamValueLine team={team} />} />;
 
   function upload(file: File | undefined) {
     if (!file) return;
@@ -331,68 +353,65 @@ function MyTeam({ team, readOnly, busy, run, onError }: MyTeamProps) {
   }
 
   return (
-    <>
-      <TeamCard
+    <div className="my-team">
+      <TeamPlate
         team={team}
-        showMatches={false}
-        showValue={false}
-        onRename={(name) => run(() => renameMyTeam(name))}
-        actions={
-          <>
-            <input
-              ref={fileInput}
-              type="file"
-              accept="image/png,image/jpeg,image/gif,image/webp"
-              hidden
-              onChange={(e) => {
-                upload(e.target.files?.[0]);
-                e.target.value = "";
-              }}
-            />
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
-              disabled={busy}
-              onClick={() => fileInput.current?.click()}
-            >
-              {team.banner_url ? "Banner'ı değiştir" : "Banner ekle"}
-            </button>
-            {team.banner_url && (
-              <button
-                type="button"
-                className="btn btn-secondary btn-sm"
-                disabled={busy}
-                onClick={() => run(removeMyBanner)}
-              >
-                Banner'ı kaldır
-              </button>
-            )}
-            <button
-              type="button"
-              className="btn btn-danger btn-sm"
-              disabled={busy}
-              onClick={() => {
-                if (
-                  window.confirm(
-                    "Takımını dağıtmak istiyor musun? Sen ve takım arkadaşın yeniden takımsız kalırsınız.",
-                  )
-                ) {
-                  run(disbandMyTeam);
-                }
-              }}
-            >
-              Dağıt
-            </button>
-          </>
+        size="lg"
+        value={<TeamValueLine team={team} />}
+        name={
+          <InlineEdit
+            value={team.name}
+            onSave={(name) => run(() => renameMyTeam(name))}
+            label="Takımı yeniden adlandır"
+            maxLength={TEAM_NAME_MAX}
+          />
         }
-      />
-      <p className="muted team-name-hint">
+      >
+        <span className="my-team-banner-actions">
+          <input
+            ref={fileInput}
+            type="file"
+            accept="image/png,image/jpeg,image/gif,image/webp"
+            hidden
+            onChange={(e) => {
+              upload(e.target.files?.[0]);
+              e.target.value = "";
+            }}
+          />
+          <button
+            type="button"
+            className="pill pill-sm my-team-upload"
+            disabled={busy}
+            onClick={() => fileInput.current?.click()}
+            title="PNG, JPEG, GIF veya WebP, en fazla 2 MB; 3:1 oranında kırpılır"
+          >
+            <Icon name="upload" size={14} />
+            {team.banner_url ? "Banner'ı değiştir" : "Banner ekle"}
+          </button>
+          {team.banner_url && (
+            <button
+              type="button"
+              className="pill pill-sm pill-navy"
+              disabled={busy}
+              onClick={() => run(removeMyBanner)}
+            >
+              Kaldır
+            </button>
+          )}
+        </span>
+      </TeamPlate>
+      <p className="team-name-hint my-team-hint">
         Banner en fazla 2 MB boyutunda PNG, JPEG, GIF veya WebP olmalı; 3:1 oranında kırpılır.
         Hareketli GIF'ler hareketli kalır (en fazla 300 kare); hareketli WebP'nin yalnızca ilk
         karesi kullanılır.
       </p>
-    </>
+    </div>
   );
+}
+
+/** The plate's value pill on /team: the team's value only; the meter above carries the limit. */
+function TeamValueLine({ team }: { team: Team }) {
+  return <>{formatTeamValue(team.team_value)}</>;
 }
 
 interface QualifierInfoProps {
@@ -427,39 +446,17 @@ function QualifierInfo({ teamId, canJoin, onError }: QualifierInfoProps) {
   if (lobby.concluded_at) return null;
 
   return (
-    <div className="team-qualifier">
-      <div className="team-qualifier-text">
-        <span className="team-qualifier-label">Eleme lobisi</span>
-        <span>
-          <Link to="/qualifiers" className="team-qualifier-lobby">
-            Lobi {lobby.name}
-          </Link>{" "}
-          · {formatMatchTime(lobby.starts_at)}
-        </span>
-        <span className="muted">
-          Hakem:{" "}
-          {lobby.referee ? (
-            <>
-              {lobby.referee.username} <DiscordMention player={lobby.referee} fallback="" />
-            </>
-          ) : (
-            "henüz yok"
-          )}
-        </span>
+    <section className="team-section" aria-label="Eleme lobin">
+      <SectionHead level="sub" title="Qualifier Lobin" />
+      <div className="team-section-body">
+        <LobbyCapsule
+          lobby={lobby}
+          capacity={qualifiers.capacity}
+          myTeamId={teamId}
+          onStart={load}
+        />
       </div>
-      <div className="team-qualifier-links">
-        <MatchPageLink matchId={lobby.id} live={isLobbyLive(lobby)} variant="text" />
-        <RoomLinks rooms={lobby.rooms} />
-      </div>
-      {lobby.open ? (
-        <div className="team-qualifier-countdown">
-          <span className="team-qualifier-label">Başlamasına</span>
-          <Countdown to={lobby.starts_at} className="team-qualifier-time" onElapsed={load} />
-        </div>
-      ) : (
-        <LobbyStatus lobby={lobby} full={false} />
-      )}
-    </div>
+    </section>
   );
 }
 
@@ -472,16 +469,13 @@ function RankSummary({ status }: { status: TeamStatus }) {
   if (status.team && value !== null) {
     const over = value > status.limit;
     return (
-      <section className="team-limit" aria-label="Takım değeri">
-        <p className="team-limit-figures">
-          <span className="team-limit-label">Takım değeri</span>
-          <span className={over ? "team-limit-value num is-over" : "team-limit-value num"}>
-            {formatTeamValue(value)}
-          </span>
-          <span className="team-limit-max num">/ {formatTeamValue(status.limit)}</span>
+      <section className={over ? "team-limit is-over" : "team-limit"} aria-label="Takım değeri">
+        <p className="pill team-limit-figures num">
+          <span className="sr-only">Takım değeri </span>
+          {formatTeamValue(value)} / {formatTeamValue(status.limit)}
         </p>
         <div
-          className={over ? "team-limit-meter is-over" : "team-limit-meter"}
+          className="team-limit-meter"
           role="meter"
           aria-label="Takım değerinin limite oranı"
           aria-valuemin={0}
@@ -495,41 +489,76 @@ function RankSummary({ status }: { status: TeamStatus }) {
   }
 
   return (
-    <section className="team-limit" aria-label="Takım değeri limiti">
+    <section className="team-limit-intro" aria-label="Takım değeri limiti">
       {status.global_rank && status.min_partner_rank ? (
         <>
-          <p className="team-limit-figures">
-            <span className="team-limit-label">Takım arkadaşın en iyi</span>
-            <span className="team-limit-value num">{formatRank(status.min_partner_rank)}</span>
+          <p className="team-limit-line">
+            Takım arkadaşının olabileceği en yüksek rank{" "}
+            <strong className="team-limit-rank num">{formatRank(status.min_partner_rank)}</strong>
           </p>
-          <p className="muted team-limit-note">
+          <p className="team-limit-note">
             Rank'ın {formatRank(status.global_rank)}. İkinizin takım değeri{" "}
-            {formatTeamValue(status.limit)} limitini aşmamalı, bu yüzden takım arkadaşının rank'ı{" "}
-            {formatRank(status.min_partner_rank)} ya da daha geride olmalı.
+            {formatTeamValue(status.limit)} limitini aşmamalı.
           </p>
         </>
       ) : (
-        <p>Global rank'ın olmadığı için takım kuramazsın.</p>
+        <p className="team-limit-line">Global rank'ın olmadığı için takım kuramazsın.</p>
       )}
     </section>
   );
 }
 
-interface RowMetaProps {
+/** The invite rows' frame: a frost rule with "İkinizin Takım Değeri" over the value column. */
+function InviteRows({ children }: { children: ReactNode }) {
+  return (
+    <div className="invite-rows">
+      <div className="invite-rows-head" aria-hidden="true">
+        <span className="pill pill-navy">İkinizin Takım Değeri</span>
+      </div>
+      <ul>{children}</ul>
+    </div>
+  );
+}
+
+interface InviteRowProps {
+  player: PlayerResult | Invite["player"];
   eligibility: Invite["eligibility"];
   teamValue: number | null;
   teamName?: string;
+  actions: ReactNode;
 }
 
-function RowMeta({ eligibility, teamValue, teamName }: RowMetaProps) {
+/** One player to team up with: the sparkle, their avatar in its pill frame, name and rank, the
+ *  invite's team name, what the two of you would be worth, and the round actions. */
+function InviteRow({ player, eligibility, teamValue, teamName, actions }: InviteRowProps) {
   return (
-    <div className="team-row-meta">
-      {teamName && <span className="team-row-team">{teamName}</span>}
-      <span className={eligibilityBadgeClass(eligibility)}>{ELIGIBILITY_LABELS[eligibility]}</span>
-      <span className="muted" title="İkinizin takım değeri">
-        {formatTeamValue(teamValue)}
+    <li className="invite-row">
+      <span className="invite-row-mark" aria-hidden="true" />
+      <a
+        className="invite-row-player"
+        href={`https://osu.ppy.sh/users/${player.osu_id}`}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <span className="invite-row-avatar">
+          {player.avatar_url && <img src={player.avatar_url} alt="" loading="lazy" />}
+        </span>
+        <span className="invite-row-name">{player.username}</span>
+        <span className="invite-row-rank num">({formatRank(player.global_rank)})</span>
+      </a>
+      <span className="invite-row-team">
+        {teamName && <span className="pill pill-navy">{teamName}</span>}
       </span>
-    </div>
+      <span className="invite-row-value">
+        <span className="num">{formatTeamValue(teamValue)}</span>
+        {eligibility !== "eligible" && (
+          <span className={eligibilityBadgeClass(eligibility)}>
+            {ELIGIBILITY_LABELS[eligibility]}
+          </span>
+        )}
+      </span>
+      <span className="invite-row-actions">{actions}</span>
+    </li>
   );
 }
 
@@ -542,27 +571,32 @@ interface InviteListProps {
 
 function InviteList({ title, empty, invites, actions }: InviteListProps) {
   return (
-    <section className="panel">
-      <h2>
-        {title} {invites.length > 0 && <span className="badge">{invites.length}</span>}
-      </h2>
-      {invites.length === 0 ? (
-        <p className="status">{empty}</p>
-      ) : (
-        <ul className="team-rows">
-          {invites.map((invite) => (
-            <li key={invite.id} className="team-row">
-              <PlayerChip player={invite.player} />
-              <RowMeta
+    <section className="team-section">
+      <SectionHead
+        level="sub"
+        title={title}
+        lead={
+          invites.length > 0 && <span className="pill pill-sm pill-navy num">{invites.length}</span>
+        }
+      />
+      <div className="team-section-body">
+        {invites.length === 0 ? (
+          <p className="status">{empty}</p>
+        ) : (
+          <InviteRows>
+            {invites.map((invite) => (
+              <InviteRow
+                key={invite.id}
+                player={invite.player}
                 eligibility={invite.eligibility}
                 teamValue={invite.team_value}
                 teamName={invite.team_name}
+                actions={actions(invite)}
               />
-              <div className="team-row-actions">{actions(invite)}</div>
-            </li>
-          ))}
-        </ul>
-      )}
+            ))}
+          </InviteRows>
+        )}
+      </div>
     </section>
   );
 }

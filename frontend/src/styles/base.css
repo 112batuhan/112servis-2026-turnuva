@@ -9,7 +9,7 @@ html {
 }
 
 html {
-  scrollbar-color: var(--color-border-strong) var(--color-bg);
+  scrollbar-color: var(--color-border-strong) var(--color-surface-sunken);
 }
 
 body {
@@ -23,34 +23,9 @@ body {
   caret-color: var(--color-primary);
 }
 
-/* The banner's atmosphere on the ground, behind everything: gear linework in the top-left and
-   bottom-right corners (a mask, so it takes its colour from the token), and a film of grain. */
-body::before,
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-}
-
-body::before {
-  background: var(--color-linework);
-  mask:
-    url("../assets/gear-tl.svg") left top / min(52vw, 560px) auto no-repeat,
-    url("../assets/gear-br.svg") right bottom / min(60vw, 640px) auto no-repeat;
-}
-
-/* Grey noise in overlay averages out, so the grain never lifts the slate off the banner's own. */
-body::after {
-  opacity: var(--grain-opacity);
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
 ::selection {
-  background: var(--color-primary);
-  color: var(--color-on-primary);
+  background: var(--color-frost);
+  color: var(--color-surface);
 }
 
 h1,
@@ -61,13 +36,22 @@ h3 {
   text-wrap: balance;
 }
 
-/* Headings are set in the display face, like the headlines of a fixture sheet. */
-h1,
-h2,
-h3 {
+/* A page's title is the designs' italic Hecate in frost (with its rule, .page-header or SectionHead);
+   so is a section's, through SectionHead. Every other head (a panel's, a card's) is a name: bold
+   Arial in the text's ink. */
+h1 {
   font-family: var(--font-display);
+  font-style: italic;
   font-weight: 400;
   line-height: 1;
+  color: var(--color-frost);
+}
+
+h2,
+h3 {
+  font-family: var(--font-name);
+  font-weight: 700;
+  line-height: 1.1;
 }
 
 h1 {

@@ -1,12 +1,20 @@
 /* A pool map's label on its category's colour: the colour as a rule under the figure. */
+/* A map's slot (NM1) as the designs' glossy pill in its category's colour. */
 .stat-map-label {
-  display: inline-block;
-  padding-bottom: 2px;
-  border-bottom: 3px solid var(--category, var(--color-border-strong));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 52px;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: var(--radius-full);
+  background: var(--gloss), var(--category, var(--color-pill));
+  color: var(--color-text);
   font-family: var(--font-figure);
-  font-size: var(--text-lg);
-  font-weight: 800;
-  line-height: 1.05;
+  font-size: var(--text-md);
+  font-weight: 700;
+  line-height: 1;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.3);
   white-space: nowrap;
 }
 
@@ -52,7 +60,7 @@
   text-decoration: none;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-family: var(--font-display);
+  font-family: var(--font-name);
 }
 
 .stat-who-name:hover {
@@ -87,7 +95,7 @@
   align-items: center;
   gap: var(--space-2);
   color: var(--color-text-muted);
-  font-family: var(--font-display);
+  font-family: var(--font-name);
   font-size: var(--text-md);
   font-weight: 400;
   text-decoration: none;

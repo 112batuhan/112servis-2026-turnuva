@@ -270,6 +270,26 @@ FROM (VALUES ('Qualifiers', 'Q'), ('Round of 32', 'RO32'), ('Round of 16', 'RO16
     AS v (name, abbreviation)
 WHERE s.name = v.name AND s.abbreviation IS NULL;
 
+-- The tournament's calendar (the landing page's calendar, the top bar's phase strip):
+-- each seeded stage's days around today, matching when its matches are played, and
+-- registration and screening before them. A reused stage or a setting keeps days a host
+-- gave it.
+UPDATE stages s
+SET starts_on = current_date + v.starts, ends_on = current_date + v.ends
+FROM (VALUES ('Qualifiers', -10, -8), ('Round of 32', -7, -5), ('Round of 16', -4, -2),
+             ('Quarterfinals', -1, 1), ('Semifinals', 2, 3), ('Finals', 4, 5),
+             ('Grand Final', 6, 7))
+    AS v (name, starts, ends)
+WHERE s.name = v.name AND s.starts_on IS NULL AND s.ends_on IS NULL;
+
+UPDATE app_settings
+SET registration_starts_on = current_date - 40, registration_ends_on = current_date - 15
+WHERE registration_starts_on IS NULL AND registration_ends_on IS NULL;
+
+UPDATE app_settings
+SET screening_starts_on = current_date - 14, screening_ends_on = current_date - 11
+WHERE screening_starts_on IS NULL AND screening_ends_on IS NULL;
+
 -- Map pools for the seeded stages, from real ranked maps: for each stage and mod, the
 -- most played map whose star rating fits that stage's band (rising from 5.0* in the
 -- qualifiers to 5.9* in the grand final, with HR, DT and TB picked lower or higher to

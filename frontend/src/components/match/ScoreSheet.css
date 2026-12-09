@@ -49,7 +49,7 @@
 }
 
 .sheet-title {
-  font-family: var(--font-display);
+  font-family: var(--font-name);
   font-size: var(--text-xl);
   font-weight: 400;
   line-height: 1;
@@ -96,7 +96,7 @@
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-family: var(--font-display);
+  font-family: var(--font-name);
 }
 
 .sheet-team-figure {
@@ -182,7 +182,7 @@
 }
 
 .sheet-standing-title {
-  font-family: var(--font-display);
+  font-family: var(--font-name);
   font-size: var(--text-xl);
   font-weight: 400;
   line-height: 1;
@@ -287,13 +287,13 @@
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-family: var(--font-display);
+  font-family: var(--font-name);
 }
 
 .sheet-map-version {
   color: var(--color-text-muted);
   font-weight: 400;
-  font-family: var(--font-display);
+  font-family: var(--font-name);
 }
 
 .sheet-sub {
@@ -441,7 +441,7 @@
   color: var(--color-text-muted);
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-family: var(--font-display);
+  font-family: var(--font-name);
   font-size: var(--text-md);
 }
 

@@ -9,13 +9,14 @@ import { canPlay } from "../../auth/roles";
 import { Countdown } from "../../components/Countdown";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { LocalTimeNote } from "../../components/LocalTimeNote";
-import { LobbyCard } from "../../components/LobbyCard";
+import { Icon } from "../../components/Icon";
+import { LobbyCapsule } from "../../components/LobbyCapsule";
 import { formatMatchTime } from "../../lib/format";
 import { usePageTitle } from "../../lib/usePageTitle";
 import "./QualifiersPage.css";
 
 export function QualifiersPage() {
-  usePageTitle("Elemeler");
+  usePageTitle("Qualifier");
   const { user } = useAuth();
   const [data, setData] = useState<PublicQualifiers | null>(null);
   const { busy, error, setError, run } = useAction(() => reload());
@@ -36,28 +37,41 @@ export function QualifiersPage() {
   function lobbyActions(lobby: Lobby) {
     if (!myTeamId) return undefined;
     if (lobby === myLobby) {
+      // The check says the team is in; on hover it turns into leaving.
       return lobby.open ? (
         <button
           type="button"
-          className="btn btn-secondary btn-sm"
+          className="pill lobby-join is-mine"
           disabled={busy}
+          aria-label="Takımın bu lobide: lobiden ayrıl"
+          title="Lobiden ayrıl"
           onClick={() => run(leaveLobby)}
         >
-          Lobiden ayrıl
+          <Icon name="checkBold" size={20} className="lobby-join-check" />
+          <Icon name="close" size={20} className="lobby-join-leave" />
         </button>
-      ) : undefined;
+      ) : (
+        <span
+          className="pill lobby-join is-mine"
+          aria-label="Takımın bu lobide"
+          title="Takımın bu lobide"
+        >
+          <Icon name="checkBold" size={20} />
+        </span>
+      );
     }
     if (!canMove || !lobby.open) return undefined;
     const full = lobby.teams.length >= data!.capacity;
     return (
       <button
         type="button"
-        className="btn btn-primary btn-sm"
+        className="pill lobby-join"
         disabled={busy || full}
-        title={full ? "Bu lobi dolu" : undefined}
+        aria-label={myLobby ? "Bu lobiye geç" : "Bu lobiye katıl"}
+        title={full ? "Bu lobi dolu" : myLobby ? "Bu lobiye geç" : "Bu lobiye katıl"}
         onClick={() => run(() => joinLobby(lobby.id))}
       >
-        {myLobby ? "Bu lobiye geç" : "Bu lobiye katıl"}
+        <Icon name="plus" size={22} />
       </button>
     );
   }
@@ -65,8 +79,7 @@ export function QualifiersPage() {
   return (
     <div className="page qualifiers-page">
       <div className="page-header">
-        <h1>Elemeler</h1>
-        {lobbies && <span className="badge">{lobbies.length} lobi</span>}
+        <h1>Qualifier Lobileri</h1>
         {data?.pool_stage_id && (
           <div className="page-header-aside">
             <Link to={`/mappool?stage=${data.pool_stage_id}`} className="btn btn-secondary btn-sm">
@@ -109,15 +122,15 @@ export function QualifiersPage() {
 
       {lobbies?.length === 0 && <p className="status">Henüz eleme lobisi açılmadı.</p>}
       {lobbies && lobbies.length > 0 && (
-        <div className="lobby-grid">
+        <div className="lobby-capsule-grid-wrap">
           {lobbies.map((lobby) => (
-            <LobbyCard
+            <LobbyCapsule
               key={lobby.id}
               lobby={lobby}
               capacity={data!.capacity}
-              highlight={lobby === myLobby}
+              myTeamId={myTeamId}
               onStart={() => reload().catch((e) => setError(errorMessage(e)))}
-              actions={lobbyActions(lobby)}
+              action={lobbyActions(lobby)}
             />
           ))}
         </div>

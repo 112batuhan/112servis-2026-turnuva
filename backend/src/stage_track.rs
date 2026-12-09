@@ -12,7 +12,12 @@
 use serde::Serialize;
 use uuid::Uuid;
 
-use crate::db::stages::{PublicStageRow, TournamentProgress};
+use time::Date;
+
+use crate::{
+    db::stages::{PublicStageRow, TournamentProgress},
+    schedule::opt_day,
+};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "lowercase")]
@@ -32,6 +37,11 @@ pub struct PublicStage {
     pub published: bool,
     pub is_qualifier: bool,
     pub best_of: Option<i32>,
+    // The days it's played (crate::schedule); null: not set.
+    #[serde(with = "opt_day")]
+    pub starts_on: Option<Date>,
+    #[serde(with = "opt_day")]
+    pub ends_on: Option<Date>,
     // Its matches with a saved map (the qualifier's: its lobbies).
     pub played: i64,
     // Its matches being played now: with a room, not concluded.
@@ -72,6 +82,8 @@ pub fn track(rows: Vec<PublicStageRow>, progress: &TournamentProgress) -> Vec<Pu
                 published: r.published,
                 is_qualifier: r.is_qualifier,
                 best_of: r.best_of,
+                starts_on: r.starts_on,
+                ends_on: r.ends_on,
                 played: r.played,
                 live: r.live,
                 state,
@@ -92,6 +104,8 @@ mod tests {
             published: true,
             is_qualifier: qualifier,
             best_of: None,
+            starts_on: None,
+            ends_on: None,
             played: 0,
             live: 0,
             matches,

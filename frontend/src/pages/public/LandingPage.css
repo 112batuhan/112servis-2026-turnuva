@@ -1,314 +1,244 @@
 .landing {
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
+  gap: var(--space-7);
+  padding-top: var(--space-2);
 }
 
-/* The headline: the banner and, beside it on wide screens (under it on narrow ones), the wordmark,
-   the facts and the actions. The banner's ground is the page's slate, so its edges are feathered
-   away and the artwork sits in the page rather than in a frame. */
-.landing-head {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  padding-bottom: var(--space-5);
-  border-bottom: var(--rule-heavy);
-}
-
-.landing-hero {
+/* The designers' wordmark, centred under the trophy. */
+.landing-wordmark {
   position: relative;
-  margin: calc(-1 * var(--space-5)) 0 calc(-1 * var(--space-3));
+  align-self: center;
+  width: min(600px, 86vw);
+  margin: 0;
+  line-height: 0;
 }
 
-/* Over the snowflake's centre, where its strokes cross. The image is centred in the figure and
-   fills its height, so these percentages are the image's: the crest's here, the banner's below. */
-.landing-hero-link {
-  position: absolute;
-  top: 52.1%;
-  left: 50%;
-  width: 72px;
-  height: 72px;
-  transform: translate(-50%, -50%);
-  cursor: default;
-}
-
-.landing-hero img {
+.landing-wordmark img {
   display: block;
-  width: auto;
-  max-width: 100%;
+  width: 100%;
   height: auto;
-  max-height: clamp(160px, 28svh, 260px);
-  margin: 0 auto;
-  /* The crest's centre is lighter than the page, so it fades out in an ellipse rather than at
-     its crop edges. Mask colours only carry alpha. */
-  mask: radial-gradient(closest-side, #000 62%, transparent);
+  filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.45));
 }
 
-@media (min-width: 1200px) {
-  .landing-head {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 680px);
-    align-items: end;
-    gap: var(--space-5);
-  }
-
-  .landing-hero {
-    grid-column: 2;
-    grid-row: 1;
-    margin: calc(-1 * var(--space-6)) calc(-1 * var(--space-4)) calc(-1 * var(--space-4)) 0;
-  }
-
-  .landing-hero img {
-    width: 100%;
-    max-height: none;
-    mask:
-      linear-gradient(to right, transparent, #000 14%, #000 86%, transparent),
-      linear-gradient(to bottom, transparent, #000 12%, #000 82%, transparent);
-    mask-composite: intersect;
-  }
-
-  .landing-hero-link {
-    top: 56.3%;
-  }
-
-  .landing-title-block {
-    grid-column: 1;
-    grid-row: 1;
-    padding-bottom: var(--space-2);
-  }
+/* The hand-drawn 112 over the title is a link no one can see. */
+.landing-door {
+  position: absolute;
+  top: 0;
+  left: 36%;
+  width: 30%;
+  height: 48%;
 }
 
-.landing-title-block {
+/* The tournament in a sentence, beside its buttons and links. */
+.landing-intro {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-5);
+}
+
+.landing-intro-mark {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  min-width: 0;
+  align-items: center;
+  gap: 10px;
+  color: var(--color-frost);
 }
 
-.landing-title-block .landing-actions {
-  margin-top: var(--space-3);
+/* the mark's dot and short rule, as the designs lead the line */
+.landing-intro-mark::after {
+  content: "";
+  width: 72px;
+  height: 6px;
+  background:
+    radial-gradient(circle, var(--color-frost) 2px, transparent 2.6px) left center / 6px 6px
+      no-repeat,
+    linear-gradient(var(--color-frost), var(--color-frost)) right center / 56px 3.75px no-repeat;
+  border-radius: var(--radius-full);
 }
 
-/* For signed-out visitors: why to sign in, set right over the button it leads to. It sits closer
-   to the buttons than to the facts above, so the two read as one call. */
-.landing-title-block .landing-invite {
-  max-width: 72ch;
-  margin-top: var(--space-3);
-  color: var(--color-text-muted);
-  font-size: var(--text-base);
-  text-wrap: pretty;
-}
-
-.landing-invite strong {
+.landing-intro-text {
+  max-width: 76ch;
   color: var(--color-text);
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.landing-title-block .landing-invite + .landing-actions {
-  margin-top: calc(-1 * var(--space-1));
-}
-
-/* The wordmark in the display face at its biggest. */
-.landing-title {
-  font-size: var(--text-hero);
-  font-weight: 400;
-  line-height: 0.95;
-}
-
-/* The banner's line, set as type in the display face's italic under the wordmark. */
-.landing-tagline {
-  color: var(--color-text-muted);
-  font-family: var(--font-display);
-  font-size: var(--text-xl);
+  font-size: clamp(16px, 1.05vw, 20px);
   font-style: italic;
-  font-weight: 400;
-  line-height: 1.2;
-}
-
-.landing-year {
-  color: var(--color-primary);
-}
-
-.landing-lead {
-  max-width: 72ch;
-  color: var(--color-text-muted);
-  font-size: var(--text-lg);
-  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  text-wrap: pretty;
 }
 
 .landing-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-3);
-}
-
-/* The stages in play order (StageTabs, display only), drawn up to the headline; the page's gap spaces it below. */
-.landing > .stage-bar {
-  margin: calc(-1 * var(--space-3)) 0 0;
-}
-
-/* The signed-in player's team and next match. */
-.my-team-strip {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
+  justify-content: flex-end;
   gap: var(--space-4);
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-md);
-  background: var(--color-primary-soft);
-  color: var(--color-text);
-  text-decoration: none;
-  transition: background-color var(--duration-fast) var(--ease-out);
 }
 
-.my-team-strip:hover,
-.my-team-strip:focus-visible {
-  background: color-mix(in srgb, var(--color-primary) 22%, transparent);
+/* KAYIT OL: the big frost button, its lettering the designers', snowflakes falling off its end,
+   over their soft glow. */
+.landing-signup,
+.landing-staff {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.55),
+      rgba(255, 255, 255, 0.08) 55%,
+      rgba(0, 0, 0, 0.05)
+    ),
+    var(--color-frost);
+  box-shadow:
+    inset 0 -3px 0 rgba(12, 30, 43, 0.25),
+    inset 0 0 0 3px color-mix(in srgb, var(--color-frost) 60%, var(--color-pill));
+  isolation: isolate;
+  transition:
+    transform var(--duration-normal) var(--ease-out),
+    filter var(--duration-fast) ease;
 }
 
-.my-team .landing-section-head {
-  border-bottom-color: var(--color-primary);
+.landing-signup {
+  width: 340px;
+  height: 58px;
 }
 
-.my-team-label {
-  color: var(--color-primary);
-  font-family: var(--font-display);
-  font-size: var(--text-lg);
-  font-weight: 400;
-  white-space: nowrap;
+.landing-signup::before,
+.landing-staff::before {
+  content: "";
+  position: absolute;
+  inset: -10px -8px -16px;
+  z-index: -1;
+  background: url("../../assets/glow/pill-lg.png") center / 100% 100% no-repeat;
+  pointer-events: none;
 }
 
-.my-team-main {
-  min-width: 0;
-  font-size: var(--text-md);
+.landing-staff::before {
+  background-image: url("../../assets/glow/pill-md.png");
 }
 
-.my-team-go {
-  color: var(--color-text);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+.landing-signup img {
+  height: 46px;
+  width: auto;
 }
 
-.landing-board {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-7);
+.landing-staff {
+  width: 184px;
+  height: 38px;
 }
 
-.landing-section-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding-bottom: var(--space-2);
-  border-bottom: var(--rule-heavy);
+.landing-staff img {
+  height: 30px;
+  width: auto;
 }
 
-.landing-section-head h2 {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--space-1) var(--space-3);
-  font-size: var(--text-3xl);
+.landing-signup:hover,
+.landing-staff:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.landing-signup:active,
+.landing-staff:active {
+  transform: translateY(1px);
+}
+
+/* Three snowflakes drift off the button's lower edge. */
+.landing-signup-flakes {
+  position: absolute;
+  right: 28px;
+  bottom: -14px;
+  width: 92px;
+  height: 30px;
+  background: var(--color-text);
+  mask:
+    url("../../assets/sparkle.svg") 0 60% / 18px 18px no-repeat,
+    url("../../assets/ornament.svg") 36px 100% / 26px 26px no-repeat,
+    url("../../assets/ornament.svg") 70px 70% / 22px 22px no-repeat;
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.6));
+  pointer-events: none;
+}
+
+.landing-social {
+  display: grid;
+  place-items: center;
+  color: var(--color-frost);
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.landing-social:hover {
+  transform: translateY(-2px);
+}
+
+.landing-section .section-head {
+  margin-bottom: var(--space-6);
+}
+
+/* The match lists sit in from the section's start, as in the designs. */
+.landing-list {
+  padding-left: clamp(0px, 14vw, 300px);
+  padding-right: clamp(0px, 6vw, 120px);
 }
 
 .landing-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   color: var(--color-text-muted);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.landing-more:hover {
-  color: var(--color-text);
-}
-
-.lobby-lines {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.landing-empty {
-  padding: var(--space-4) 0;
-  color: var(--color-text-muted);
-}
-
-.lobby-line {
-  display: grid;
-  grid-template-columns: 6rem minmax(0, 1fr) 4rem 10rem;
-  align-items: baseline;
-  gap: var(--space-4);
-  padding: var(--space-3) var(--space-2);
-  border-bottom: var(--rule);
-  color: var(--color-text);
+  font-size: var(--text-md);
+  font-weight: 700;
   text-decoration: none;
 }
 
-.lobby-line:hover,
-.lobby-line:focus-visible {
-  background: var(--color-hover);
+.landing-more:hover {
+  color: var(--color-frost);
 }
 
-.lobby-line-name {
-  font-family: var(--font-display);
-  font-size: var(--text-xl);
-  font-weight: 400;
-}
-
-.lobby-line-time {
-  font-size: var(--text-md);
-}
-
-.lobby-line-fill {
-  font-size: var(--text-xl);
-  text-align: right;
-}
-
-.lobby-line-left {
+.landing-empty {
   color: var(--color-text-muted);
-  font-size: var(--text-sm);
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-}
-
-@media (max-width: 720px) {
-  .landing {
-    gap: var(--space-5);
-  }
-
-  .landing-section-head h2 {
-    font-size: var(--text-2xl);
-  }
-
-  .my-team-strip {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: var(--space-1) var(--space-3);
-  }
-
-  .my-team-main {
-    grid-column: 1 / -1;
-    grid-row: 2;
-  }
-
-  .lobby-line {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    gap: var(--space-1) var(--space-3);
-  }
-
-  .lobby-line-left {
-    grid-column: 2 / -1;
-    text-align: left;
-  }
-}
-
-.my-team h2 .my-team-label {
-  font-size: inherit;
 }
 
 .landing-time-note {
   margin-top: var(--space-3);
+}
+
+@media (max-width: 1400px) {
+  .landing-intro {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .landing-actions {
+    grid-column: 1 / -1;
+    justify-content: center;
+  }
+
+  .landing-list {
+    padding-left: clamp(0px, 6vw, 120px);
+    padding-right: clamp(0px, 4vw, 80px);
+  }
+}
+
+@media (max-width: 720px) {
+  .landing {
+    gap: var(--space-6);
+  }
+
+  .landing-intro {
+    grid-template-columns: 1fr;
+  }
+
+  .landing-intro-mark {
+    display: none;
+  }
+
+  .landing-signup {
+    width: min(340px, 100%);
+  }
+
+  .landing-list {
+    padding: 0;
+  }
 }

@@ -132,7 +132,7 @@
 
 .apps-name {
   overflow: hidden;
-  font-family: var(--font-display);
+  font-family: var(--font-name);
   font-size: var(--text-lg);
   text-decoration: none;
   text-overflow: ellipsis;
@@ -195,7 +195,7 @@
 }
 
 .apps-role-name {
-  font-family: var(--font-display);
+  font-family: var(--font-name);
   font-size: var(--text-xl);
   line-height: 1;
 }
@@ -217,7 +217,7 @@
 
 .apps-team {
   overflow: hidden;
-  font-family: var(--font-display);
+  font-family: var(--font-name);
   font-size: var(--text-base);
   text-overflow: ellipsis;
   white-space: nowrap;

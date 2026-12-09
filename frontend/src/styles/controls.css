@@ -247,3 +247,102 @@
   border: 1px dashed var(--color-border-strong);
   background: none;
 }
+
+/* The designs' glossy pill: a rounded capsule of colour with a sheen over its top half. It carries
+   state everywhere on the public pages: a stage, a tab, a match code, a room's id. The colour comes
+   from --pill (a role token) and the text is white unless the variant says otherwise. */
+.pill {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  height: 24px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-full);
+  /* --pill and --pill-ink are left unset here, so whichever rule sets them wins, whatever order the
+     stylesheets load in */
+  background: var(--gloss), var(--pill, var(--color-pill));
+  box-shadow:
+    inset 0 -1px 0 rgba(0, 0, 0, 0.18),
+    0 2px 6px rgba(0, 0, 0, 0.28);
+  color: var(--pill-ink, var(--color-on-pill));
+  font-family: var(--font-sans);
+  font-size: var(--text-md);
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
+  transition:
+    filter var(--duration-fast) ease,
+    transform var(--duration-fast) var(--ease-out);
+}
+
+a.pill:hover,
+button.pill:hover:not(:disabled) {
+  filter: brightness(1.12);
+}
+
+a.pill:active,
+button.pill:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.pill-sm {
+  height: 20px;
+  padding: 0 8px;
+  font-size: var(--text-sm);
+}
+
+.pill-lg {
+  height: 32px;
+  padding: 0 var(--space-4);
+  font-size: var(--text-lg);
+}
+
+.pill-current {
+  --pill: var(--color-current);
+}
+
+.pill-primary {
+  --pill: var(--color-primary);
+}
+
+.pill-osu {
+  --pill: var(--color-osu);
+}
+
+.pill-navy {
+  --pill: var(--color-surface-raised);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+  text-shadow: none;
+}
+
+.pill-danger {
+  --pill: var(--color-danger-fill);
+}
+
+.pill-frost {
+  --pill: var(--color-frost);
+  --pill-ink: var(--color-surface);
+  text-shadow: none;
+}
+
+/* The top bar's active link and the selected tab: a frosted pill, the designs' green-grey glass. */
+.pill-glass {
+  --pill: color-mix(in srgb, var(--color-frost) 42%, var(--color-pill));
+}
+
+/* A match code (W12 green, L7 red), as a pill everywhere a match is named. */
+.pill-code {
+  --pill: var(--color-code-winners);
+  min-width: 2.6em;
+  font-family: var(--font-figure);
+  font-variant-numeric: tabular-nums;
+}
+
+.pill-code.is-losers {
+  --pill: var(--color-code-losers);
+}

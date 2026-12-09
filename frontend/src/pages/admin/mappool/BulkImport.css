@@ -134,7 +134,7 @@
 .bulk-line-title {
   min-width: 0;
   overflow: hidden;
-  font-family: var(--font-display);
+  font-family: var(--font-name);
   font-size: var(--text-base);
   text-overflow: ellipsis;
   white-space: nowrap;

@@ -1,9 +1,9 @@
-/* osu! BBCode read like the rest of the sheet: headings open with a heavy rule, numbered rules sit
-   on hairlines with their numbers in the figure face, and line breaks stay where the author put
-   them. */
+/* osu! BBCode read in the designs' manner: a heading is a sub-section head (the snowflake, the
+   italic frost title and a thin frost rule), list items lead with the designers' sparkle or their
+   number in frost, and line breaks stay where the author put them. */
 .bbcode {
-  max-width: 72ch;
-  font-size: var(--text-base);
+  max-width: 84ch;
+  font-size: clamp(16px, 1vw, 19px);
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
@@ -15,7 +15,7 @@
 }
 
 .bbcode a:hover {
-  color: var(--color-primary);
+  color: var(--color-frost);
   text-decoration-color: currentColor;
 }
 
@@ -24,13 +24,41 @@
 }
 
 .bbcode-heading {
-  /* Clears the sticky top bar when a contents link jumps here. */
-  scroll-margin-top: 96px;
-  margin: var(--space-7) 0 var(--space-3);
-  padding-top: var(--space-3);
-  border-top: var(--rule-heavy);
-  font-size: var(--text-2xl);
+  scroll-margin-top: var(--space-5);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-7) 0 var(--space-4);
+  color: var(--color-frost);
+  font-family: var(--font-display);
+  font-size: clamp(22px, 1.6vw, 28px);
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.1;
+  text-align: left;
   text-wrap: balance;
+}
+
+.bbcode-heading::before {
+  content: "";
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  background: var(--color-frost);
+  mask: url("../assets/ornament.svg") center / contain no-repeat;
+}
+
+/* the dot and the thin rule that run on to the column's end */
+.bbcode-heading::after {
+  content: "";
+  flex: 1 1 40px;
+  min-width: 40px;
+  height: 6px;
+  background:
+    radial-gradient(circle, var(--color-frost) 1.4px, transparent 2px) left center / 6px 6px
+      no-repeat,
+    linear-gradient(var(--color-frost), var(--color-frost)) right center / calc(100% - 22px) 1.875px
+      no-repeat;
 }
 
 .bbcode > .bbcode-heading:first-child {
@@ -60,12 +88,7 @@
 
 .bbcode-list > li {
   position: relative;
-  padding: var(--space-3) 0 var(--space-3) var(--space-6);
-  border-top: var(--rule);
-}
-
-.bbcode-list > li:last-child {
-  border-bottom: var(--rule);
+  padding: var(--space-2) 0 var(--space-2) var(--space-6);
 }
 
 /* A centred block keeps its own lines, but a list inside it still reads from the left. */
@@ -86,7 +109,7 @@ ol.bbcode-list > li {
 ol.bbcode-list > li::before {
   content: counter(bbcode-item);
   position: absolute;
-  top: var(--space-3);
+  top: var(--space-2);
   left: 0;
   width: var(--space-6);
   font-family: var(--font-figure);
@@ -95,16 +118,19 @@ ol.bbcode-list > li::before {
   font-variant-numeric: tabular-nums;
   line-height: 1.6rem;
   text-align: right;
+  color: var(--color-frost);
 }
 
+/* The designers' sparkle leads each item. */
 ul.bbcode-list > li::before {
   content: "";
   position: absolute;
-  top: calc(var(--space-3) + 0.8em - 3px);
-  left: var(--space-2);
-  width: 6px;
-  height: 6px;
-  background: var(--color-text-muted);
+  top: calc(var(--space-2) + 0.8em - 9px);
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  background: var(--color-frost);
+  mask: url("../assets/sparkle.svg") center / contain no-repeat;
 }
 
 /* A list inside a rule drops the rules and indents less. */

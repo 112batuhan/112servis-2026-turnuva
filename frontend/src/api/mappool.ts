@@ -1,5 +1,7 @@
 import { del, get, patch, post, put } from "./client";
 import type {
+  DateRange,
+  PrePhases,
   Category,
   ImportEntry,
   ImportResult,
@@ -40,6 +42,12 @@ export const setStageDraftOrder = (stageId: string, order: string | null) =>
   put<void>(`/api/stages/${stageId}/draft-order`, { draft_order: order });
 
 // ---- a stage's pool (everything under /api/mappool) ----
+/** The days the stage is played, for the tournament's calendar; host-only. */
+export const setStageDates = (stageId: string, dates: DateRange) =>
+  put<void>(`/api/stages/${stageId}/dates`, dates);
+/** The days of registration and screening; host-only. */
+export const setPrePhases = (phases: PrePhases) => put<void>("/api/schedule", phases);
+export const fetchSchedule = () => get<PrePhases>("/api/public/schedule");
 export const fetchStage = (id: string) => get<StageDetail>(`/api/mappool/stages/${id}`);
 export const setStagePublished = (id: string, published: boolean) =>
   put<Stage>(`/api/mappool/stages/${id}/published`, { published });
@@ -85,6 +93,9 @@ export const updateMapNote = (mapId: string, field: MapNoteField, value: string)
 export const recomputeMapStats = (mapId: string) =>
   post<PoolMap>(`/api/mappool/maps/${mapId}/stats`);
 export const deleteMap = (mapId: string) => del(`/api/mappool/maps/${mapId}`);
+/** Marks a map as mapped for the tournament (custom) or an original. */
+export const setMapCustom = (mapId: string, custom: boolean) =>
+  put<PoolMap>(`/api/mappool/maps/${mapId}/custom`, { custom });
 
 // ---- public (published stages only, no auth) ----
 export const fetchPublicStages = () => get<PublicStage[]>("/api/public/stages");

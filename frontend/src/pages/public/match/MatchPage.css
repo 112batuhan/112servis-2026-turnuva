@@ -33,13 +33,46 @@
   line-height: 1;
 }
 
-/* The code in its bracket side's colour, as in every list; the referee page keeps it in ink. */
-.match-code.is-winners {
-  color: var(--color-code-winners);
+/* The code as the designs' pill, in its bracket side's colour; the referee page keeps it in ink. */
+.match-header .referee-title {
+  font-family: var(--font-name);
+  font-style: normal;
+  color: var(--color-text);
+}
+
+.match-code {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 14px;
+  border-radius: var(--radius-full);
+  background: var(--gloss), var(--color-code-winners);
+  color: var(--color-on-code);
+  font-family: var(--font-figure);
+  font-size: var(--text-xl);
+  font-variant-numeric: tabular-nums;
+  vertical-align: middle;
 }
 
 .match-code.is-losers {
-  color: var(--color-code-losers);
+  background: var(--gloss), var(--color-code-losers);
+}
+
+/* The way back as a frosted glass pill led by a chevron. */
+.match-header .referee-back {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 12px;
+  border-radius: var(--radius-full);
+  background: var(--gloss), color-mix(in srgb, var(--color-green) 70%, var(--color-pill));
+  color: var(--color-surface);
+  font-size: var(--text-md);
+  text-decoration: none;
+}
+
+.match-header .referee-back:hover {
+  filter: brightness(1.08);
 }
 
 /* When, which pool, who referees and streams: labels muted, the values in ink, set apart by dots. */
@@ -80,9 +113,9 @@
   display: inline-flex;
   align-items: stretch;
   height: 40px;
-  border: 1px solid color-mix(in srgb, var(--color-primary) 45%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-live) 45%, transparent);
   border-radius: var(--radius-full);
-  background: var(--color-primary-soft);
+  background: var(--color-live-soft);
 }
 
 .match-onair > .live-mark {
@@ -90,7 +123,7 @@
 }
 
 .match-onair > .match-spectators {
-  border-left: 1px solid color-mix(in srgb, var(--color-primary) 30%, transparent);
+  border-left: 1px solid color-mix(in srgb, var(--color-live) 30%, transparent);
   border-radius: 0 var(--radius-full) var(--radius-full) 0;
 }
 
@@ -182,7 +215,7 @@
   align-items: baseline;
   gap: var(--space-1) var(--space-3);
   margin: 0;
-  font-family: var(--font-display);
+  font-family: var(--font-name);
   font-size: var(--text-xl);
   font-weight: 400;
   font-variant-numeric: tabular-nums;
@@ -200,4 +233,61 @@
   margin: 0;
   color: var(--color-text-muted);
   font-size: var(--text-sm);
+}
+
+/* The public match page opens like every page: "Maçlar", then the way back and the match's code. */
+.match-head {
+  margin-bottom: var(--space-3);
+}
+
+.match-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 26px;
+  padding: 0 12px 0 6px;
+  border-radius: var(--radius-full);
+  background: var(--gloss), color-mix(in srgb, var(--color-green) 70%, var(--color-pill));
+  color: var(--color-surface);
+  font-size: var(--text-md);
+  text-decoration: none;
+}
+
+.match-back:hover {
+  filter: brightness(1.08);
+}
+
+.match-head .match-code {
+  height: 26px;
+  font-size: var(--text-lg);
+}
+
+.match-code.is-lobby {
+  background: var(--gloss), var(--color-current);
+}
+
+.match-head-teams {
+  color: var(--color-text-muted);
+  font-family: var(--font-name);
+}
+
+.match-head .match-meta {
+  grid-area: auto;
+}
+
+.match-head .match-time-note {
+  grid-area: auto;
+}
+
+.match-head .match-done {
+  gap: 6px;
+}
+
+/* A finished match's teams as the teams page shows them, side by side. */
+.match-team-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  justify-items: center;
+  gap: var(--space-6) var(--space-4);
+  padding: var(--space-4) 0 var(--space-5);
 }

@@ -1,0 +1,53 @@
+/* One line that scrolls sideways when the phases don't fit, never wrapping. */
+.phase-strip {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 2px 2px 4px;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.phase-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.phase-strip > li {
+  font-weight: 400;
+}
+
+.phase-strip > .pill[data-state="current"] {
+  --pill: var(--color-current);
+}
+
+/* Behind the tournament: just the name, under a hairline in its ink. */
+.phase-strip-done {
+  flex-shrink: 0;
+  padding: 2px 8px 0;
+  border-top: 1px solid var(--color-text-muted);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+/* Narrower than a wide desktop the pills step down, so the whole track fits more often. */
+@media (max-width: 1600px) {
+  .phase-strip {
+    gap: 4px;
+  }
+
+  .phase-strip > .pill {
+    height: 18px;
+    padding: 0 6px;
+    font-size: var(--text-xs);
+  }
+
+  .phase-strip-done {
+    padding: 2px 5px 0;
+    font-size: var(--text-xs);
+  }
+}

@@ -13,6 +13,11 @@ ENV VITE_API_URL=$VITE_API_URL
 # Leave false for production; true bundles the dev account switcher.
 ARG DEV_LOGIN=false
 ENV DEV_LOGIN=$DEV_LOGIN
+# The tournament's links on the landing page; a button hides while its link is empty.
+ARG VITE_OSU_URL=""
+ARG VITE_DISCORD_URL=""
+ARG VITE_TWITCH_URL=""
+ENV VITE_OSU_URL=$VITE_OSU_URL VITE_DISCORD_URL=$VITE_DISCORD_URL VITE_TWITCH_URL=$VITE_TWITCH_URL
 RUN npm run build
 
 # ---- backend build ----

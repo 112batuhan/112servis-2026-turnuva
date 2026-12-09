@@ -4,20 +4,26 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-surface-raised) 88%, transparent),
+    color-mix(in srgb, var(--color-surface) 70%, transparent)
+  );
+  border: 0;
+  border-radius: var(--radius-xl);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.32);
   overflow: hidden;
 }
 
 .chat-tabs {
   display: flex;
   gap: var(--space-1);
-  padding: var(--space-2) var(--space-2) 0;
+  margin: 0 var(--space-4);
+  padding: var(--space-3) var(--space-1) 0;
   overflow-x: auto;
   /* The tabs sit a pixel over the rule below (their -1px margin): never a vertical scrollbar. */
   overflow-y: hidden;
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: var(--rule-heavy);
 }
 
 .chat-tabs-empty {
@@ -110,7 +116,7 @@
   font-weight: 600;
   color: var(--color-text-muted);
   white-space: nowrap;
-  font-family: var(--font-display);
+  font-family: var(--font-name);
   font-size: var(--text-md);
 }
 

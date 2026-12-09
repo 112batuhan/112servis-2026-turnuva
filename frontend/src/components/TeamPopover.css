@@ -7,12 +7,12 @@
   min-width: 0;
   max-width: 100%;
   cursor: pointer;
-  font-family: var(--font-display);
+  font-family: var(--font-name);
 }
 
 .team-popover-trigger:hover,
 .team-popover-trigger[aria-expanded="true"] {
-  color: var(--color-primary);
+  color: var(--color-frost);
   text-decoration: underline;
 }
 

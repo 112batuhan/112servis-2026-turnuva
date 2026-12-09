@@ -32,16 +32,16 @@
   padding: 0 10px;
 }
 
-/* Live, it's the frost way in: frost ink on the frost wash, the edge in frost. Never the filled
-   primary, which stays the view's one main action. */
+/* Live, it's the designs' live red: red ink on its wash, the edge in red. Never the filled primary,
+   which stays the view's one main action. */
 .match-page-link.is-text.is-live {
-  border-color: color-mix(in srgb, var(--color-primary) 50%, transparent);
-  background: var(--color-primary-soft);
-  color: var(--color-primary);
+  border-color: color-mix(in srgb, var(--color-live) 50%, transparent);
+  background: var(--color-live-soft);
+  color: var(--color-live-ink);
 }
 
 .match-page-link.is-text.is-live:hover {
-  border-color: var(--color-primary);
-  background: color-mix(in srgb, var(--color-primary) 20%, transparent);
-  color: var(--color-primary-hover);
+  border-color: var(--color-live);
+  background: color-mix(in srgb, var(--color-live) 24%, transparent);
+  color: var(--color-text);
 }

@@ -21,6 +21,8 @@ export interface MapCardEditor {
   onDelete: () => void;
   /** Resolves the map's stats from osu! again. */
   onRecompute: () => void;
+  /** Marks the map as mapped for the tournament (custom) or an original. */
+  onSetCustom: (custom: boolean) => void;
   moveTargets: MoveTargetGroup[];
 }
 
@@ -323,6 +325,27 @@ function EditorActions({ map, editor }: { map: PublicPoolMap; editor: MapCardEdi
 
   return (
     <>
+      {/* Custom or original: the map's tag on the public pool and the statistics. */}
+      <span className="map-origin" role="group" aria-label="Map'in kaynağı">
+        <button
+          type="button"
+          className="map-origin-option"
+          aria-pressed={!map.is_custom}
+          title="osu!'daki haliyle alınmış map"
+          onClick={() => map.is_custom && editor.onSetCustom(false)}
+        >
+          Original
+        </button>
+        <button
+          type="button"
+          className="map-origin-option"
+          aria-pressed={map.is_custom}
+          title="Turnuva için yapılmış map"
+          onClick={() => !map.is_custom && editor.onSetCustom(true)}
+        >
+          Custom
+        </button>
+      </span>
       <select
         className="select select-sm map-move"
         value=""

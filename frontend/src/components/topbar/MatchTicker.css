@@ -1,0 +1,52 @@
+.match-ticker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: var(--text-md);
+}
+
+.match-ticker-main {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.match-ticker-team {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 14ch;
+}
+
+.match-ticker-team.is-slot-1 {
+  color: var(--color-team-blue);
+}
+
+.match-ticker-team.is-slot-2 {
+  color: var(--color-team-red);
+}
+
+.match-ticker-main:hover .match-ticker-team {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* The score on its own dark pill, the crossed blades between the figures. */
+.match-ticker-score {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  font-weight: 700;
+}
+
+.match-ticker-vs {
+  color: var(--color-live);
+}

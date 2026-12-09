@@ -5,6 +5,7 @@ import { RequireAuth } from "./auth/RequireAuth";
 import { AuthNotice } from "./components/AuthNotice";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { MiniPlayer } from "./components/MiniPlayer";
+import { Backdrop } from "./components/Backdrop";
 import { NavBar } from "./components/NavBar";
 import { AdminIndexRedirect, AdminLayout } from "./pages/admin/AdminLayout";
 import { ArgPage } from "./pages/public/ArgPage";
@@ -104,6 +105,7 @@ export function App() {
 
   return (
     <div className={`app-shell ${track ? "has-player" : ""}`}>
+      <Backdrop />
       <NavBar />
       <AuthNotice />
       <main>

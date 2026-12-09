@@ -111,3 +111,17 @@
   descent-override: 23%;
   line-gap-override: 0%;
 }
+
+/* Names (teams, players, maps, stages) are always the designs' bold Arial, whatever weight a rule
+   asks for: one family that is Bold at every weight, so a name can't fall back to Regular. */
+@font-face {
+  font-family: "Arial Name";
+  src:
+    local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"),
+    local("LiberationSans-Bold"), local("Arimo Bold"), local("Arimo-Bold");
+  font-weight: 100 900;
+  font-style: normal;
+  ascent-override: 97%;
+  descent-override: 23%;
+  line-gap-override: 0%;
+}

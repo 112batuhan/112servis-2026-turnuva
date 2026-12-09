@@ -7,9 +7,9 @@
   position: relative;
   height: clamp(520px, 75vh, 1000px);
   overflow: hidden;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface-sunken);
+  border: 0;
+  border-radius: var(--radius-xl);
+  background: transparent;
   cursor: grab;
   touch-action: none;
   user-select: none;
@@ -41,10 +41,13 @@
   pointer-events: none;
 }
 
+/* The designs' frost connectors. */
 .bracket-line {
   fill: none;
-  stroke: var(--color-border-strong);
-  stroke-width: 2;
+  stroke: var(--color-frost);
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: 0.85;
   transition: stroke var(--duration-fast) ease;
 }
 
@@ -55,7 +58,7 @@
 }
 
 .bracket-line.is-active {
-  stroke: var(--color-primary);
+  stroke: var(--color-current);
   opacity: 1;
 }
 
@@ -98,12 +101,12 @@
 }
 
 .bracket-slot.is-mine .bm-card {
-  border-color: var(--color-success);
+  border-color: var(--color-current);
 }
 
 .bracket-slot.is-selected .bm-card {
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 1px var(--color-primary);
+  border-color: var(--color-frost);
+  box-shadow: 0 0 0 1px var(--color-frost);
 }
 
 /* Not found by the search. */

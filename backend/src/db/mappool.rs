@@ -69,6 +69,8 @@ pub struct PoolMap {
     pub cover_url: Option<String>,
     pub public_notes: String,
     pub editor_notes: String,
+    // Mapped for the tournament rather than an original from the osu! catalogue.
+    pub is_custom: bool,
 }
 
 // Public view of a pool map — the same, minus the editor notes.
@@ -98,6 +100,8 @@ pub struct PublicPoolMap {
     pub mode: String,
     pub cover_url: Option<String>,
     pub public_notes: String,
+    // Mapped for the tournament rather than an original from the osu! catalogue.
+    pub is_custom: bool,
 }
 
 // The mod-adjusted stats locked onto a map when it's added to the pool.
@@ -418,7 +422,7 @@ pub async fn get_pool_map(pool: &PgPool, id: Uuid) -> sqlx::Result<Option<PoolMa
                pm.mode, pm.cover_url,
                pm.star_rating, pm.bpm, pm.total_length, pm.cs, pm.ar, pm.od,
                pm.hr_star_rating, pm.hr_cs, pm.hr_ar, pm.hr_od,
-               pm.public_notes, pm.editor_notes
+               pm.public_notes, pm.editor_notes, pm.is_custom
         FROM pool_maps pm
         WHERE pm.id = $1
         "#,
@@ -438,7 +442,7 @@ pub async fn list_stage_maps(pool: &PgPool, stage_id: Uuid) -> sqlx::Result<Vec<
                pm.mode, pm.cover_url,
                pm.star_rating, pm.bpm, pm.total_length, pm.cs, pm.ar, pm.od,
                pm.hr_star_rating, pm.hr_cs, pm.hr_ar, pm.hr_od,
-               pm.public_notes, pm.editor_notes
+               pm.public_notes, pm.editor_notes, pm.is_custom
         FROM pool_maps pm
         WHERE pm.slot_id IS NULL OR pm.slot_id IN (
             SELECT s.id FROM category_slots s JOIN stage_categories c ON c.id = s.category_id
@@ -461,7 +465,7 @@ pub async fn list_public_maps(pool: &PgPool, stage_id: Uuid) -> sqlx::Result<Vec
                pm.mode, pm.cover_url,
                pm.star_rating, pm.bpm, pm.total_length, pm.cs, pm.ar, pm.od,
                pm.hr_star_rating, pm.hr_cs, pm.hr_ar, pm.hr_od,
-               pm.public_notes
+               pm.public_notes, pm.is_custom
         FROM pool_maps pm
         WHERE pm.slot_id IN (
             SELECT s.id FROM category_slots s JOIN stage_categories c ON c.id = s.category_id
@@ -490,6 +494,24 @@ pub async fn update_map_notes(
     get_pool_map(pool, id)
         .await?
         .ok_or(sqlx::Error::RowNotFound)
+}
+
+// Marks a map as mapped for the tournament (custom) or an original; None when there's no
+// such map.
+pub async fn set_map_custom(
+    pool: &PgPool,
+    id: Uuid,
+    custom: bool,
+) -> sqlx::Result<Option<PoolMap>> {
+    let result = sqlx::query("UPDATE pool_maps SET is_custom = $2 WHERE id = $1")
+        .bind(id)
+        .bind(custom)
+        .execute(pool)
+        .await?;
+    if result.rows_affected() == 0 {
+        return Ok(None);
+    }
+    get_pool_map(pool, id).await
 }
 
 // Assigns a map to a slot, or back to the generic pool (None). Since a slot holds at

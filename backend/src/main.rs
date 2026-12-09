@@ -22,6 +22,7 @@ mod rank_refresh;
 mod rate_limit;
 mod role;
 mod room_scores;
+mod schedule;
 mod secret;
 mod seeding;
 mod services;

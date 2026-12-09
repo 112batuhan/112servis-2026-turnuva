@@ -1,89 +1,129 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { API_URL } from "../../api/client";
+import { fetchTeamStatus } from "../../api/teams";
+import type { Team } from "../../api/types";
 import { useSignedInUser } from "../../auth/AuthContext";
 import { canPlay, isStaff, PLAYER_LABEL, ROLE_LABELS } from "../../auth/roles";
 import { DiscordMark } from "../../components/DiscordMark";
-import { formatRank } from "../../lib/format";
+import { Icon } from "../../components/Icon";
+import { SectionHead } from "../../components/SectionHead";
+import { formatRank, formatTeamValue } from "../../lib/format";
 import { usePageTitle } from "../../lib/usePageTitle";
+import wordmark from "../../assets/lettering/wordmark.svg";
 import "./ProfilePage.css";
 
+/**
+ * The signed-in account as the designs draw it: one wide capsule with the player on the left
+ * (avatar, name, country and rank), the tournament's trophy and their way to their matches in the
+ * middle, and their team on the right; their accounts and roles on tabs along its top.
+ */
 export function ProfilePage() {
   usePageTitle("Profil");
   const user = useSignedInUser();
+  const player = canPlay(user);
+  const [team, setTeam] = useState<Team | null>(null);
+
+  useEffect(() => {
+    if (!player) return;
+    fetchTeamStatus()
+      .then((s) => setTeam(s.team))
+      .catch(() => setTeam(null));
+  }, [player]);
+
+  const roles = user.roles.length === 0 ? [PLAYER_LABEL] : user.roles.map((r) => ROLE_LABELS[r]);
 
   return (
-    <div className="page page-narrow profile-page">
-      <div className="page-header profile-header">
-        {user.avatar_url && <img className="profile-avatar" src={user.avatar_url} alt="" />}
-        <h1>{user.username}</h1>
-        <div className="profile-roles">
-          {user.roles.length === 0 ? (
-            <span className="badge">{PLAYER_LABEL}</span>
+    <div className="page profile-page">
+      <SectionHead level="page" title="Profil" />
+      <article className="profile-card" aria-label={user.username}>
+        <div className="profile-tabs">
+          <a
+            className="profile-tab is-icon"
+            href={`https://osu.ppy.sh/users/${user.osu_id}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="osu! profilini aç"
+            title="osu! profilini aç"
+          >
+            <Icon name="osu" size={26} />
+          </a>
+          {user.discord ? (
+            <span className="profile-tab is-discord">
+              <DiscordMark />@{user.discord.username}
+            </span>
           ) : (
-            user.roles.map((r) => (
-              <span key={r} className="badge">
-                {ROLE_LABELS[r]}
+            <Link className="profile-tab is-discord is-missing" to="/discord">
+              <DiscordMark />
+              Discord bağla
+            </Link>
+          )}
+          <span className="profile-tab is-roles">{roles.join(" · ")}</span>
+        </div>
+
+        <div className="profile-player">
+          <span className="profile-avatar">
+            {user.avatar_url && <img src={user.avatar_url} alt="" />}
+          </span>
+          <div className="profile-player-text">
+            <h2 className="profile-name">{user.username}</h2>
+            <p className="profile-rank">
+              {user.country_code && (
+                <span className="pill profile-country" title="Ülke">
+                  {user.country_code}
+                </span>
+              )}
+              <span className="profile-rank-figure num" title="Global rank">
+                {formatRank(user.global_rank).replace("#", "")}
               </span>
-            ))
+              {user.country_rank && (
+                <span className="profile-country-rank num" title={`${user.country_code} rank`}>
+                  [{user.country_rank.toLocaleString("tr-TR")}]
+                </span>
+              )}
+            </p>
+          </div>
+        </div>
+
+        <div className="profile-centre">
+          <Icon name="trophy" size={40} className="profile-trophy" />
+          <img className="profile-wordmark" src={wordmark} alt="112'nin Son Kış Turnuvası" />
+          <Link className="pill pill-sm pill-primary profile-matches" to="/bracket">
+            Maçlarım
+          </Link>
+        </div>
+
+        <div className="profile-team">
+          {player && team ? (
+            <>
+              <Link to="/team" className="pill pill-sm pill-primary profile-team-link">
+                Takımım
+              </Link>
+              <div className="profile-team-line">
+                <span className="profile-team-name">{team.name}</span>
+                <span className="profile-team-banner">
+                  {team.banner_url && <img src={`${API_URL}${team.banner_url}`} alt="" />}
+                </span>
+              </div>
+              <span className="profile-team-value">
+                Takım değeri <span className="num">{formatTeamValue(team.team_value)}</span>
+              </span>
+            </>
+          ) : player ? (
+            <Link to="/team" className="profile-team-none">
+              Takımın yok
+              <span className="pill pill-sm pill-primary">Takım kur</span>
+            </Link>
+          ) : (
+            isStaff(user) && (
+              <Link to="/admin" className="profile-team-none">
+                Yönetim paneli
+                <Icon name="arrowRight" size={16} />
+              </Link>
+            )
           )}
         </div>
-      </div>
-
-      <dl className="profile-facts">
-        <div>
-          <dt>osu!</dt>
-          <dd>
-            <a
-              href={`https://osu.ppy.sh/users/${user.osu_id}`}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Profilini aç
-            </a>
-          </dd>
-        </div>
-        <div>
-          <dt>Global rank</dt>
-          <dd className="num">{formatRank(user.global_rank)}</dd>
-        </div>
-        {user.country_rank && user.country_code && (
-          <div>
-            <dt>{user.country_code} rank</dt>
-            <dd className="num">{formatRank(user.country_rank)}</dd>
-          </div>
-        )}
-        <div>
-          <dt>Discord</dt>
-          <dd>
-            {user.discord ? (
-              <>@{user.discord.username}</>
-            ) : (
-              <span className="profile-discord">
-                <span className="muted">Bağlı değil; takım kurmak için gerekli.</span>
-                <Link className="btn btn-discord btn-sm" to="/discord">
-                  <DiscordMark />
-                  Discord bağla
-                </Link>
-              </span>
-            )}
-          </dd>
-        </div>
-      </dl>
-
-      <div className="profile-links">
-        {canPlay(user) && (
-          <Link className="btn btn-secondary" to="/team">
-            Takımım
-          </Link>
-        )}
-        <Link className="btn btn-secondary" to="/bracket">
-          Maçlar
-        </Link>
-        {isStaff(user) && (
-          <Link className="btn btn-secondary" to="/admin">
-            Yönetim paneli
-          </Link>
-        )}
-      </div>
+      </article>
     </div>
   );
 }

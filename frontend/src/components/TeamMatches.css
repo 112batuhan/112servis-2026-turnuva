@@ -4,13 +4,16 @@
   gap: var(--space-5);
 }
 
+/* "Sıradaki Maç", "Maç Geçmişi": the designs' italic frost labels over their capsules. */
 .team-matches-heading {
   display: flex;
   align-items: baseline;
   gap: var(--space-2);
-  margin: 0 0 var(--space-1);
+  margin: 0 0 var(--space-2);
+  color: var(--color-frost);
   font-family: var(--font-display);
-  font-size: var(--text-lg);
+  font-size: var(--text-xl);
+  font-style: italic;
   font-weight: 400;
 }
 

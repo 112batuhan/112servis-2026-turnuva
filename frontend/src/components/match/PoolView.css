@@ -4,9 +4,14 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-surface-raised) 88%, transparent),
+    color-mix(in srgb, var(--color-surface) 70%, transparent)
+  );
+  border: 0;
+  border-radius: var(--radius-xl);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.32);
   overflow: hidden;
 }
 
@@ -14,8 +19,9 @@
   display: flex;
   align-items: baseline;
   gap: var(--space-2);
-  padding: var(--space-3) var(--space-4);
-  border-bottom: var(--rule);
+  margin: 0 var(--space-5);
+  padding: var(--space-4) var(--space-2) var(--space-2);
+  border-bottom: var(--rule-heavy);
   font-size: var(--text-xl);
 }
 
@@ -169,13 +175,13 @@
   font-weight: 600;
 }
 
-/* One map per row, the row itself the surface: pick it by clicking, mark it with the team buttons
-   at its end. A banned or picked map is edged in that team's colour. */
+/* One map per row as the designs' navy capsule: pick it by clicking, mark it with the team buttons
+   at its end. A banned or picked map takes that team's colour as a tint, never an outline. */
 .pool-entry {
   display: flex;
   align-items: center;
   border: 1px solid transparent;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-full);
   background: var(--color-surface-raised);
   transition:
     background-color var(--duration-fast) ease,
@@ -183,12 +189,11 @@
 }
 
 .pool-entry:hover {
-  border-color: var(--color-border-strong);
+  background: color-mix(in srgb, var(--color-surface-raised) 80%, var(--color-frost));
 }
 
 .pool-entry.is-current {
-  border-color: var(--color-primary);
-  background: var(--color-primary-soft);
+  background: color-mix(in srgb, var(--color-surface-raised) 72%, var(--color-frost));
 }
 
 .pool-entry.is-played:not(.is-current):not(.is-marked-red):not(.is-marked-blue) {
@@ -196,11 +201,11 @@
 }
 
 .pool-entry.is-marked-red {
-  border-color: color-mix(in srgb, var(--color-team-red) 70%, transparent);
+  background: color-mix(in srgb, var(--color-surface-raised) 74%, var(--color-team-red));
 }
 
 .pool-entry.is-marked-blue {
-  border-color: color-mix(in srgb, var(--color-team-blue) 70%, transparent);
+  background: color-mix(in srgb, var(--color-surface-raised) 74%, var(--color-team-blue));
 }
 
 .pool-entry.is-banned {
@@ -292,9 +297,9 @@
 .pool-pick-label {
   flex-shrink: 0;
   min-width: 42px;
-  padding: 1px var(--space-1);
+  padding: 1px var(--space-2);
   border: 1px solid;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-full);
   font-family: var(--font-figure);
   font-size: var(--text-md);
   font-weight: 800;
@@ -314,7 +319,7 @@
   white-space: nowrap;
   font-size: var(--text-md);
   font-weight: 600;
-  font-family: var(--font-display);
+  font-family: var(--font-name);
 }
 
 .pool-pick-meta {

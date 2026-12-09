@@ -44,6 +44,7 @@ import { readString, removeString, writeString } from "../../lib/storage";
 import { rememberStage } from "./mappool/useStageEditor";
 import "../../components/bracket/BracketViewTabs.css";
 import { usePageTitle } from "../../lib/usePageTitle";
+import { ScheduleEditor } from "./ScheduleEditor";
 import "./StagesAdminPage.css";
 
 /**
@@ -308,6 +309,16 @@ export function StagesAdminPage() {
             );
           })}
         </ol>
+      )}
+
+      {stages && stages.length > 0 && (
+        <ScheduleEditor
+          stages={stages}
+          onError={setError}
+          onStageDates={(id, dates) =>
+            setStages((list) => list && list.map((s) => (s.id === id ? { ...s, ...dates } : s)))
+          }
+        />
       )}
     </section>
   );

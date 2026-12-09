@@ -84,6 +84,9 @@ export interface Stage {
   draft_order: string | null;
   /** Where its beatmap pack is downloaded from (hosted elsewhere); null: none yet. */
   pack_url: string | null;
+  /** The days it's played ("YYYY-MM-DD"), for the tournament's calendar; null: not set. */
+  starts_on: string | null;
+  ends_on: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -102,11 +105,26 @@ export interface PublicStage {
   published: boolean;
   is_qualifier: boolean;
   best_of: number | null;
+  /** The days it's played ("YYYY-MM-DD"); null: not set. */
+  starts_on: string | null;
+  ends_on: string | null;
   /** Its matches with a saved map (the qualifier's: its lobbies). */
   played: number;
   /** Its matches being played now: a room open, not concluded. */
   live: number;
   state: StageState;
+}
+
+/** A phase's days, "YYYY-MM-DD" each, either null while not set (backend `schedule.rs`). */
+export interface DateRange {
+  starts_on: string | null;
+  ends_on: string | null;
+}
+
+/** The phases before the first stage, which aren't stages (`GET /api/public/schedule`). */
+export interface PrePhases {
+  registration: DateRange;
+  screening: DateRange;
 }
 
 /** What a pool category is: its maps' rules (backend/src/category.rs, lib/category.ts). */
@@ -161,6 +179,8 @@ export interface PublicPoolMap {
   mode: string;
   cover_url: string | null;
   public_notes: string;
+  /** Mapped for the tournament (its CUSTOM tag) rather than an original from the osu! catalogue. */
+  is_custom: boolean;
 }
 
 export interface PoolMap extends PublicPoolMap {

@@ -27,3 +27,39 @@
   background: var(--color-primary-soft);
   color: var(--color-primary);
 }
+
+/* The designs' view switch: "‹ Liste ›" with the view on a frosted glass pill. */
+.view-cycler {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.view-cycler-current {
+  --pill: color-mix(in srgb, var(--color-green) 70%, var(--color-pill));
+  --pill-ink: var(--color-surface);
+  min-width: 84px;
+  font-weight: 400;
+  text-shadow: none;
+}
+
+.view-cycler-arrow {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: none;
+  color: var(--color-frost);
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.view-cycler-arrow:first-child:hover {
+  transform: translateX(-2px);
+}
+
+.view-cycler-arrow:last-child:hover {
+  transform: translateX(2px);
+}

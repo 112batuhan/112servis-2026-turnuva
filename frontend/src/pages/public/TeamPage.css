@@ -1,37 +1,28 @@
-.team-page {
+/* Takımım, as the designs draw it: what limits a teammate, then either the invites or the team
+   itself on a big plate with its matches and their times. */
+.team-body {
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
+  padding-left: clamp(0px, 10vw, 200px);
 }
 
-.team-page .page-header {
-  margin-bottom: 0;
-}
-
-/* Sections are ruled, not boxed: a heavy rule under each heading. */
-.team-page .panel {
-  padding: 0;
-  background: none;
-  border: 0;
-  border-radius: 0;
-}
-
-.team-page .panel > h2 {
+.team-note {
   display: flex;
-  align-items: baseline;
-  gap: var(--space-2);
-  margin-bottom: var(--space-4);
-  padding-bottom: var(--space-2);
-  border-bottom: var(--rule-heavy);
-  font-size: var(--text-3xl);
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: clamp(16px, 1vw, 20px);
+  font-style: italic;
 }
 
-.team-page .panel > h2 .num {
-  color: var(--color-text-muted);
+.team-discord-link {
+  --pill: var(--color-discord);
+  font-style: normal;
 }
 
 .team-rank-warning {
-  margin: 0 0 var(--space-3);
+  margin: 0;
 }
 
 /* A ban: what happened in the alert's own ink, the host's reason in full ink, what it stops muted. */
@@ -67,47 +58,48 @@
   font-size: var(--text-sm);
 }
 
-.team-discord-notice p {
-  font-size: var(--text-md);
+/* Without a team: the best rank a teammate may have, large, at the end of an italic line. */
+.team-limit-line {
+  font-size: clamp(16px, 1vw, 20px);
+  font-style: italic;
 }
 
-/* The team value against the limit. */
+.team-limit-rank {
+  margin-left: var(--space-2);
+  font-size: clamp(28px, 2.2vw, 40px);
+  font-style: normal;
+}
+
+.team-limit-note {
+  color: var(--color-text-muted);
+  font-size: var(--text-md);
+  font-style: italic;
+}
+
+/* With a team: its value over the limit on a big glass pill, a frost meter under it. */
 .team-limit {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  align-items: center;
+  gap: var(--space-3);
+  margin-right: clamp(0px, 10vw, 200px);
 }
 
 .team-limit-figures {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--space-1) var(--space-3);
+  --pill: color-mix(in srgb, var(--color-green) 45%, var(--color-pill));
+  width: min(660px, 100%);
+  height: 44px;
+  margin: 0;
+  font-size: clamp(24px, 1.8vw, 34px);
 }
 
-.team-limit-label {
-  color: var(--color-text-muted);
-  font-size: var(--text-md);
-}
-
-.team-limit-value {
-  font-size: var(--text-title);
-  font-weight: 800;
-  line-height: 1;
-}
-
-.team-limit-value.is-over {
-  color: var(--color-danger);
-}
-
-.team-limit-max {
-  color: var(--color-text-muted);
-  font-size: var(--text-2xl);
+.team-limit.is-over .team-limit-figures {
+  --pill: var(--color-danger-fill);
 }
 
 .team-limit-meter {
-  height: 6px;
-  overflow: hidden;
+  width: min(780px, 100%);
+  height: 4px;
   border-radius: var(--radius-full);
   background: var(--color-surface-raised);
 }
@@ -115,153 +107,281 @@
 .team-limit-meter > span {
   display: block;
   height: 100%;
-  background: var(--color-text);
+  border-radius: inherit;
+  background: var(--color-frost);
+  transition: width var(--duration-normal) var(--ease-out);
 }
 
-.team-limit-meter.is-over > span {
-  background: var(--color-danger);
+.team-limit.is-over .team-limit-meter > span {
+  background: var(--color-danger-fill);
 }
 
-.team-limit-note {
-  max-width: 70ch;
+/* The team on its big plate, centred under the meter. */
+.my-team {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-6);
+  margin-right: clamp(0px, 10vw, 200px);
+  padding-bottom: var(--space-4);
+}
+
+.my-team .team-plate-name {
+  overflow: visible;
+}
+
+.my-team-banner-actions {
+  display: flex;
+  gap: var(--space-2);
+  order: -1;
+}
+
+.my-team-upload {
+  --pill: var(--color-purple);
+  --pill-ink: var(--color-surface);
+  text-shadow: none;
+}
+
+.my-team-hint {
+  max-width: 64ch;
+  text-align: center;
+}
+
+.team-name-hint {
+  color: var(--color-text-muted);
   font-size: var(--text-sm);
 }
 
-.team-discord-notice {
+.team-section-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-left: clamp(0px, 4vw, 80px);
+}
+
+/* Inviting: the team's name in italic Hecate before its field, the search on a long pill. */
+.team-invite-form {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
+  gap: var(--space-4);
 }
 
 .team-name-field {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  font-size: var(--text-md);
+  gap: var(--space-5);
 }
 
-.team-name-field .input {
-  flex: 1;
+.team-name-label {
+  color: var(--color-frost);
+  font-family: var(--font-display);
+  font-size: var(--text-page);
+  font-style: italic;
 }
 
-.team-name-hint {
-  margin: var(--space-2) 0 var(--space-4);
-  font-size: var(--text-sm);
+.input.team-pill-input {
+  height: 32px;
+  padding: 0 var(--space-5);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  font-size: var(--text-lg);
 }
 
-.team-search {
-  width: 100%;
+.input.team-pill-input:not(.team-search) {
+  width: 240px;
+  text-align: center;
+}
+
+.input.team-search {
+  flex: 1 1 320px;
+  background: linear-gradient(
+    90deg,
+    var(--color-surface),
+    color-mix(in srgb, var(--color-surface) 30%, transparent)
+  );
+}
+
+/* The invite rows: a frost rule with "İkinizin Takım Değeri" sitting on it over the value column. */
+.invite-rows {
+  container-type: inline-size;
+}
+
+.invite-rows-head {
+  position: relative;
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1.6fr) minmax(0, 1fr) 220px 150px;
   margin-bottom: var(--space-3);
 }
 
-.team-rows {
+.invite-rows-head::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1.875px;
+  background: var(--color-frost);
+}
+
+.invite-rows-head .pill {
+  position: relative;
+  grid-column: 4;
+  justify-self: center;
+  font-weight: 400;
+}
+
+.invite-rows ul {
   display: flex;
   flex-direction: column;
+  gap: var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.team-row {
+.invite-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-columns: 24px minmax(0, 1.6fr) minmax(0, 1fr) 220px 150px;
   align-items: center;
   gap: var(--space-3);
-  padding: var(--space-2) 0;
-  border-bottom: 1px solid var(--color-border);
 }
 
-.team-row:last-child {
-  border-bottom: none;
+.invite-row-mark {
+  width: 18px;
+  height: 18px;
+  background: var(--color-frost);
+  mask: url("../../assets/sparkle.svg") center / contain no-repeat;
 }
 
-.team-row-meta {
+.invite-row-player {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  font-size: var(--text-sm);
-  font-variant-numeric: tabular-nums;
+  min-width: 0;
+  color: var(--color-text);
+  text-decoration: none;
 }
 
-.team-row-team {
-  max-width: 14em;
+.invite-row-player:hover .invite-row-name {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.invite-row-avatar {
+  flex-shrink: 0;
+  width: 68px;
+  height: 34px;
   overflow: hidden;
-  font-weight: 600;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-raised);
+  box-shadow: 0 0 0 2px var(--color-frost-soft);
+}
+
+.invite-row-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.invite-row-name {
+  overflow: hidden;
+  font-family: var(--font-name);
+  font-size: var(--text-lg);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.team-row-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--space-2);
-}
-
-@media (max-width: 560px) {
-  .team-row {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
-  .team-row-meta {
-    grid-column: 1 / -1;
-    grid-row: 2;
-  }
-}
-
-.team-qualifier {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3) var(--space-5);
-  margin-top: var(--space-4);
-  padding: var(--space-3) 0;
-  border-top: var(--rule);
-  border-bottom: var(--rule);
-  font-size: var(--text-md);
-}
-
-.team-qualifier-text {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.team-qualifier-text .muted {
-  font-size: var(--text-sm);
-}
-
-.team-qualifier-label {
+.invite-row-rank {
   color: var(--color-text-muted);
-  font-size: var(--text-sm);
-}
-
-.team-qualifier-lobby {
-  font-family: var(--font-display);
-  font-size: var(--text-xl);
+  font-size: var(--text-lg);
   font-weight: 400;
 }
 
-/* The match page and the osu! room, beside the countdown or the lobby's state. */
-.team-qualifier-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-left: auto;
+.invite-row-team .pill {
+  max-width: 100%;
+  min-width: 200px;
+  overflow: hidden;
+  font-weight: 400;
+  text-overflow: ellipsis;
 }
 
-.team-qualifier-countdown {
+.invite-row-value {
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
+  align-items: center;
+  gap: 2px;
+  font-size: var(--text-lg);
+  font-weight: 700;
 }
 
-.team-qualifier-time {
-  font-family: var(--font-figure);
-  font-size: var(--text-2xl);
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
+.invite-row-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
+.team-round {
+  width: 58px;
+  height: 30px;
+  padding: 0;
+}
+
+.team-invite-button {
+  min-width: 150px;
+  height: 30px;
+  font-size: var(--text-lg);
+}
+
+@container (max-width: 760px) {
+  .invite-rows-head {
+    display: none;
+  }
+
+  .invite-row {
+    grid-template-columns: 24px minmax(0, 1fr) auto;
+    grid-template-areas:
+      "mark player actions"
+      ". team value";
+    row-gap: var(--space-1);
+  }
+
+  .invite-row-mark {
+    grid-area: mark;
+  }
+
+  .invite-row-player {
+    grid-area: player;
+  }
+
+  .invite-row-team {
+    grid-area: team;
+  }
+
+  .invite-row-team .pill {
+    min-width: 0;
+  }
+
+  .invite-row-value {
+    grid-area: value;
+    align-items: flex-end;
+  }
+
+  .invite-row-actions {
+    grid-area: actions;
+  }
+}
+
+@media (max-width: 900px) {
+  .team-body,
+  .team-section-body {
+    padding-left: 0;
+  }
+
+  .team-limit,
+  .my-team {
+    margin-right: 0;
+  }
 }

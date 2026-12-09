@@ -11,17 +11,27 @@
   list-style: none;
 }
 
+/* Each match as the designs' navy capsule, rounded deep, with what can be done under its line. */
+.reschedule-list {
+  gap: var(--space-4);
+}
+
 .reschedule-card {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  padding: var(--space-4) 0;
-  border-bottom: var(--rule);
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-xl);
+  background: linear-gradient(
+    90deg,
+    var(--color-surface),
+    color-mix(in srgb, var(--color-surface) 55%, transparent)
+  );
 }
 
-/* A potential match's card is ruled dashed, like every other "may not happen" mark. */
+/* A potential match's capsule is edged dashed, like every other "may not happen" mark. */
 .reschedule-card.is-potential {
-  border-bottom-style: dashed;
+  border: 1px dashed var(--color-border-strong);
 }
 
 .reschedule-head {
@@ -32,25 +42,30 @@
   font-size: var(--text-sm);
 }
 
+/* The code as the designs' pill: winners green, losers red. */
 .reschedule-code {
-  font-family: var(--font-display);
-  font-size: var(--text-lg);
-  font-weight: 400;
-}
-
-.reschedule-code.is-winners {
-  color: var(--color-code-winners);
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 10px;
+  border-radius: var(--radius-full);
+  background: var(--gloss), var(--color-code-winners);
+  color: var(--color-on-code);
+  font-family: var(--font-figure);
+  font-size: var(--text-md);
+  font-weight: 700;
 }
 
 .reschedule-code.is-losers {
-  color: var(--color-code-losers);
+  background: var(--gloss), var(--color-code-losers);
 }
 
 .reschedule-opponent {
   min-width: 0;
   overflow: hidden;
+  color: var(--color-team-red);
+  font-family: var(--font-name);
   font-size: var(--text-md);
-  font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -157,4 +172,21 @@
     grid-column: 1 / -1;
     grid-row: 2;
   }
+}
+
+/* On /team the section head above names it: the panel opens up into the page. */
+.team-reschedules .panel {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.team-reschedules .panel > h2 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
 }

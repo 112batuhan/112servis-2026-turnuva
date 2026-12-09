@@ -19,6 +19,6 @@
 
 /* The match's code in the display face, like every bracket match code. */
 .match-sub-title > strong {
-  font-family: var(--font-display);
+  font-family: var(--font-name);
   font-weight: 400;
 }

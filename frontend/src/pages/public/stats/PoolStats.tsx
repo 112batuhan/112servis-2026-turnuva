@@ -1,4 +1,6 @@
 import { useMemo, useState } from "react";
+import { Icon } from "../../../components/Icon";
+import { MapOrigin } from "../../../components/MapCapsule";
 import type { StatMap } from "../../../api/types";
 import type { PoolEntry } from "../../../lib/matchPool";
 import { MapLabel, MatchCode, PanelTools, PlayerName, TeamName } from "./StatsParts";
@@ -156,6 +158,7 @@ function PoolRow({ entry, stat, index, ownTeam, matches, onOpen }: RowProps) {
         ) : (
           <span className="pool-stats-cover" />
         )}
+        <MapOrigin custom={map.is_custom} className="pool-stats-origin" />
         <span className="pool-stats-title">
           <a
             href={`https://osu.ppy.sh/b/${map.beatmap_id}`}
@@ -169,7 +172,8 @@ function PoolRow({ entry, stat, index, ownTeam, matches, onOpen }: RowProps) {
           </span>
         </span>
         <span className="pool-stats-sr" title="Yıldız (modlarla)">
-          <span className="num">{map.star_rating.toFixed(2)}</span>★
+          <Icon name="snowflake" size={12} />
+          <span className="num">{map.star_rating.toFixed(2)}</span>
         </span>
       </span>
 

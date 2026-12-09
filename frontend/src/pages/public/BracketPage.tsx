@@ -1,11 +1,10 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { errorMessage } from "../../api/client";
 import { fetchPublicBracket } from "../../api/bracket";
-import type { PublicBracket, Team } from "../../api/types";
+import type { BracketMatch, PublicBracket, Team } from "../../api/types";
 import { useAuth } from "../../auth/AuthContext";
 import { BracketCalendar } from "../../components/bracket/BracketCalendar";
 import { BracketGrid } from "../../components/bracket/BracketGrid";
-import { BracketList } from "../../components/bracket/BracketList";
 import { BracketSearch, useBracketSearch } from "../../components/bracket/BracketSearch";
 import {
   SelectedMatchBar,
@@ -13,7 +12,7 @@ import {
   useSubscriptions,
 } from "../../components/bracket/MatchSubscription";
 import {
-  BracketViewTabs,
+  BracketViewCycler,
   CountdownToggle,
   useBracketView,
   useCountdownMode,
@@ -21,10 +20,20 @@ import {
 } from "../../components/bracket/BracketViewTabs";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { LocalTimeNote } from "../../components/LocalTimeNote";
-import { withScore } from "../../lib/bracket";
+import { FixtureRow } from "../../components/FixtureRow";
+import { SectionHead } from "../../components/SectionHead";
+import {
+  fixturePath,
+  groupByStage,
+  incomingSources,
+  withPotentials,
+  withScore,
+  type StageGroup,
+} from "../../lib/bracket";
 import { useLiveRefresh } from "../../lib/useLiveRefresh";
 import { useLiveBracket } from "../../live/LiveContext";
 import { usePageTitle } from "../../lib/usePageTitle";
+import "./BracketPage.css";
 
 export function BracketPage() {
   usePageTitle("Maçlar");
@@ -79,20 +88,57 @@ export function BracketPage() {
     hits: search.hits,
   };
 
+  // The stages the matches are played in, in play order, for the pills under the title.
+  const stageGroups = useMemo(() => groupByStage(withPotentials(matches)), [matches]);
+  const [stageId, setStageId] = useState<string | null>(null);
+  const pickStage = (id: string) => {
+    if (view === "list") {
+      setStageId((s) => (s === id ? null : id));
+      return;
+    }
+    // On the board and the calendar a stage pill goes to its first match.
+    const first = stageGroups.find((g) => g.stage?.id === id)?.matches[0];
+    if (first) openView(view, first.potential_of ?? first.id);
+  };
+
   return (
-    <div className="page">
-      <div className="page-header">
-        <h1>Maçlar</h1>
-        {data && <span className="badge">{data.matches.length} maç</span>}
-        {data && data.matches.length > 0 && (
-          <div className="page-header-aside">
-            <BracketSearch query={search.query} onChange={search.setQuery} hits={search.hits} />
-            {view !== "calendar" && <CountdownToggle on={countdown} onToggle={toggleCountdown} />}
-            <BracketViewTabs view={view} onChange={pickView} />
-          </div>
-        )}
-        {data && data.matches.length > 0 && <LocalTimeNote />}
-      </div>
+    <div className="page bracket-page">
+      <SectionHead
+        level="page"
+        title="Maçlar"
+        lead={
+          data && data.matches.length > 0 && <BracketViewCycler view={view} onChange={pickView} />
+        }
+        below={
+          data &&
+          data.matches.length > 0 && (
+            <>
+              <nav className="stage-pills" aria-label="Stage">
+                {stageGroups
+                  .filter((g) => g.stage)
+                  .map((g) => (
+                    <button
+                      key={g.stage!.id}
+                      type="button"
+                      className={
+                        view === "list" && stageId === g.stage!.id
+                          ? "pill pill-sm pill-current"
+                          : "pill pill-sm"
+                      }
+                      aria-pressed={view === "list" ? stageId === g.stage!.id : undefined}
+                      onClick={() => pickStage(g.stage!.id)}
+                    >
+                      {g.stage!.name}
+                    </button>
+                  ))}
+              </nav>
+              <BracketSearch query={search.query} onChange={search.setQuery} hits={search.hits} />
+              {view === "grid" && <CountdownToggle on={countdown} onToggle={toggleCountdown} />}
+              <LocalTimeNote />
+            </>
+          )
+        }
+      />
       <ErrorAlert message={error} onDismiss={() => setError(null)} />
       <ErrorAlert message={subs.error} onDismiss={subs.clearError} />
       {!data && !error && <p className="status">Yükleniyor…</p>}
@@ -111,12 +157,12 @@ export function BracketPage() {
             />
           )}
           {view === "list" && (
-            <BracketList
-              {...shared}
-              focusOn={focus}
-              onSelect={setSelectedId}
-              onShowInCalendar={showInCalendar}
-              countdown={countdown}
+            <MatchCapsules
+              groups={stageGroups.filter((g) => !stageId || g.stage?.id === stageId)}
+              teams={teams}
+              myTeamId={data.my_team_id}
+              hits={search.hits}
+              focusId={focus?.id ?? null}
               renderActions={
                 subs.ids ? (m) => <SubscribeButton match={m} subs={subs} /> : undefined
               }
@@ -127,6 +173,61 @@ export function BracketPage() {
           )}
         </>
       )}
+    </div>
+  );
+}
+
+interface CapsulesProps {
+  groups: StageGroup<BracketMatch>[];
+  teams: Map<string, Team>;
+  myTeamId: string | null | undefined;
+  hits: Set<string> | null;
+  focusId: string | null;
+  renderActions?: (m: BracketMatch) => ReactNode;
+}
+
+/** The list view: each stage's matches as match capsules, in time order, under the stage's name. */
+function MatchCapsules({ groups, teams, myTeamId, hits, focusId, renderActions }: CapsulesProps) {
+  const all = useMemo(() => groups.flatMap((g) => g.matches), [groups]);
+  const sources = useMemo(() => incomingSources(all), [all]);
+  useEffect(() => {
+    if (focusId)
+      document
+        .getElementById(`match-${focusId}`)
+        ?.scrollIntoView({ block: "center", behavior: "smooth" });
+  }, [focusId]);
+  const shown = groups
+    .map((g) => ({ ...g, matches: hits ? g.matches.filter((m) => hits.has(m.id)) : g.matches }))
+    .filter((g) => g.matches.length > 0);
+  if (shown.length === 0) return <p className="status">Aramaya uyan maç yok.</p>;
+
+  return (
+    <div className="match-capsules">
+      {shown.map((g) => (
+        <section key={g.stage?.id ?? "none"} className="match-capsules-stage">
+          <h2 className="match-capsules-title">
+            {g.stage ? g.stage.name : "Stage'i belirlenmemiş"}
+            {g.stage?.best_of && <span className="match-capsules-bo">Bo{g.stage.best_of}</span>}
+          </h2>
+          <ul className="fixture-list">
+            {g.matches.map((m) => (
+              <li key={m.id}>
+                <FixtureRow
+                  id={`match-${m.id}`}
+                  match={m}
+                  to={fixturePath(m)}
+                  team1={m.team1_id ? teams.get(m.team1_id) : undefined}
+                  team2={m.team2_id ? teams.get(m.team2_id) : undefined}
+                  sources={sources.get(m.id)}
+                  ownTeamId={myTeamId}
+                  highlight={m.id === focusId}
+                  actions={renderActions?.(m)}
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
     </div>
   );
 }

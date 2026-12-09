@@ -14,7 +14,8 @@ import { Countdown } from "../../../components/Countdown";
 import { useLinkedMatch } from "../../../components/bracket/BracketViewTabs";
 import { ErrorAlert } from "../../../components/ErrorAlert";
 import { LocalTimeNote } from "../../../components/LocalTimeNote";
-import { StageTabs, type StageMark } from "../../../components/StageTabs";
+import { SectionHead } from "../../../components/SectionHead";
+import type { StageMark } from "../../../components/StageTabs";
 import { PickemPotentials } from "../../../components/pickem/PickemPotentials";
 import { PickemRow } from "../../../components/pickem/PickemRow";
 import { bestOfLabel } from "../../../lib/bestOf";
@@ -103,9 +104,7 @@ export function PickemPage() {
   if (!overview) {
     return (
       <div className="page pickem-page">
-        <div className="page-header">
-          <h1>Pick'em</h1>
-        </div>
+        <SectionHead level="page" title="Pick'em" />
         <ErrorAlert message={data.error} onDismiss={data.clearError} />
         {!data.error && <p className="status">Yükleniyor…</p>}
       </div>
@@ -114,46 +113,63 @@ export function PickemPage() {
 
   return (
     <div className="page pickem-page" data-tab={tab}>
-      <div className="page-header">
-        <h1>Pick'em</h1>
-        {overview.standings.length > 0 && (
-          <span className="badge">{overview.standings.length} kişi</span>
-        )}
-        {openStage && openStage.id !== stage?.id && (
-          <div className="page-header-aside">
-            <button
-              type="button"
-              className="pickem-open-call"
-              onClick={() => setPicked(openStage.id)}
-            >
-              <span className="pickem-open-call-name">{openStage.name}</span> tahmine açık
-              {openStage.closes_at && (
-                <Countdown
-                  to={openStage.closes_at}
-                  suffix="kaldı"
-                  className="pickem-open-call-time"
-                  onElapsed={data.reload}
-                />
-              )}
-            </button>
-          </div>
-        )}
-        {stages.length > 0 && <LocalTimeNote />}
-      </div>
+      <SectionHead
+        level="page"
+        title="Pick'em"
+        lead={
+          stages.length > 0 && (
+            <nav className="stage-pills" aria-label="Pick'em stage'leri">
+              {stages.map((s) => {
+                const mark = stageMark(s, viewer);
+                return (
+                  <button
+                    key={s.id}
+                    type="button"
+                    className={s.id === stage?.id ? "pill pill-sm pill-current" : "pill pill-sm"}
+                    data-status={s.status}
+                    aria-pressed={s.id === stage?.id}
+                    title={mark.note ?? undefined}
+                    onClick={() => setPicked(s.id)}
+                  >
+                    {s.name}
+                  </button>
+                );
+              })}
+            </nav>
+          )
+        }
+        below={
+          <>
+            {overview.standings.length > 0 && (
+              <span className="pickem-count">{overview.standings.length} kişi</span>
+            )}
+            {openStage && openStage.id !== stage?.id && (
+              <button
+                type="button"
+                className="pickem-open-call"
+                onClick={() => setPicked(openStage.id)}
+              >
+                <span className="pickem-open-call-name">{openStage.name}</span> tahmine açık
+                {openStage.closes_at && (
+                  <Countdown
+                    to={openStage.closes_at}
+                    suffix="kaldı"
+                    className="pickem-open-call-time"
+                    onElapsed={data.reload}
+                  />
+                )}
+              </button>
+            )}
+            {stages.length > 0 && <LocalTimeNote />}
+          </>
+        }
+      />
       <ErrorAlert message={data.error} onDismiss={data.clearError} />
 
       {stages.length === 0 ? (
         <p className="status">Pick'em, bracket maçları stage'lere dağıtılınca açılır.</p>
       ) : (
         <>
-          <StageTabs
-            stages={stages}
-            selectedId={stage?.id ?? null}
-            onSelect={setPicked}
-            mark={(s) => stageMark(s, viewer)}
-            label="Pick'em stage'leri"
-          />
-
           <div className="pickem-tabs" role="group" aria-label="Bölüm">
             <button
               type="button"
@@ -346,20 +362,16 @@ function AccountNotice({ canPredict }: { canPredict: CanPredict }) {
       </div>
     );
   }
+  // As the designs put it: the whole sentence is the way in, on the osu! (or Discord) pill.
   return (
-    <div className="pickem-notice">
-      <p>
-        {canPredict === "sign_in"
-          ? "Tahmin yapmak için osu! hesabınla giriş yap."
-          : "Tahmin yapmak için Discord hesabını bağlaman gerekiyor."}
-      </p>
+    <div className="pickem-notice is-call">
       {canPredict === "sign_in" ? (
-        <button type="button" className="btn btn-primary btn-sm" onClick={loginWithOsu}>
-          osu! ile giriş yap
+        <button type="button" className="pill pill-osu pickem-call" onClick={loginWithOsu}>
+          Tahmin yapmak için osu! ile giriş yap.
         </button>
       ) : (
-        <Link to="/discord" className="btn btn-discord btn-sm">
-          Discord bağla
+        <Link to="/discord" className="pill pickem-call is-discord">
+          Tahmin yapmak için Discord hesabını bağla.
         </Link>
       )}
     </div>

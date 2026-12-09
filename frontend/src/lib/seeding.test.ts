@@ -12,6 +12,8 @@ const stage = (name: string, position: number): Stage => ({
   best_of: null,
   draft_order: null,
   pack_url: null,
+  starts_on: null,
+  ends_on: null,
   created_at: "",
   updated_at: "",
 });

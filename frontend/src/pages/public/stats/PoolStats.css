@@ -2,13 +2,12 @@
    its colour, a map per hairline row. The columns are one grid template shared by the head and
    the rows; narrower, the rows break into two lines and name their own cells. */
 .pool-stats-sheet {
-  --pool-cols: 56px minmax(240px, 1.5fr) 72px 150px minmax(170px, 1fr) minmax(150px, 1fr) 76px;
+  --pool-cols: 64px minmax(320px, 2fr) 72px 150px minmax(170px, 1fr) minmax(150px, 1fr) 76px;
   container: pool-stats / inline-size;
-  border-top: var(--rule-heavy);
 }
 
 .pool-stats-sheet.is-bracket {
-  --pool-cols: 56px minmax(240px, 1.5fr) 84px 84px 92px 150px minmax(170px, 1fr) minmax(150px, 1fr)
+  --pool-cols: 64px minmax(320px, 2fr) 84px 84px 92px 150px minmax(170px, 1fr) minmax(150px, 1fr)
     76px;
 }
 
@@ -21,11 +20,21 @@
   padding: var(--space-3) var(--space-2);
 }
 
+/* The column heads as the designs' glass pills on a frost line. */
 .pool-stats-head {
   padding-block: var(--space-2);
-  color: var(--color-text-muted);
-  font-size: var(--text-xs);
-  font-weight: 600;
+  background: linear-gradient(var(--color-frost), var(--color-frost)) center / 100% 2px no-repeat;
+  color: var(--color-text);
+  font-size: var(--text-md);
+  font-weight: 700;
+}
+
+.pool-stats-head > :not(:empty) {
+  justify-self: start;
+  padding: 2px 12px;
+  border-radius: var(--radius-full);
+  background: var(--gloss), color-mix(in srgb, var(--color-frost) 38%, var(--color-pill));
+  white-space: nowrap;
 }
 
 .pool-stats-category {
@@ -35,7 +44,7 @@
   margin: var(--space-4) 0 0;
   padding: var(--space-2) var(--space-2) var(--space-1);
   border-top: 3px solid var(--color-border-strong);
-  font-family: var(--font-display);
+  font-family: var(--font-name);
   font-size: var(--text-xl);
   font-weight: 400;
   line-height: 1;
@@ -71,19 +80,24 @@
 
 /* The map: its cover, title and artist, and its star rating. */
 .pool-stats-map {
+  position: relative;
   display: grid;
-  grid-template-columns: 72px minmax(0, 1fr) auto;
+  grid-template-columns: 116px minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--space-3);
   min-width: 0;
 }
 
+/* The cover in the designs' pill frame. */
 .pool-stats-cover {
   display: block;
-  width: 72px;
-  height: 40px;
-  border-radius: var(--radius-sm);
-  background: var(--color-surface-sunken);
+  width: 116px;
+  height: 46px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-raised);
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--color-surface) 70%, transparent),
+    0 6px 14px rgba(0, 0, 0, 0.35);
   object-fit: cover;
 }
 
@@ -101,7 +115,7 @@
   text-decoration: none;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-family: var(--font-display);
+  font-family: var(--font-name);
 }
 
 .pool-stats-title a:hover {
@@ -116,7 +130,15 @@
   white-space: nowrap;
 }
 
+/* The star rating on a navy pill, as the designs set it under the cover. */
 .pool-stats-sr {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 22px;
+  padding: 0 10px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-raised);
   color: var(--color-text-muted);
   font-size: var(--text-md);
   white-space: nowrap;
@@ -124,7 +146,7 @@
 
 .pool-stats-sr .num {
   color: var(--color-text);
-  font-size: var(--text-lg);
+  font-size: var(--text-md);
 }
 
 .pool-stats-cell {
@@ -315,4 +337,16 @@
   .pool-stats-open {
     justify-self: start;
   }
+}
+
+/* CUSTOM / ORIGINAL on the cover's left edge, as the designs set it. */
+.pool-stats-origin {
+  position: absolute;
+  top: 50%;
+  left: -10px;
+  z-index: 1;
+  height: 16px;
+  padding: 0 6px;
+  font-size: 10px;
+  transform: translate(-20%, -50%);
 }

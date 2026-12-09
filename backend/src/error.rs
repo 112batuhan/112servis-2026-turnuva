@@ -362,6 +362,8 @@ pub enum PoolError {
     QualifierStageChanged,
     #[error("best of must be an odd number from 1 to 25")]
     BadBestOf,
+    #[error("a phase can't end before it starts")]
+    DatesOutOfOrder,
     #[error("the order needs at least one ban or pick")]
     DraftOrderEmpty,
     #[error("each step is p1, p2, b1 or b2, and * only at the end")]
@@ -400,6 +402,7 @@ impl PoolError {
             Self::NameRequired
             | Self::UnknownStage
             | Self::BadBestOf
+            | Self::DatesOutOfOrder
             | Self::DraftOrderEmpty
             | Self::DraftOrderStep
             | Self::DraftOrderTooLong

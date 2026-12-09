@@ -1,0 +1,289 @@
+/* A pool map in the designs' manner. Its columns are the same from map to map, so a category's
+   maps line up. */
+.map-capsule {
+  --map-color: var(--color-pill);
+  position: relative;
+  display: grid;
+  grid-template-columns: 250px minmax(220px, 1fr) minmax(250px, 300px) minmax(0, 220px);
+  grid-template-areas: "cover title details note";
+  align-items: center;
+  column-gap: var(--space-4);
+  min-height: 120px;
+  isolation: isolate;
+}
+
+.map-capsule.is-head {
+  grid-template-columns: 220px minmax(200px, 1fr);
+  grid-template-areas: "cover title";
+  min-height: 100px;
+}
+
+/* The cover in its pill frame, over the designers' soft shadow. */
+.map-capsule-cover {
+  grid-area: cover;
+  position: relative;
+  z-index: 1;
+  aspect-ratio: 285 / 110;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-raised);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-surface) 70%, transparent);
+}
+
+.map-capsule-cover::before {
+  content: "";
+  position: absolute;
+  inset: -10% -6% -18%;
+  z-index: -1;
+  background: url("../assets/glow/cover.png") center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+.map-capsule-cover img,
+.map-capsule-cover-empty {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+
+.map-capsule-label,
+.map-capsule-stars {
+  --pill: var(--map-color);
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.map-capsule-label {
+  top: -10px;
+  min-width: 64px;
+  font-size: var(--text-md);
+}
+
+.map-capsule-stars {
+  bottom: -10px;
+  gap: 6px;
+  min-width: 82px;
+  font-size: var(--text-lg);
+}
+
+/* The title runs out from under the cover on a navy capsule rounded at its far end. */
+.map-capsule-title {
+  grid-area: title;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  min-height: 82px;
+  margin-left: calc(-1 * var(--space-4) - 40px);
+  padding: 8px 32px 8px calc(var(--space-4) + 48px);
+  border-radius: 0 var(--radius-full) var(--radius-full) 0;
+  background: color-mix(in srgb, var(--color-surface) 94%, transparent);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.map-capsule-title:hover .map-capsule-name {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.map-capsule-artist {
+  font-family: var(--font-name);
+  font-size: var(--text-base);
+}
+
+.map-capsule-name {
+  overflow: hidden;
+  font-size: clamp(18px, 1.15vw, 22px);
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.map-capsule-version {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.map-capsule-details {
+  grid-area: details;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.map-capsule-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 26px;
+}
+
+.map-capsule-mods {
+  --pill: var(--map-color);
+  min-width: 52px;
+}
+
+.map-capsule-line.is-hr {
+  color: var(--color-text-muted);
+}
+
+.map-capsule-stats {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  color: color-mix(in srgb, var(--map-color) 55%, var(--color-text));
+  font-size: var(--text-base);
+  font-weight: 700;
+}
+
+.map-capsule-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: none;
+  color: var(--color-text);
+  transition:
+    color var(--duration-fast) ease,
+    background-color var(--duration-fast) ease;
+}
+
+.map-capsule-icon:hover,
+.map-capsule-icon.is-playing {
+  background: var(--color-hover);
+  color: var(--color-frost);
+}
+
+/* The id on the designs' light green pill. */
+.map-capsule-id {
+  --pill: color-mix(in srgb, var(--color-green) 70%, var(--color-current));
+  --pill-ink: var(--color-surface);
+  min-width: 120px;
+  text-shadow: none;
+}
+
+.map-capsule-fact {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-md);
+}
+
+.map-capsule-mapper {
+  max-width: 150px;
+  overflow: hidden;
+  font-weight: 400;
+  text-overflow: ellipsis;
+}
+
+.map-capsule-note {
+  grid-area: note;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  min-width: 0;
+}
+
+.map-capsule-note-label {
+  align-self: center;
+  padding: 0 18px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  font-size: var(--text-xs);
+}
+
+.map-capsule-note p {
+  padding: 6px 14px;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--color-surface) 80%, transparent);
+  font-size: var(--text-md);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* Narrower: the details go under the title, the note under them. */
+@media (max-width: 1280px) {
+  .map-capsule {
+    grid-template-columns: 220px minmax(0, 1fr);
+    grid-template-areas:
+      "cover title"
+      "details details"
+      "note note";
+    row-gap: var(--space-4);
+  }
+
+  .map-capsule-details {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    padding-left: var(--space-2);
+  }
+
+  .map-capsule-note {
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 600px) {
+  .map-capsule,
+  .map-capsule.is-head {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "cover"
+      "title"
+      "details"
+      "note";
+  }
+
+  .map-capsule-cover {
+    width: min(285px, 100%);
+    justify-self: center;
+  }
+
+  .map-capsule-title {
+    margin: -6px 0 0;
+    padding: 10px 20px;
+    border-radius: var(--radius-xl);
+  }
+}
+
+.map-capsule-hr-sr {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+/* CUSTOM / ORIGINAL on the cover's left edge, as the designs set it. */
+.map-origin-tag {
+  --pill: var(--color-map-original);
+  --pill-ink: var(--color-surface);
+  text-shadow: none;
+  letter-spacing: 0.02em;
+}
+
+.map-origin-tag.is-custom {
+  --pill: var(--color-map-custom);
+}
+
+.map-capsule-origin {
+  position: absolute;
+  top: 50%;
+  left: -14px;
+  z-index: 1;
+  transform: translate(-30%, -50%);
+}
+
+@media (max-width: 600px) {
+  .map-capsule-origin {
+    left: 8px;
+    transform: translateY(-50%);
+  }
+}

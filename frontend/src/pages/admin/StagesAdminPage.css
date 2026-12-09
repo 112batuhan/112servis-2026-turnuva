@@ -264,7 +264,7 @@
   min-width: 0;
   font-weight: 600;
   font-size: var(--text-base);
-  font-family: var(--font-display);
+  font-family: var(--font-name);
 }
 
 .stage-row-badges {

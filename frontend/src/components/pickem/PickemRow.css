@@ -40,26 +40,31 @@
   min-width: 0;
 }
 
+/* The code as the designs' pill: winners green, losers red. */
 .pickem-row-code {
-  color: var(--color-text);
-  font-family: var(--font-display);
-  font-size: var(--text-lg);
-  font-weight: 400;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-start;
+  min-width: 46px;
+  height: 22px;
+  padding: 0 10px;
+  border-radius: var(--radius-full);
+  background: var(--gloss), var(--color-code-winners);
+  color: var(--color-on-code);
+  font-family: var(--font-figure);
+  font-size: var(--text-md);
+  font-weight: 700;
   line-height: 1;
   text-decoration: none;
 }
 
-.pickem-row-code.is-winners {
-  color: var(--color-code-winners);
-}
-
 .pickem-row-code.is-losers {
-  color: var(--color-code-losers);
+  background: var(--gloss), var(--color-code-losers);
 }
 
 .pickem-row-code:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  filter: brightness(1.12);
 }
 
 /* A pairing that may never be played sits on a dashed rule, its chip where the code would be. */

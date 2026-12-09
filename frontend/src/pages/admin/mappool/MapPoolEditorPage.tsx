@@ -34,6 +34,7 @@ export function MapPoolEditorPage() {
     onSaveNote: (field, value) => actions.saveMapNote(map.id, field, value),
     onMove: (slotId) => actions.moveMap(map.id, slotId),
     onRecompute: () => actions.recomputeMapStats(map.id),
+    onSetCustom: (custom) => actions.setMapCustom(map.id, custom),
     onDelete: () => {
       if (confirm(`"${map.artist} - ${map.title} [${map.version}]" kalıcı olarak silinsin mi?`))
         actions.deleteMap(map.id);

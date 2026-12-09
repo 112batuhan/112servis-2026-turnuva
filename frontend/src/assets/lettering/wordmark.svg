@@ -1,0 +1,7 @@
+<!-- PLACEHOLDER until the designers' outlined export arrives: replace this file with the wordmark
+     ("112'nin SON Kış Turnuvası" with the hand-drawn 1 1 2) exported as SVG with its text converted
+     to curves, keeping the file name. The page sizes it by its width; keep a similar aspect. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 164">
+  <text x="318" y="78" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="96" letter-spacing="38" fill="#c7fff9" opacity="0.9">112</text>
+  <text x="300" y="146" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="54" textLength="580" lengthAdjust="spacingAndGlyphs" fill="#ffffff">112'nin <tspan font-family="Georgia, serif" font-style="italic" font-weight="400" fill="#c7fff9">SON</tspan> Kış Turnuvası</text>
+</svg>

@@ -120,7 +120,7 @@ span.stage-tab.is-lit {
 }
 
 .stage-tab-name {
-  font-family: var(--font-display);
+  font-family: var(--font-name);
   font-size: var(--text-lg);
   font-weight: 700;
   line-height: 1.1;

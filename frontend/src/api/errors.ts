@@ -54,6 +54,7 @@ export const ERROR_TEXT = {
     unknown_stage: "Böyle bir aşama yok.",
     qualifier_stage_changed: "Eleme aşaması az önce değişti, tekrar dene.",
     bad_best_of: "Best of 1 ile 25 arasında tek bir sayı olmalı.",
+    dates_out_of_order: "Bir aşama başlamadan bitemez.",
     draft_order_empty: "Sıralamada en az bir ban ya da pick olmalı.",
     draft_order_step: "Her adım p1, p2, b1 ya da b2 olmalı; * yalnızca sonda.",
     draft_order_too_long: "Sıralama 40 adımdan uzun.",

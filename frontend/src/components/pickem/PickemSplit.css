@@ -101,7 +101,7 @@
   gap: var(--space-3);
   font-size: var(--text-md);
   font-weight: 600;
-  font-family: var(--font-display);
+  font-family: var(--font-name);
 }
 
 .pickem-split-names > span {

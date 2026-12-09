@@ -4,23 +4,54 @@
   width: 100%;
   max-width: var(--content-width);
   margin: 0 auto;
-  padding: var(--space-6) var(--space-4) var(--space-7);
+  padding: var(--space-7) clamp(var(--space-4), 2.2vw, 44px) var(--space-7);
 }
 
 .page-narrow {
   max-width: 960px;
 }
 
-/* The page's headline over a heavy rule, like the top of a fixture sheet. A count right after the
-   title (a .badge) reads as a figure, not a pill. */
+/* The page's title as the designs open every page: the italic frost title, a dot, a long frost
+   rule with round ends, another dot and the snowflake ornament. What the header carries besides
+   (a count, a switch, buttons) sits after the title, before the rule, as "Maçlar · Liste ———".
+   Pages that need more (stage pills under the rule) use <SectionHead>. */
 .page-header {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--space-2) var(--space-3);
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
   margin-bottom: var(--space-5);
-  padding-bottom: var(--space-3);
-  border-bottom: var(--rule-heavy);
+}
+
+.page-header > h1 {
+  font-size: var(--text-page);
+  padding-bottom: 0.08em;
+}
+
+.page-header::after {
+  content: "";
+  order: 5;
+  flex: 1 1 120px;
+  min-width: 80px;
+  height: 6px;
+  /* the dot before the rule, the rule, the dot after it */
+  background:
+    radial-gradient(circle, var(--color-frost) 2px, transparent 2.6px) left center / 6px 6px
+      no-repeat,
+    radial-gradient(circle, var(--color-frost) 2px, transparent 2.6px) right center / 6px 6px
+      no-repeat,
+    linear-gradient(var(--color-frost), var(--color-frost)) center / calc(100% - 44px) 3.75px
+      no-repeat;
+}
+
+.page-header::before {
+  content: "";
+  order: 6;
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  background: var(--color-frost);
+  mask: url("../assets/ornament.svg") center / contain no-repeat;
 }
 
 .page-header > h1 + .badge {
@@ -33,15 +64,21 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Pushes trailing header content (status text, buttons) to the right. */
+/* What the header carries besides the title, right after it. */
 .page-header-aside {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   align-self: center;
   gap: var(--space-3);
-  margin-left: auto;
   font-size: var(--text-sm);
+}
+
+@media (max-width: 560px) {
+  .page-header::before {
+    width: 34px;
+    height: 34px;
+  }
 }
 
 /* Leave room for the floating preview player so it never covers the last row. */
@@ -61,9 +98,9 @@
 }
 
 .panel {
-  background: var(--color-surface);
+  background: color-mix(in srgb, var(--color-surface) 88%, transparent);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   padding: var(--space-5);
 }
 

@@ -4,29 +4,175 @@ import { loginWithOsu } from "../api/auth";
 import { useAuth } from "../auth/AuthContext";
 import { canAccess, canPlay, isStaff } from "../auth/roles";
 import { ADMIN_TABS, isAdminPath } from "../lib/adminTabs";
+import { useTournament } from "../lib/useTournament";
+import halo from "../assets/backdrop/halo.webp";
 import { Icon } from "./Icon";
+import { MatchTicker } from "./topbar/MatchTicker";
+import { PhaseStrip } from "./topbar/PhaseStrip";
 import { NotificationBell } from "./NotificationBell";
 import "./NavBar.css";
+
+// Where "Siteye dön" leads from /admin: the last public page, or home after opening /admin directly.
+let lastPublicPath = "/";
+
+/** The top bar: the public one on the site, the admin tabs on /admin. */
+export function NavBar() {
+  const { pathname, search, hash } = useLocation();
+  const inAdmin = isAdminPath(pathname);
+  useEffect(() => {
+    if (!inAdmin) lastPublicPath = pathname + search + hash;
+  }, [inAdmin, pathname, search, hash]);
+  return inAdmin ? <AdminNavBar /> : <PublicBar />;
+}
+
+const pillLink = ({ isActive }: { isActive: boolean }) =>
+  isActive ? "topbar-link is-active" : "topbar-link";
+
+/**
+ * The public pages' top bar, as the designs draw it: the links split around the trophy, each
+ * half over a long frost rule; under the left rule the tournament's phases, under the right one
+ * the match on now (or next) and the player's way to their team; the account at the right end.
+ * It scrolls away with the page: sticky table heads stick to the top of the window.
+ */
+function PublicBar() {
+  const { user, signOut } = useAuth();
+  const navigate = useNavigate();
+  const { phases, bracket } = useTournament();
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.style.setProperty("--nav-height", "0px");
+    return () => {
+      root.style.removeProperty("--nav-height");
+    };
+  }, []);
+
+  async function handleSignOut() {
+    await signOut();
+    navigate("/");
+  }
+
+  return (
+    <header className="topbar">
+      <div className="topbar-half is-left">
+        <nav className="topbar-links" aria-label="Ana menü">
+          <NavLink to="/" end className={pillLink}>
+            Ana Sayfa
+          </NavLink>
+          <NavLink to="/rules" className={pillLink}>
+            Kurallar
+          </NavLink>
+          <NavLink to="/mappool" className={pillLink}>
+            Mappool
+          </NavLink>
+          <NavLink to="/teams" className={pillLink}>
+            Takımlar
+          </NavLink>
+          <NavLink to="/qualifiers" className={pillLink}>
+            Qualifier
+          </NavLink>
+          <NavLink to="/bracket" className={pillLink}>
+            Maçlar
+          </NavLink>
+        </nav>
+        <PhaseStrip phases={phases} />
+      </div>
+
+      <Link to="/" className="topbar-trophy" aria-label="112servis 2026, ana sayfa">
+        <img className="topbar-halo" src={halo} alt="" />
+        <Icon name="trophy" size={64} className="topbar-trophy-mark" />
+      </Link>
+
+      <div className="topbar-half is-right">
+        <div className="topbar-row">
+          <nav className="topbar-links" aria-label="Turnuva">
+            <NavLink to="/stats" className={pillLink}>
+              İstatistik
+            </NavLink>
+            <NavLink to="/pickem" className={pillLink}>
+              Pick'em
+            </NavLink>
+            <NavLink to="/staff" className={pillLink}>
+              Ekip
+            </NavLink>
+            {/* Only while the rules leave them a staff role to apply for (backend application.rs). */}
+            {user?.can_apply && (
+              <NavLink to="/apply" className={pillLink}>
+                Ekibe katıl
+              </NavLink>
+            )}
+          </nav>
+          <div className="topbar-account">
+            {isStaff(user) && (
+              <Link to="/admin" className="topbar-admin" title="Yönetim">
+                <Icon name="settings" size={16} />
+                <span className="topbar-admin-text">Yönetim</span>
+              </Link>
+            )}
+            {user && <NotificationBell key={user.id} />}
+            {user ? (
+              <>
+                <NavLink
+                  to="/profile"
+                  className="topbar-user"
+                  aria-label={`Profil: ${user.username}`}
+                >
+                  <span className="topbar-avatar">
+                    {user.avatar_url && <img src={user.avatar_url} alt="" />}
+                  </span>
+                  <span className="topbar-username">{user.username}</span>
+                </NavLink>
+                <button
+                  type="button"
+                  className="topbar-signout"
+                  title="Çıkış yap"
+                  aria-label="Çıkış yap"
+                  onClick={handleSignOut}
+                >
+                  <Icon name="exit" size={26} />
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                className="pill pill-osu pill-lg topbar-login"
+                onClick={loginWithOsu}
+              >
+                osu! ile giriş yap
+              </button>
+            )}
+          </div>
+        </div>
+        <div className="topbar-sub">
+          <MatchTicker bracket={bracket} />
+          {user && !user.discord && (
+            <Link to="/discord" className="pill pill-sm topbar-discord">
+              <Icon name="discord" size={13} />
+              Discord bağla
+            </Link>
+          )}
+          {canPlay(user) && (
+            <NavLink to="/team" className="pill pill-primary topbar-team">
+              Takımım
+            </NavLink>
+          )}
+        </div>
+      </div>
+    </header>
+  );
+}
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
   isActive ? "nav-link is-active" : "nav-link";
 
 /**
- * The top bar. On the public pages it links to them, with a button on the right into the admin
- * pages for staff. On /admin it switches to the admin tabs, a tinted background and a label in
- * the middle, and the button goes back to the public page the user came from.
+ * The admin pages' top bar: the admin tabs on a tinted background, a label in the middle, and a
+ * button back to the public page the user came from.
  */
-export function NavBar() {
+function AdminNavBar() {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
-  const { pathname, search, hash } = useLocation();
-  const inAdmin = isAdminPath(pathname);
-  // Where "Siteye dön" leads: the last public page, or home after opening /admin directly.
-  const lastPublic = useRef("/");
-
-  useEffect(() => {
-    if (!inAdmin) lastPublic.current = pathname + search + hash;
-  }, [inAdmin, pathname, search, hash]);
+  const { pathname } = useLocation();
 
   // The bar's height as --nav-height on the root, for anything that sticks under it (it wraps to
   // two rows on a phone).
@@ -45,17 +191,17 @@ export function NavBar() {
     };
   }, []);
 
-  // The links never wrap: when they don't fit they scroll sideways in one row, so the bar stays
-  // one line tall. Keep the current page's link in view.
+  // The tabs never wrap: when they don't fit they scroll sideways in one row, so the bar stays
+  // one line tall. Keep the current page's tab in view.
   const linksRef = useRef<HTMLElement>(null);
   useEffect(() => {
     const links = linksRef.current;
     const active = links?.querySelector<HTMLElement>(".nav-link.is-active");
     if (!links || !active || links.scrollWidth <= links.clientWidth) return;
     links.scrollLeft = active.offsetLeft - (links.clientWidth - active.offsetWidth) / 2;
-  }, [pathname, inAdmin]);
+  }, [pathname]);
 
-  // Which ends of the row have links scrolled out of view, so those edges fade out.
+  // Which ends of the row have tabs scrolled out of view, so those edges fade out.
   const [overflow, setOverflow] = useState({ start: false, end: false });
   useEffect(() => {
     const links = linksRef.current;
@@ -74,7 +220,7 @@ export function NavBar() {
       links.removeEventListener("scroll", update);
       observer.disconnect();
     };
-  }, [inAdmin, user]);
+  }, [user]);
   const fade =
     [overflow.start && "start", overflow.end && "end"].filter(Boolean).join(" ") || undefined;
 
@@ -84,97 +230,38 @@ export function NavBar() {
   }
 
   return (
-    <header ref={barRef} className={inAdmin ? "navbar is-admin" : "navbar"}>
+    <header ref={barRef} className="navbar is-admin">
       <div className="nav-main">
-        <NavLink to="/" className="nav-brand">
-          <span className="brand-mark" aria-hidden="true" />
+        <NavLink to="/" className="nav-brand" aria-label="112servis 2026, ana sayfa">
+          <Icon name="trophy" size={26} className="nav-brand-mark" />
           <span className="nav-brand-text">
             112servis <span className="nav-brand-year">2026</span>
           </span>
         </NavLink>
 
-        {inAdmin ? (
-          <nav ref={linksRef} className="nav-links" data-fade={fade} aria-label="Yönetim bölümleri">
-            {ADMIN_TABS.filter((tab) => canAccess(user, tab.access)).map((tab) => (
-              <NavLink key={tab.path} to={tab.path} className={linkClass}>
-                {tab.label}
-              </NavLink>
-            ))}
-          </nav>
-        ) : (
-          <nav ref={linksRef} className="nav-links" data-fade={fade} aria-label="Ana menü">
-            <NavLink to="/" end className={linkClass}>
-              Ana sayfa
+        <nav ref={linksRef} className="nav-links" data-fade={fade} aria-label="Yönetim bölümleri">
+          {ADMIN_TABS.filter((tab) => canAccess(user, tab.access)).map((tab) => (
+            <NavLink key={tab.path} to={tab.path} className={linkClass}>
+              {tab.label}
             </NavLink>
-            <NavLink to="/rules" className={linkClass}>
-              Kurallar
-            </NavLink>
-            <NavLink to="/mappool" className={linkClass}>
-              Mappool
-            </NavLink>
-            <NavLink to="/teams" className={linkClass}>
-              Takımlar
-            </NavLink>
-            <NavLink to="/qualifiers" className={linkClass}>
-              Elemeler
-            </NavLink>
-            <NavLink to="/bracket" className={linkClass}>
-              Maçlar
-            </NavLink>
-            <NavLink to="/stats" className={linkClass}>
-              İstatistik
-            </NavLink>
-            <NavLink to="/pickem" className={linkClass}>
-              Pick'em
-            </NavLink>
-            <NavLink to="/staff" className={linkClass}>
-              Ekip
-            </NavLink>
-            {canPlay(user) && (
-              <NavLink to="/team" className={linkClass}>
-                Takımım
-              </NavLink>
-            )}
-            {/* Only while the rules leave them a staff role to apply for (backend application.rs). */}
-            {user?.can_apply && (
-              <NavLink to="/apply" className={linkClass}>
-                Ekibe katıl
-              </NavLink>
-            )}
-            {user && !user.discord && (
-              <NavLink to="/discord" className={linkClass}>
-                Discord bağla
-              </NavLink>
-            )}
-          </nav>
-        )}
+          ))}
+        </nav>
       </div>
 
-      {inAdmin && (
-        <div className="nav-mode">
-          <span className="nav-mode-label">
-            <Icon name="settings" size={14} />
-            Yönetim panelindesin
-          </span>
-        </div>
-      )}
+      <div className="nav-mode">
+        <span className="nav-mode-label">
+          <Icon name="settings" size={14} />
+          Yönetim panelindesin
+        </span>
+      </div>
 
       <div className="nav-account">
-        {inAdmin ? (
-          <Link to={lastPublic.current} className="btn btn-secondary btn-sm">
-            <Icon name="arrowLeft" size={14} />
-            Siteye dön
-          </Link>
-        ) : (
-          isStaff(user) && (
-            <Link to="/admin" className="btn btn-secondary btn-sm nav-admin-link" title="Yönetim">
-              <Icon name="settings" size={14} />
-              <span className="nav-admin-text">Yönetim</span>
-            </Link>
-          )
-        )}
+        <Link to={lastPublicPath} className="btn btn-secondary btn-sm">
+          <Icon name="arrowLeft" size={14} />
+          Siteye dön
+        </Link>
         {user && <NotificationBell key={user.id} />}
-        {user ? (
+        {user && (
           <>
             <NavLink to="/profile" className="nav-user" aria-label={`Profil: ${user.username}`}>
               {user.avatar_url && <img className="nav-avatar" src={user.avatar_url} alt="" />}
@@ -190,10 +277,6 @@ export function NavBar() {
               <span className="nav-signout-text">Çıkış yap</span>
             </button>
           </>
-        ) : (
-          <button type="button" className="btn btn-primary btn-sm" onClick={loginWithOsu}>
-            osu! ile giriş yap
-          </button>
         )}
       </div>
     </header>

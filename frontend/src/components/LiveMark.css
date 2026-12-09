@@ -2,7 +2,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: var(--color-primary);
+  color: var(--color-live-ink);
   font-family: var(--font-figure);
   font-size: var(--text-md);
   font-weight: 800;
@@ -10,15 +10,15 @@
   white-space: nowrap;
 }
 
-/* The one lit thing besides the current stage: the dot carries the crystal's glow, and breathes. */
+/* The designs' live dot: red with its glow, breathing. */
 .live-mark::before {
   content: "";
   flex-shrink: 0;
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: currentColor;
-  box-shadow: var(--glow);
+  background: var(--color-live);
+  box-shadow: var(--glow-live);
   animation: live-mark-pulse 1.8s ease-in-out infinite;
 }
 

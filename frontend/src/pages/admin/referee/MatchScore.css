@@ -37,7 +37,7 @@
     background-color var(--duration-fast) ease,
     color var(--duration-fast) ease,
     box-shadow var(--duration-fast) ease;
-  font-family: var(--font-display);
+  font-family: var(--font-name);
 }
 
 .announce-team:first-child {

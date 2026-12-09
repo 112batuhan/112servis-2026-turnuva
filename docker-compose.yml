@@ -25,6 +25,9 @@ services:
       args:
         VITE_API_URL: ${VITE_API_URL:-}
         DEV_LOGIN: ${DEV_LOGIN:-false}
+        VITE_OSU_URL: ${VITE_OSU_URL:-}
+        VITE_DISCORD_URL: ${VITE_DISCORD_URL:-}
+        VITE_TWITCH_URL: ${VITE_TWITCH_URL:-}
     restart: unless-stopped
     depends_on:
       postgres:

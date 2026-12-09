@@ -6,6 +6,7 @@ import { useAuth } from "../../auth/AuthContext";
 import { DiscordMark } from "../../components/DiscordMark";
 import { DiscordMention } from "../../components/DiscordMention";
 import { ErrorAlert } from "../../components/ErrorAlert";
+import { SectionHead } from "../../components/SectionHead";
 import { usePageTitle } from "../../lib/usePageTitle";
 import "./StaffPage.css";
 
@@ -35,13 +36,11 @@ export function StaffPage() {
 
   return (
     <div className="page">
-      <div className="page-header">
-        <h1>Ekip</h1>
-        {staff && <span className="badge">{staff.length}</span>}
-        <div className="page-header-aside staff-hint">
-          Discord adına tıklarsan etiketi kopyalanır.
-        </div>
-      </div>
+      <SectionHead
+        level="page"
+        title="Ekip"
+        below={<span className="staff-hint">Discord adına tıklarsan etiketi kopyalanır.</span>}
+      />
       <ErrorAlert message={error} onDismiss={() => setError(null)} />
       {!staff && !error && <p className="status">Yükleniyor…</p>}
 
@@ -52,10 +51,12 @@ export function StaffPage() {
             const headingId = `staff-${role}`;
             return (
               <section key={role} className="staff-role" aria-labelledby={headingId}>
-                <header className="staff-role-head">
-                  <h2 id={headingId}>{title}</h2>
-                  <span className="staff-role-count">{members.length}</span>
-                </header>
+                <SectionHead
+                  level="sub"
+                  id={headingId}
+                  title={title}
+                  lead={<span className="pill pill-sm pill-navy num">{members.length}</span>}
+                />
                 {members.length === 0 ? (
                   <p className="staff-empty">Henüz kimse yok.</p>
                 ) : (
@@ -77,14 +78,9 @@ export function StaffPage() {
 function StaffRow({ member, isYou }: { member: StaffMember; isYou: boolean }) {
   return (
     <li className={`staff-member ${isYou ? "is-you" : ""}`}>
-      <img
-        className="staff-avatar"
-        src={member.avatar_url}
-        alt=""
-        width={40}
-        height={40}
-        loading="lazy"
-      />
+      <span className="staff-avatar">
+        <img src={member.avatar_url} alt="" loading="lazy" />
+      </span>
       <div className="staff-member-text">
         <span className="staff-member-name-line">
           <a

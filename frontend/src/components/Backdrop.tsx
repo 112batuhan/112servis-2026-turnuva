@@ -1,0 +1,37 @@
+import grain from "../assets/backdrop/grain.webp";
+import beamMist from "../assets/backdrop/beam-mist.webp";
+import beamTeal from "../assets/backdrop/beam-teal.webp";
+import beamViolet from "../assets/backdrop/beam-violet.webp";
+import flakeTopLeft from "../assets/backdrop/flake-tl.webp";
+import flakeTopRight from "../assets/backdrop/flake-tr.webp";
+import flakeBottomLeft from "../assets/backdrop/flake-bl.webp";
+import flakeBottomRight from "../assets/backdrop/flake-br.webp";
+import "./Backdrop.css";
+
+/**
+ * The winter night behind every page, built from the designers' own layers (the images in
+ * design/publicpagedesigns/images, shared by all their page designs): a grain ground, three
+ * light beams from the top, a navy fall-off and blurred snowflakes. Each layer sits where the
+ * designs put it in their 1920×1440 frame, scaled to cover the window. The beams hang from the
+ * top of the window and the two low snowflakes from its bottom, so both stay in view whatever
+ * the window's shape. Decoration only: fixed behind the content, hidden from assistive tech.
+ */
+export function Backdrop() {
+  return (
+    <div className="backdrop" aria-hidden="true">
+      <div className="backdrop-frame">
+        <img className="backdrop-grain" src={grain} alt="" />
+        <img className="backdrop-beam is-mist" src={beamMist} alt="" />
+        <img className="backdrop-beam is-teal" src={beamTeal} alt="" />
+        <img className="backdrop-beam is-violet" src={beamViolet} alt="" />
+        <div className="backdrop-falloff" />
+        <img className="backdrop-flake is-top-left" src={flakeTopLeft} alt="" />
+        <img className="backdrop-flake is-top-right" src={flakeTopRight} alt="" />
+      </div>
+      <div className="backdrop-frame is-bottom">
+        <img className="backdrop-flake is-bottom-left" src={flakeBottomLeft} alt="" />
+        <img className="backdrop-flake is-bottom-right" src={flakeBottomRight} alt="" />
+      </div>
+    </div>
+  );
+}

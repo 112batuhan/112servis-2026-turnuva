@@ -1,4 +1,336 @@
-/* One row at every width but phone portrait: the brand, the links (scrolling sideways in their own
+/* ---- The public bar ----
+   As the designs draw it: two halves around the trophy, each over a long frost rule with round
+   ends; the phases under the left rule, the match ticker and "Takımım" under the right. */
+.topbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-areas: "left trophy right";
+  align-items: start;
+  column-gap: clamp(var(--space-4), 3vw, 64px);
+  padding: 10px max(clamp(var(--space-4), 2.2vw, 44px), env(safe-area-inset-right)) 0
+    max(clamp(var(--space-4), 2.2vw, 44px), env(safe-area-inset-left));
+}
+
+.topbar-half {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.topbar-half.is-left {
+  grid-area: left;
+}
+
+.topbar-half.is-right {
+  grid-area: right;
+}
+
+/* The row the rule runs under: the links (and on the right, the account). */
+.topbar-half.is-left > .topbar-links,
+.topbar-row {
+  position: relative;
+  padding-bottom: 12px;
+}
+
+.topbar-half.is-left > .topbar-links::after,
+.topbar-row::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3.75px;
+  border-radius: var(--radius-full);
+  background: var(--color-frost);
+}
+
+.topbar-links {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.topbar-links::-webkit-scrollbar {
+  display: none;
+}
+
+.topbar-link {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  height: 34px;
+  padding: 0 clamp(8px, 0.9vw, 16px);
+  border-radius: var(--radius-full);
+  color: var(--color-text);
+  font-size: clamp(16px, 1.05vw, 19.5px);
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--duration-fast) ease;
+}
+
+.topbar-link:hover {
+  background: var(--color-hover);
+}
+
+.topbar-link.is-active {
+  background: var(--gloss), color-mix(in srgb, var(--color-frost) 42%, var(--color-pill));
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
+}
+
+/* The trophy over the designs' halo, which hangs from the window's top edge. */
+.topbar-trophy {
+  grid-area: trophy;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 128px;
+  height: 92px;
+  margin-top: -10px;
+  color: var(--color-text);
+}
+
+.topbar-halo {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 330px;
+  max-width: none;
+  height: auto;
+  transform: translateX(-50%);
+  pointer-events: none;
+  opacity: 0.9;
+}
+
+.topbar-trophy-mark {
+  position: relative;
+  width: 70px;
+  height: 70px;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.35));
+  transition: transform var(--duration-normal) var(--ease-out);
+}
+
+.topbar-trophy:hover .topbar-trophy-mark {
+  transform: translateY(-2px) rotate(-4deg);
+}
+
+.topbar-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.topbar-account {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 10px;
+}
+
+/* The bell with news is the designs' red pill. */
+.topbar-account .notif-bell .icon-btn {
+  width: 58px;
+  height: 32px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--gloss), var(--color-danger-fill);
+  color: var(--color-text);
+}
+
+.topbar-account .notif-bell .icon-btn:hover:not(:disabled) {
+  background: var(--gloss), var(--color-danger-fill);
+  filter: brightness(1.12);
+  color: var(--color-text);
+}
+
+/* The avatar sits in a pill-shaped frame, the designs' way of showing a player. */
+.topbar-user {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text);
+  font-size: clamp(16px, 1.05vw, 19.5px);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.topbar-avatar {
+  display: block;
+  width: 64px;
+  height: 34px;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-raised);
+  box-shadow: 0 0 0 2px var(--color-frost-soft);
+}
+
+.topbar-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.topbar-user:hover .topbar-username {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.topbar-signout {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-danger-fill);
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.topbar-signout:hover {
+  transform: translateX(2px);
+}
+
+.topbar-admin {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--radius-full);
+  background: var(--color-info-soft);
+  color: var(--color-info);
+  font-size: var(--text-md);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.topbar-admin:hover {
+  background: color-mix(in srgb, var(--color-info) 28%, transparent);
+}
+
+/* The login sits above the rule's end, as in the designs. */
+.topbar-login {
+  margin-bottom: 2px;
+}
+
+.topbar-sub {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+  min-width: 0;
+}
+
+.topbar-team,
+.topbar-discord {
+  margin-left: auto;
+}
+
+.topbar-discord + .topbar-team {
+  margin-left: 0;
+}
+
+.topbar-team.is-active {
+  box-shadow: 0 0 0 2px var(--color-frost);
+}
+
+.topbar-discord {
+  --pill: var(--color-discord);
+}
+
+/* Narrower than a wide desktop: the trophy moves to the top left, the right half (its links and
+   the account) beside it, the left half's links and the phases under both. */
+@media (max-width: 1180px) {
+  .topbar {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "trophy right"
+      "left left";
+    row-gap: var(--space-2);
+  }
+
+  .topbar-trophy {
+    width: 88px;
+    height: 72px;
+    margin-top: -6px;
+  }
+
+  .topbar-halo {
+    width: 220px;
+  }
+
+  .topbar-trophy-mark {
+    width: 52px;
+    height: 52px;
+  }
+}
+
+/* Phones: the right half's row wraps (account on top, its links under), the ticker gives way. */
+@media (max-width: 700px) {
+  .topbar {
+    row-gap: 4px;
+  }
+
+  .topbar-row {
+    flex-wrap: wrap-reverse;
+    row-gap: 4px;
+    padding-bottom: 6px;
+  }
+
+  .topbar-row::after {
+    height: 2px;
+  }
+
+  .topbar-row > .topbar-links {
+    flex: 1 1 100%;
+  }
+
+  .topbar-sub:not(:has(.topbar-team, .topbar-discord)) {
+    display: none;
+  }
+
+  .topbar-half.is-left > .topbar-links {
+    padding-bottom: 6px;
+  }
+
+  .topbar-account {
+    margin-left: auto;
+  }
+
+  .topbar-username,
+  .topbar-admin-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  .topbar-avatar {
+    width: 52px;
+    height: 30px;
+  }
+
+  .topbar-sub .match-ticker {
+    display: none;
+  }
+
+  .topbar-login {
+    height: 30px;
+    font-size: var(--text-md);
+  }
+}
+
+/* ---- The admin bar ----
+   One row at every width but phone portrait: the brand, the tabs (scrolling sideways in their own
    lane when they don't fit, never wrapping) and the account controls. */
 .navbar {
   position: sticky;
@@ -47,7 +379,7 @@
   font-size: var(--text-md);
   font-weight: 600;
   white-space: nowrap;
-  font-family: var(--font-display);
+  font-family: var(--font-name);
 }
 
 /* Wide enough for a host's tabs: the label sits in the middle of the bar, or as close to it as the
@@ -82,7 +414,7 @@
   align-items: center;
   gap: var(--space-2);
   min-height: var(--icon-button-size);
-  font-family: var(--font-display);
+  font-family: var(--font-name);
   font-size: var(--text-xl);
   font-weight: 400;
   line-height: 1;
@@ -90,12 +422,12 @@
   white-space: nowrap;
 }
 
-.nav-brand .brand-mark {
-  height: 26px;
+.nav-brand-mark {
+  color: var(--color-frost);
 }
 
 .nav-brand-year {
-  color: var(--color-primary);
+  color: var(--color-frost);
 }
 
 /* The lane the links scroll in. Its edges fade where links are scrolled out of view, so a cut-off
@@ -146,7 +478,7 @@
   transition:
     background-color var(--duration-fast) ease,
     color var(--duration-fast) ease;
-  font-family: var(--font-display);
+  font-family: var(--font-name);
 }
 
 .nav-link:hover {
@@ -154,11 +486,11 @@
   background: var(--color-hover);
 }
 
-/* Pressed into the bar like an empty team banner, lit in frost. */
+/* The current tab: the designs' frosted glass pill. */
 .nav-link.is-active {
-  color: var(--color-primary);
-  background: var(--color-surface-sunken);
-  box-shadow: inset 0 1px 2px var(--color-scrim);
+  color: var(--color-text);
+  background: var(--gloss), color-mix(in srgb, var(--color-frost) 42%, var(--color-pill));
+  border-radius: var(--radius-full);
 }
 
 .nav-account {
@@ -174,7 +506,7 @@
 .nav-account .btn {
   height: var(--icon-button-size);
   white-space: nowrap;
-  font-family: var(--font-display);
+  font-family: var(--font-name);
   font-size: var(--text-md);
 }
 
@@ -191,7 +523,7 @@
   border-radius: var(--radius-md);
   text-decoration: none;
   font-size: var(--text-base);
-  font-family: var(--font-display);
+  font-family: var(--font-name);
 }
 
 .nav-user:hover {
@@ -244,7 +576,7 @@
   .nav-admin-link {
     width: var(--icon-button-size);
     padding: 0;
-    font-family: var(--font-display);
+    font-family: var(--font-name);
     font-size: var(--text-md);
   }
 
