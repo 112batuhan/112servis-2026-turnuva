@@ -12,7 +12,8 @@
 // Highest allowed team value.
 pub const LIMIT: f64 = 20500.0;
 
-// BWS: rank · BADGE_BASE^(badges²).
+// BWS, the osu! tournaments' usual badge-weighted seeding: rank ^ (BADGE_BASE^(badges²)).
+// (The sheet writes rank · BADGE_BASE^(badges²); the power is the standard formula.)
 const BADGE_BASE: f64 = 0.9937;
 // The rank → pp fit: FIT_PP − FIT_SLOPE · ln(rank).
 const FIT_PP: f64 = 27035.0;
@@ -37,10 +38,10 @@ impl Standing {
     }
 }
 
-// The badge-weighted rank (the sheet's R_bws).
+// The badge-weighted rank (the sheet's R_bws): #61 with 9 badges is #12.
 pub fn bws_rank(s: Standing) -> f64 {
     let badges = f64::from(s.badges.max(0));
-    s.rank as f64 * BADGE_BASE.powf(badges * badges)
+    (s.rank as f64).powf(BADGE_BASE.powf(badges * badges))
 }
 
 // ln(1 + e^x) without overflowing for large x.
@@ -114,7 +115,9 @@ mod tests {
     #[test]
     fn badges_lower_the_rank() {
         assert_eq!(bws_rank(s(5000, 0)), 5000.0);
-        assert!((bws_rank(s(5000, 2)) - 5000.0 * 0.9937_f64.powi(4)).abs() < 1e-6);
+        assert!((bws_rank(s(5000, 2)) - 5000_f64.powf(0.9937_f64.powi(4))).abs() < 1e-6);
+        assert_eq!(bws_rank(s(61, 9)).round(), 12.0);
+        assert_eq!(bws_rank(s(1, 20)), 1.0);
         assert!(player_value(s(5000, 3)) > player_value(s(5000, 0)));
         assert!(min_partner_rank(s(5000, 3)) > min_partner_rank(s(5000, 0)));
     }

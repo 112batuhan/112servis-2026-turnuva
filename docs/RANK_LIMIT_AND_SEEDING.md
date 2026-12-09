@@ -8,7 +8,7 @@
 Teams are two players. The limit doesn't cap each player's rank on its own. Each player's osu!standard **global rank**, weighted by their **tournament badges**, is turned into a **player value**, and the two players' values together, the **team value**, must not be above the limit:
 
 ```
-badge-weighted rank   R_bws = rank · 0.9937^(badges²)
+badge-weighted rank   R_bws = rank ^ (0.9937^(badges²))
 fitted pp             P_bws = 27035 − 1892 · ln(R_bws)
 player value          P     = P_bws − (1 − S) · W · ln(1 + exp((P_bws − T) / W))
 team value            = player value (A) + player value (B)
@@ -21,7 +21,7 @@ limit = 20500        (a team may register while team value ≤ 20500)
 
 It follows the Desmos sheet [2026 Son Kis rank hesaplamasi](https://www.desmos.com/calculator/lwq3p1vq22), in three steps:
 
-1. **BWS.** The rank is lowered for every tournament badge the player has (the usual badge-weighted seeding formula), so a player with badges counts as stronger than their rank alone says.
+1. **BWS.** The rank is lowered for every tournament badge the player has, with the badge-weighted seeding formula osu! tournaments usually use, so a player with badges counts as stronger than their rank alone says (#61 with 9 badges counts as #12). The sheet writes it as `R_real · 0.9937^(B²)`; the standard formula, used here, raises the rank to that power instead.
 2. **Rank to pp.** The badge-weighted rank becomes a pp-like number through a curve fitted to the global ranks and pp of Turkish players ([the fitted player curve](https://docs.google.com/spreadsheets/d/1yh7BeUyXR9o5S24P6TZvjDfKyDQSm4DFlNbT3f8wJis/edit?gid=519628769#gid=519628769)). The sheet writes this pair as `R = 27035 · exp((27035 − P) / 1892)` and `P = 27035 + 1892 · ln(27035 / R)`. The two cancel out on the sheet's graph, whose axis is pp, but started from a real rank they give about 28 900 at #10 000, and every team would be over the limit. A least-squares fit of pp against ln(rank) over the spreadsheet's 1000 players gives exactly `P = 27035 − 1892 · ln(R)` (#14 259: 8 939 pp real, 8 938 fitted), and that is what the site uses.
 3. **Flattening the top.** Below about `T` the value is the fitted pp; above it, the value rises only `S` (a tenth) as fast as the pp does, bending over a width of about `W`. This lets the top players team up with fair partners instead of only very low ranked ones.
 
@@ -51,14 +51,14 @@ And for a #5 000 player with badges:
 | Badges | Badge-weighted rank | Player value | Best rank their teammate may have (no badges) |
 |---|---|---|---|
 | 0 | #5 000 | 10 793 | #9 232 |
-| 1 | #4 968 | 10 804 | #9 287 |
-| 3 | #4 724 | 10 890 | #9 738 |
-| 5 | #4 269 | 11 061 | #10 693 |
-| 10 | #2 658 | 11 818 | #16 117 |
+| 1 | #4 739 | 10 885 | #9 709 |
+| 3 | #3 122 | 11 570 | #14 099 |
+| 5 | #1 440 | 12 646 | #25 120 |
+| 10 | #92 | 14 149 | #55 829 |
 
 - **No rank is excluded.** Every player has possible partners: from about #89 000 on, a player can team up with anyone, #1 included.
 - The curve flattens towards the top, so the difference between #1 and #100 is small (903), and the difference between #1 000 and #5 000 is large (2 242).
-- A few badges change little (the weight grows with the square of the count); many badges count like a much better rank.
+- One badge changes little (the weight grows with the square of the count); several count like a much better rank.
 
 ### How it is applied
 
