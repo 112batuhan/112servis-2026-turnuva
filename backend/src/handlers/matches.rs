@@ -14,6 +14,7 @@ use uuid::Uuid;
 use super::{is_host, require_runs, require_unconcluded};
 use crate::{
     auth::AuthUser,
+    bancho::AssignedBot,
     db::{
         self,
         matches::{MatchKind, MatchRow},
@@ -494,12 +495,24 @@ fn parse_mp_id(raw: &str) -> Option<i64> {
 #[derive(Debug, Deserialize)]
 pub struct RoomBody {
     link: String,
+    // The one adding it made it, with `!mp make` from the referee page or their osu!
+    // client: Bancho has them as a referee of it.
+    #[serde(default)]
+    made_by_me: bool,
 }
 
-// POST /api/matches/:id/rooms — a referee or a host adds a room made elsewhere (its
-// link or id) until the match is concluded; hosts can any time. It's handed to the
-// least busy bot with room for it, which joins it once the room's maker adds it as a
-// referee. A room belongs to one match.
+#[derive(Debug, Serialize)]
+pub struct AddedRoom {
+    // The bot that follows it, which joins once the room's maker adds it as a referee
+    // (`!mp addref <bot>`); None when no bot could take it.
+    bot: Option<AssignedBot>,
+}
+
+// POST /api/matches/:id/rooms — a referee or a host puts a room on the match (its link
+// or id) until the match is concluded; hosts can any time. It's handed to a bot (the
+// maker's own when they made it with a bot's account, else the least busy one with room
+// for it), which joins it once someone in the room adds it as a referee. A room belongs
+// to one match.
 async fn add_room(
     State(state): State<AppState>,
     user: AuthUser,
@@ -510,13 +523,26 @@ async fn add_room(
     require_runs(&user)?;
     require_unconcluded(&user, &m)?;
     let mp_id = parse_mp_id(&body.link).ok_or(RoomError::BadMpLink)?;
+    let maker = match body.made_by_me {
+        true => db::user::find_username(&state.db, user.id).await?,
+        false => None,
+    };
     let bot = if m.concluded() {
         None
     } else {
-        state.bancho.assign_bot().await
+        state.bancho.assign_bot(maker.clone()).await
     };
-    link_room(&state, id, mp_id, bot, false, m.concluded(), None).await?;
-    Ok(StatusCode::NO_CONTENT)
+    link_room(
+        &state,
+        id,
+        mp_id,
+        bot.as_ref().map(|b| b.id),
+        false,
+        m.concluded(),
+        maker.as_deref(),
+    )
+    .await?;
+    Ok(Json(AddedRoom { bot }))
 }
 
 // DELETE /api/matches/:id/rooms/:mp_id — takes a mistaken room off the match, on

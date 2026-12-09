@@ -1,0 +1,211 @@
+/* The referee's clipboard: the lines a command wrote, while their Bancho connection can't reach the
+   room, to paste into the osu! client one by one. A floating sheet at the foot of the cockpit, in
+   reach from every tab; the lines read like the chat they go into, numbered in the order to paste,
+   the next one ringed in frost, the copied ones checked off. */
+.command-dock {
+  position: fixed;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: min(440px, calc(100vw - 2 * var(--space-4)));
+  max-height: min(60svh, 520px);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-popover);
+  animation: command-dock-in var(--duration-normal) var(--ease-out);
+}
+
+@keyframes command-dock-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+.command-dock-head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.command-dock-mark {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  transition:
+    background-color var(--duration-fast) ease,
+    color var(--duration-fast) ease;
+}
+
+.command-dock.is-done .command-dock-mark {
+  background: color-mix(in srgb, var(--color-success) 16%, transparent);
+  color: var(--color-success);
+}
+
+.command-dock-heading {
+  flex: 1;
+  min-width: 0;
+}
+
+.command-dock-title {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-md);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.command-dock-where {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.command-dock-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 0;
+  margin: 0;
+  padding: var(--space-1);
+  overflow-y: auto;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+  list-style: none;
+}
+
+/* A line: its place in the order, the line as it's pasted, and whether it's on the clipboard. */
+.command-dock-line {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 32px;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text-muted);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) ease,
+    border-color var(--duration-fast) ease,
+    color var(--duration-fast) ease;
+}
+
+.command-dock-line:hover {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+.command-dock-line:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+.command-dock-line.is-next {
+  border-color: color-mix(in srgb, var(--color-primary) 55%, transparent);
+  background: var(--color-primary-soft);
+  color: var(--color-text);
+}
+
+.command-dock-line.is-copied {
+  color: var(--color-text-subtle);
+}
+
+.command-dock-line.is-failed {
+  border-color: color-mix(in srgb, var(--color-warning) 50%, transparent);
+  color: var(--color-text);
+}
+
+.command-dock-index {
+  min-width: 2ch;
+  color: var(--color-text-subtle);
+  font-size: var(--text-sm);
+  text-align: right;
+}
+
+.command-dock-code {
+  overflow-wrap: anywhere;
+  font-family: var(--font-code);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+}
+
+/* Copying failed: one click selects the whole line to copy by hand. */
+.command-dock-line.is-failed .command-dock-code {
+  user-select: all;
+}
+
+.command-dock-code::selection {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.command-dock-state {
+  display: inline-flex;
+  align-items: center;
+  color: var(--color-primary);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+.command-dock-line.is-copied .command-dock-state {
+  color: var(--color-success);
+}
+
+.command-dock-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.command-dock-status {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.command-dock.is-done .command-dock-status {
+  color: var(--color-success);
+}
+
+.command-dock-next {
+  gap: var(--space-2);
+}
+
+.command-dock-next-count {
+  opacity: 0.75;
+}
+
+.command-dock-note {
+  margin: 0;
+  padding-top: var(--space-2);
+  border-top: var(--rule);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+/* A phone: a sheet across the foot of the screen, over the panel's own foot. */
+@media (max-width: 759px) {
+  .command-dock {
+    right: var(--space-2);
+    bottom: var(--space-2);
+    left: var(--space-2);
+    width: auto;
+  }
+}

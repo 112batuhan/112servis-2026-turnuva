@@ -70,11 +70,6 @@ impl Manager {
                         room.joined = true;
                         room.refused = false;
                         let match_id = room.match_id;
-                        // A room just made: its maker's connection sets it up now that the
-                        // bot is there to read it.
-                        if let Some(session) = room.setup_by.take() {
-                            self.set_up(match_id, mp_id, &session);
-                        }
                         run_dirty(&mut self.runs, match_id);
                     }
                     // Not ours to be in.
@@ -97,7 +92,13 @@ impl Manager {
                 message,
                 ..
             } => {
-                tracing::warn!(bot = %bot_id, code, subject, message, "Bancho refused a bot's command");
+                // A room's channel refused is expected while the bot waits to be added (it
+                // tries again every REJOIN_EVERY), so it isn't worth a warning.
+                if code == "403" {
+                    tracing::debug!(bot = %bot_id, subject, "Bancho kept a bot out of a room");
+                } else {
+                    tracing::warn!(bot = %bot_id, code, subject, message, "Bancho refused a bot's command");
+                }
                 let Some(mp_id) = room_id(&subject) else {
                     return;
                 };
@@ -143,7 +144,6 @@ impl Manager {
         room.closed = true;
         room.joined = false;
         room.leave_at = None;
-        room.setup_by = None;
         let match_id = room.match_id;
         run_dirty(&mut self.runs, match_id);
         let db = self.app.db.clone();
@@ -185,9 +185,9 @@ impl Manager {
         if action || !is_bancho_bot(&from) {
             return;
         }
-        let results = room.state.results.len();
+        let finished = room.state.finished;
         room.state.apply(&text, at);
-        let finished = room.state.results.len() != results;
+        let finished = room.state.finished != finished;
         if text == "Closed the match" {
             self.room_closed(mp_id);
         }

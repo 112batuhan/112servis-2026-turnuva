@@ -16,7 +16,6 @@ pub struct PoolEntry {
     pub beatmap_id: i64,
     // The mods the room plays it with, as acronyms (an FM or TB map's: none).
     pub mods: String,
-    pub mode: String,
     // Its category is freemod or the tiebreaker, or the map was added as FM or TB.
     pub freemod: bool,
 }
@@ -43,7 +42,6 @@ pub fn pool_entries(
                 map_id: map.id,
                 beatmap_id: map.beatmap_id,
                 mods: category::playable_mods(&map.mods).to_string(),
-                mode: map.mode.clone(),
                 freemod: category.kind.freemod() || category::is_kind_mark(&mark),
             });
         }

@@ -1,5 +1,12 @@
 import { del, get, patch, post, put } from "./client";
-import type { Player, PublicMatch, PublicQualifiers, RoomChat, StaffQualifiers } from "./types";
+import type {
+  AddedRoom,
+  Player,
+  PublicMatch,
+  PublicQualifiers,
+  RoomChat,
+  StaffQualifiers,
+} from "./types";
 
 export const fetchPublicQualifiers = () => get<PublicQualifiers>("/api/public/qualifiers");
 /** Signs the caller's team up for a lobby, or moves it there. */
@@ -25,9 +32,13 @@ export const fetchReferees = () => get<Player[]>("/api/referees");
 /** A referee passes their own id to take a match or null to give it up; hosts can pick anyone. */
 export const setReferee = (matchId: string, refereeId: string | null) =>
   put<void>(`/api/matches/${matchId}/referee`, { referee_id: refereeId });
-/** Adds an osu! multiplayer room, by link or room id. */
-export const addMatchRoom = (matchId: string, link: string) =>
-  post<void>(`/api/matches/${matchId}/rooms`, { link });
+/**
+ * Adds an osu! multiplayer room, by link or room id; `madeByMe` when the one adding it made it (so
+ * Bancho has them as a referee). Returns the bot handed the room, which joins once it's added as a
+ * referee (`!mp addref <bot>`).
+ */
+export const addMatchRoom = (matchId: string, link: string, madeByMe = false) =>
+  post<AddedRoom>(`/api/matches/${matchId}/rooms`, { link, made_by_me: madeByMe });
 export const removeMatchRoom = (matchId: string, mpId: number) =>
   del(`/api/matches/${matchId}/rooms/${mpId}`);
 export const setMatchNotes = (matchId: string, notes: string) =>

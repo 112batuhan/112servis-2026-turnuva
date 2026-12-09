@@ -13,7 +13,7 @@ use crate::{
     auth::AuthUser,
     bancho::{BotLimits, BotStatus, RoomCommand, LIMITS},
     db::{self, bancho::BotRow},
-    error::{AppError, BanchoError, GeneralError, MatchError, RoomError},
+    error::{AppError, BanchoError, GeneralError, MatchError},
     role::Role,
     secret::BotSecret,
     services::matches::load_match,
@@ -21,7 +21,7 @@ use crate::{
 };
 
 // Routes under the `/api` nest. Hosts manage the bot accounts on /admin/bancho; the
-// referee page asks the room's bot to make, set up and run the room.
+// referee page asks the room's bot back in or to let a referee in, and saves its score.
 pub fn routes() -> Router<AppState> {
     Router::new()
         .route(
@@ -29,7 +29,6 @@ pub fn routes() -> Router<AppState> {
             axum::routing::get(list_bots).post(create_bot),
         )
         .route("/bancho/bots/{id}", patch(update_bot).delete(delete_bot))
-        .route("/matches/{id}/room/create", post(create_room))
         .route("/matches/{id}/room/command", post(command))
         .route("/matches/{id}/room/save-score", post(save_score))
 }
@@ -195,34 +194,11 @@ async fn check_runs(state: &AppState, user: &AuthUser, id: Uuid) -> Result<(), A
     Ok(())
 }
 
-#[derive(Debug, Serialize)]
-pub struct CreatedRoom {
-    mp_id: i64,
-}
-
-// POST /api/matches/:id/room/create — the referee's own Bancho connection makes the
-// match's room (or a new one, to replace a broken room) and adds the least busy bot as
-// one of its referees; once the bot is in, the connection sets the room up and invites
-// the players. Refused without a connection, or when every bot already follows as many
-// rooms as Bancho allows.
-async fn create_room(
-    State(state): State<AppState>,
-    user: AuthUser,
-    Path(id): Path<Uuid>,
-) -> Result<impl IntoResponse, AppError> {
-    check_runs(&state, &user, id).await?;
-    let session = state
-        .irc_users
-        .link(user.id)
-        .ok_or(RoomError::NoIrcSession)?;
-    let mp_id = state.bancho.create_room(id, session).await?;
-    Ok(Json(CreatedRoom { mp_id }))
-}
-
-// POST /api/matches/:id/room/command — a command to the match's latest room, sent from
-// the referee's own Bancho connection (which has to be in the room's channel). `enter`
-// joins that channel, the room's bot first making them one of its referees if Bancho
-// wouldn't let them in; `rejoin` has the bot try the room again.
+// POST /api/matches/:id/room/command — asks the bot of the match's latest room.
+// `enter` lets the referee in: their Bancho connection on the site joins the room's
+// channel, the bot first adding them as a referee (`!mp addref`) if Bancho won't; without
+// a connection the bot adds them straight away, for their osu! client. `rejoin` has the
+// bot try the room again. Every other line of the room is the referee's own.
 async fn command(
     State(state): State<AppState>,
     user: AuthUser,
@@ -231,7 +207,10 @@ async fn command(
 ) -> Result<impl IntoResponse, AppError> {
     check_runs(&state, &user, id).await?;
     let session = state.irc_users.link(user.id);
-    state.bancho.command(id, command, session).await?;
+    let username = db::user::find_username(&state.db, user.id)
+        .await?
+        .ok_or(GeneralError::NotFound)?;
+    state.bancho.command(id, command, session, username).await?;
     Ok(StatusCode::NO_CONTENT)
 }
 

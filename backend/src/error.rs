@@ -649,14 +649,6 @@ pub enum BanchoError {
     AlreadyABot,
     #[error("BOT_SECRET_KEY isn't set on the server")]
     BotSecretMissing,
-    #[error("no bot is connected to Bancho")]
-    NoBotConnected,
-    #[error("every bot already follows as many rooms as Bancho allows (4 each)")]
-    BotsFull,
-    #[error("BanchoBot didn't answer; look at your private messages with it")]
-    BanchobotNoAnswer,
-    #[error("Bancho won't let your account open another room; close one of your rooms first")]
-    RefereeCantMake,
     #[error("the room manager is restarting, try again")]
     Restarting,
 }
@@ -667,12 +659,7 @@ impl BanchoError {
             Self::BadUsername | Self::BadIrcPassword | Self::BotSecretMissing => {
                 StatusCode::BAD_REQUEST
             }
-            Self::AlreadyABot
-            | Self::NoBotConnected
-            | Self::BotsFull
-            | Self::BanchobotNoAnswer
-            | Self::RefereeCantMake
-            | Self::Restarting => StatusCode::CONFLICT,
+            Self::AlreadyABot | Self::Restarting => StatusCode::CONFLICT,
         }
     }
 }
@@ -695,56 +682,21 @@ pub enum RoomError {
     BotOffline,
     #[error("the room's bot isn't in the room yet")]
     BotNotInRoom,
-    #[error("connect to Bancho on the referee page first")]
-    NoIrcSession,
-    #[error("join the room's channel first")]
-    NotInChannel,
-    #[error("a room is already being made")]
-    MakingRoom,
     #[error("osu!'s record of the room hasn't been read yet; try again in a few seconds")]
     ResultsNotRead,
-    #[error(
-        "your account is one of the bots and is already in as many rooms as Bancho allows (4)"
-    )]
-    AccountFull,
-    #[error("slots go from 1 to 16")]
-    BadSlot,
-    #[error("nobody is in that slot")]
-    SlotEmpty,
-    #[error("the staff list isn't loaded yet")]
-    StaffNotLoaded,
-    #[error("only referees, streamers and commentators can be added as referees")]
-    CantBeReferee,
-    #[error("a player of the match can't be one of its room's referees")]
-    PlayerCantReferee,
-    #[error("a bot is only added to the room it follows")]
-    BotInBotRoom,
-    #[error("they aren't a referee of this room")]
-    NotReferee,
 }
 
 impl RoomError {
     fn status(self) -> StatusCode {
         match self {
-            Self::BadMpLink
-            | Self::BadSlot
-            | Self::SlotEmpty
-            | Self::CantBeReferee
-            | Self::PlayerCantReferee
-            | Self::BotInBotRoom
-            | Self::NotReferee => StatusCode::BAD_REQUEST,
+            Self::BadMpLink => StatusCode::BAD_REQUEST,
             Self::Taken
             | Self::Closed
             | Self::MatchNotRun
             | Self::WithoutBot
             | Self::BotOffline
             | Self::BotNotInRoom
-            | Self::NoIrcSession
-            | Self::NotInChannel
-            | Self::MakingRoom
-            | Self::ResultsNotRead
-            | Self::AccountFull
-            | Self::StaffNotLoaded => StatusCode::CONFLICT,
+            | Self::ResultsNotRead => StatusCode::CONFLICT,
         }
     }
 }

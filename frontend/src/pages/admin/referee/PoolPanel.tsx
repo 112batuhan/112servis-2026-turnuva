@@ -1,16 +1,19 @@
 import { IconButton } from "../../../components/IconButton";
 import { matchTeams, type MatchTeam, type PoolEntry } from "../../../lib/matchPool";
-import { controlBlocker, type RefereeRoomState } from "./useRefereeRoom";
+import { mapCommands } from "../../../lib/roomCommands";
+import { commandTitle, controlBlocker, type RefereeRoomState } from "./useRefereeRoom";
 import { PoolView, draftPhase } from "../../../components/match/PoolView";
 
 /**
- * The match's map pool. Clicking a map has the room's bot set it and its mods in the room. In a
+ * The match's map pool. Clicking a map sets it and its mods in the room (sent from the referee's
+ * connection, or copied for their osu! client). In a
  * bracket match the referee also marks the bans and picks as the stage's order has them: each map
  * offers the next step's buttons (ban or pick) for both teams, the one whose turn it is first; a
  * pick sets the map too. Banned maps can't be picked.
  */
 export function PoolPanel({ referee }: { referee: RefereeRoomState }) {
-  const { room, currentEntry, finished, controlsReady, canRun, busy, actions } = referee;
+  const { room, currentEntry, finished, controlsReady, canRun, busy, delivery, options, actions } =
+    referee;
   const { standing, draft, turn } = referee;
   if (!room) return null;
   // The server tells apart a beatmap that's in the pool twice by the mods it was played with.
@@ -91,7 +94,7 @@ export function PoolPanel({ referee }: { referee: RefereeRoomState }) {
           banned
             ? `${entry.label}: ${banned.name} yasakladı`
             : controlsReady
-              ? `${entry.label} seç: !mp map ${entry.map.beatmap_id}, ${entry.freemod ? "Freemod" : entry.map.mods || "NM"}`
+              ? `${entry.label} seç. ${commandTitle(delivery, mapCommands(entry, options.noFail))}`
               : (blocker ?? ""),
         onPick: (entry) => actions.pickMap(entry.map),
       }}

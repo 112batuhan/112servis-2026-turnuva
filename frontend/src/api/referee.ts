@@ -22,10 +22,8 @@ export const setNextPick = (matchId: string, teamId: string | null) =>
 export const setIgnoredMap = (matchId: string, key: string, ignored: boolean) =>
   put<void>(`/api/matches/${matchId}/ignored-maps`, { key, ignored });
 
-// The room's bot (backend/src/bancho).
-/** The least busy bot with room for one makes the match's room (or a new one) and sets it up. */
-export const createRoom = (matchId: string) =>
-  post<{ mp_id: number }>(`/api/matches/${matchId}/room/create`);
+// The room's bot (backend/src/bancho). Every other line of the room is the referee's own, sent from
+// their Bancho connection or pasted into their osu! client (lib/roomCommands.ts).
 export const roomCommand = (matchId: string, command: RoomCommand) =>
   post<void>(`/api/matches/${matchId}/room/command`, command);
 /** Saves the score as the bots count it, now. */

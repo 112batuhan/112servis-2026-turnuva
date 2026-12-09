@@ -128,6 +128,14 @@ pub async fn find_user(pool: &PgPool, user_id: Uuid) -> sqlx::Result<Option<User
     Ok(Some(UserProfile { osu, discord, ban }))
 }
 
+// A user's osu! username.
+pub async fn find_username(pool: &PgPool, user_id: Uuid) -> sqlx::Result<Option<String>> {
+    sqlx::query_scalar::<_, String>("SELECT username FROM osu_users WHERE id = $1")
+        .bind(user_id)
+        .fetch_optional(pool)
+        .await
+}
+
 // One person on the public staff page: everyone holding at least one role, with their linked
 // Discord. Staff Discord accounts are public on purpose (players contact staff there); players'
 // accounts stay staff-only.

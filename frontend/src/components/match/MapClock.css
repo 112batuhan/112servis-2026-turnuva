@@ -133,6 +133,35 @@
   background: color-mix(in srgb, var(--color-warning) 8%, transparent);
 }
 
+/* Commands are copied rather than sent: a state, not a fault, so it takes the info tone. */
+.lobby-notice.is-copy {
+  border-color: color-mix(in srgb, var(--color-info) 40%, transparent);
+  background: var(--color-info-soft);
+}
+
+.lobby-notice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* The link of a room made in the osu! client: the field takes the row, its buttons beside it. */
+.lobby-made-link {
+  align-items: stretch;
+}
+
+.lobby-made-link-row {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.lobby-made-link-row .input {
+  flex: 1 1 24ch;
+  min-width: 0;
+}
+
 .lobby-notice-text {
   display: flex;
   flex: 1 1 32ch;
@@ -430,6 +459,30 @@
   padding: var(--space-3);
   border-radius: var(--radius-md);
   background: var(--color-surface-sunken);
+}
+
+/* Where the commands go, over them: the room (sent) or the clipboard (copied). */
+.lobby-commands-mode {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.lobby-commands-mode strong {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.lobby-commands-mode svg {
+  flex-shrink: 0;
+  color: var(--color-text-subtle);
+}
+
+.lobby-commands.is-copy .lobby-commands-mode svg {
+  color: var(--color-info);
 }
 
 .lobby-command-row {

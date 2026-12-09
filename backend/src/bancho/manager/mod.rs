@@ -6,8 +6,8 @@
 
 mod bots;
 mod events;
-mod making;
 mod offline;
+mod referees;
 mod requests;
 mod runs;
 mod saving;
@@ -35,7 +35,7 @@ use super::{
     Request,
 };
 use crate::{
-    db::{self, bancho::BotLogin, stats::QualifierMapRow, user::StaffMember},
+    db::{self, bancho::BotLogin, stats::QualifierMapRow},
     error::AppError,
     live::Change,
     osu_api::matches::MatchGame,
@@ -61,11 +61,12 @@ const OSU_RETRY: [Duration; 5] = [
     Duration::from_secs(20),
     Duration::from_secs(30),
 ];
-// How long BanchoBot gets to answer a referee's !mp make.
-const MAKE_TIMEOUT: Duration = Duration::from_secs(20);
 // How long a referee asking into a room's channel waits for Bancho's refusal, and then
 // for the bot to add them.
 const ENTER_TIMEOUT: Duration = Duration::from_secs(60);
+// A bot Bancho kept out of a room tries again this often: a referee who added it from their
+// osu! client (`!mp addref <bot>`) has no connection on the site to tell the manager so.
+const REJOIN_EVERY: Duration = Duration::from_secs(10);
 // A concluded match's room is left by its bot this long after, so the last lines (a
 // result, a "gg") are still logged and a conclusion clicked by mistake can be undone; it
 // then stops counting against the bot. Closing the room is the referee's.
@@ -84,16 +85,6 @@ struct Bot {
     refused_password: Option<String>,
 }
 
-// A room a referee's connection is making: its !mp make waits for BanchoBot's answer.
-struct Making {
-    match_id: Uuid,
-    // The bot that will follow it.
-    bot: Uuid,
-    session: SessionLink,
-    reply: oneshot::Sender<Result<i64, AppError>>,
-    deadline: Instant,
-}
-
 struct Room {
     mp_id: i64,
     match_id: Uuid,
@@ -109,8 +100,6 @@ struct Room {
     state: RoomState,
     // When the bot leaves it.
     leave_at: Option<OffsetDateTime>,
-    // The referee's connection that made it: it sets the room up once the bot is in.
-    setup_by: Option<SessionLink>,
     // The account that made it, as it logged in (`match_rooms.maker`): a referee of the
     // room without being listed in `state.refs`. None for a room made elsewhere.
     maker: Option<String>,
@@ -152,19 +141,16 @@ struct Manager {
     next_conn: u64,
     rooms: HashMap<i64, Room>,
     runs: HashMap<Uuid, Run>,
-    staff: Vec<StaffMember>,
-    staff_loaded: bool,
     // Changes to read again on the next tick.
     pending: HashSet<Uuid>,
     pending_all: bool,
     status_changed: bool,
     chat: mpsc::UnboundedSender<ChatWrite>,
     saver: mpsc::UnboundedSender<SaveJob>,
-    // Rooms being made, by the referee's connection: one at a time each, since
-    // BanchoBot's answer doesn't say which request it's for.
-    making: HashMap<u32, Making>,
     // Referees' connections asking into a room's channel, by room and normalize_name.
     entering: HashMap<(i64, String), Entering>,
+    // When the bots kept out of their rooms last tried again.
+    rejoined_at: Instant,
 }
 
 struct ChatWrite {
@@ -207,15 +193,13 @@ pub(super) async fn run(app: AppState, inbox: SharedReceiver<Request>) {
         next_conn: 1,
         rooms: HashMap::new(),
         runs: HashMap::new(),
-        staff: Vec::new(),
-        staff_loaded: false,
         pending: HashSet::new(),
         pending_all: false,
         status_changed: false,
         chat: spawn_chat_writer(app.clone()),
         saver: spawn_saver(app.clone()),
-        making: HashMap::new(),
         entering: HashMap::new(),
+        rejoined_at: Instant::now(),
         app,
     };
     manager.reload_bots().await;

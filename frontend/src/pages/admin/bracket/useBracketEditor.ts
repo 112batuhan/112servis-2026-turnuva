@@ -149,7 +149,10 @@ export function useBracketEditor(staffView: boolean) {
     remove: (id: string) => run(() => deleteBracketMatch(id)),
     setScore: (id: string, team1: number | null, team2: number | null) =>
       run(() => setBracketScore(id, team1, team2)),
-    addRoom: (id: string, link: string) => run(() => addMatchRoom(id, link)),
+    addRoom: (id: string, link: string) =>
+      run(async () => {
+        await addMatchRoom(id, link);
+      }),
     removeRoom: (id: string, mpId: number) => run(() => removeMatchRoom(id, mpId)),
     setReferee: (id: string, userId: string | null) => run(() => setReferee(id, userId)),
     setStreamer: (id: string, userId: string | null) => run(() => setStreamer(id, userId)),

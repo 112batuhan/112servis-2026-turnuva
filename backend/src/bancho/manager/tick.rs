@@ -1,4 +1,5 @@
-//! What the manager does on its clock: giving up on answers that never came, leaving
+//! What the manager does on its clock: giving up on referees asking in, letting kept-out
+//! bots try their rooms again, leaving
 //! finished rooms, reading changed matches again and pushing changed rooms.
 
 use time::OffsetDateTime;
@@ -6,9 +7,8 @@ use tokio::time::Instant;
 use uuid::Uuid;
 
 use crate::bancho::connection::{bot::BotCmd, irc::room_channel};
-use crate::error::BanchoError;
 
-use super::Manager;
+use super::{Manager, REJOIN_EVERY};
 
 impl Manager {
     pub(super) async fn tick(&mut self) {
@@ -26,22 +26,26 @@ impl Manager {
         }
         let now = Instant::now();
 
-        // !mp make answers that never came.
-        let late: Vec<u32> = self
-            .making
-            .iter()
-            .filter(|(_, m)| m.deadline <= now)
-            .map(|(&session, _)| session)
-            .collect();
-        for session in late {
-            if let Some(making) = self.making.remove(&session) {
-                let _ = making
-                    .reply
-                    .send(Err(BanchoError::BanchobotNoAnswer.into()));
-                self.status_changed = true;
+        // Referees asking in whom Bancho never refused, or the bot never added.
+        self.entering.retain(|_, e| e.until > now);
+
+        // Bots kept out of a running match's room try again, in case someone added them.
+        if now.duration_since(self.rejoined_at) >= REJOIN_EVERY {
+            self.rejoined_at = now;
+            let refused: Vec<(i64, Uuid)> = self
+                .rooms
+                .values()
+                .filter(|r| r.refused && !r.closed && self.runs.contains_key(&r.match_id))
+                .filter_map(|r| {
+                    r.bot
+                        .filter(|&b| self.bot_online(Some(b)))
+                        .map(|b| (r.mp_id, b))
+                })
+                .collect();
+            for (mp_id, bot) in refused {
+                self.bot_raw(bot, BotCmd::Join(room_channel(mp_id)));
             }
         }
-        self.entering.retain(|_, e| e.until > now);
 
         // osu!'s record of the rooms whose read is due.
         let reads: Vec<Uuid> = self

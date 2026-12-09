@@ -398,7 +398,11 @@ function StaffLobbyCard({
               rooms={lobby.rooms}
               editable={canEdit}
               disabled={busy}
-              onAdd={(link) => run(() => addMatchRoom(lobby.id, link))}
+              onAdd={(link) =>
+                run(async () => {
+                  await addMatchRoom(lobby.id, link);
+                })
+              }
               onRemove={(mpId) => run(() => removeMatchRoom(lobby.id, mpId))}
             />
           </dd>

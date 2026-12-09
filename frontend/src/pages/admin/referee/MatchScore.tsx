@@ -1,7 +1,7 @@
 import { Icon } from "../../../components/Icon";
 import { stepLabel } from "../../../lib/draftOrder";
 import { scoreMessage } from "../../../lib/matchPool";
-import { controlBlocker, type RefereeRoomState } from "./useRefereeRoom";
+import { commandTitle, controlBlocker, type RefereeRoomState } from "./useRefereeRoom";
 import "./MatchScore.css";
 
 /**
@@ -10,7 +10,7 @@ import "./MatchScore.css";
  * other team.
  */
 export function AnnounceScore({ referee }: { referee: RefereeRoomState }) {
-  const { room, teams, tally, turn, controlsReady, canControl, actions } = referee;
+  const { room, teams, tally, turn, controlsReady, canControl, delivery, actions } = referee;
   if (!room || !tally || teams.length !== 2) return null;
   const message = scoreMessage(teams, [tally.team1, tally.team2], turn);
   return (
@@ -42,12 +42,12 @@ export function AnnounceScore({ referee }: { referee: RefereeRoomState }) {
         className="btn btn-secondary announce-send"
         disabled={!controlsReady}
         title={
-          controlsReady ? `Odaya yazılacak: ${message}` : (controlBlocker(referee) ?? undefined)
+          controlsReady ? commandTitle(delivery, [message]) : (controlBlocker(referee) ?? undefined)
         }
         aria-description={message}
         onClick={actions.announceScore}
       >
-        <Icon name="send" size={15} />
+        <Icon name={delivery === "send" ? "send" : "copy"} size={15} />
         Skoru odaya yaz
       </button>
     </div>

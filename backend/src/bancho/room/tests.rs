@@ -60,16 +60,12 @@ fn follows_live_events() {
     assert!(room.is_ref("some ref"));
     room.apply(MATCH_STARTED, now());
     assert!(room.playing);
+    // The chat's score lines are left to the chat: osu!'s record has the scores.
     room.apply("A finished playing (Score: 1000, PASSED).", now());
-    room.apply("B b finished playing (Score: 900, FAILED).", now());
-    room.apply("The match has finished!", now());
+    room.apply(MATCH_FINISHED, now());
     assert!(!room.playing);
-    let result = &room.results[0];
-    assert_eq!(result.beatmap_id, Some(9));
-    assert_eq!(result.room_mods, "HDNF");
-    assert!(!result.freemod);
-    assert_eq!(result.scores[1].mods.as_deref(), Some("HDNF"));
-    assert!(!result.scores[1].passed);
+    assert_eq!(room.finished, 1);
+    assert!(room.map_started_at.is_none());
     room.apply("Kicked A from the match.", now());
     room.apply("B b left the game.", now());
     assert!(room.slots.is_empty());
@@ -79,10 +75,6 @@ fn follows_live_events() {
 
 #[test]
 fn parses_replies() {
-    assert_eq!(
-        parse_created("Created the tournament match https://osu.ppy.sh/mp/111 112S: (A) vs (B)"),
-        Some(111)
-    );
     assert_eq!(
         parse_joined("x joined in slot 3 for team red."),
         Some(("x", 3, Some(SlotTeam::Red)))

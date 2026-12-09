@@ -122,6 +122,8 @@
   --font-figure:
     "Helvetica Neue LT Pro Condensed", "Helvetica Neue LT Pro", "Arial Narrow", Arial, sans-serif;
   --font-wide: "Helvetica Neue LT Pro Extended", "Helvetica Neue LT Pro", Arial, sans-serif;
+  /* Lines to paste as they are (the referee page's !mp commands): every character told apart. */
+  --font-code: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
   --text-xs: 12px;
   --text-sm: 13px;
   --text-md: 14px;

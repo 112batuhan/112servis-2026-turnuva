@@ -140,11 +140,6 @@ export const ERROR_TEXT = {
     bad_irc_password: "Bu geçerli bir IRC şifresi değil.",
     already_a_bot: "Bu hesap zaten bir bot.",
     bot_secret_missing: "Sunucuda BOT_SECRET_KEY ayarlı değil, bot şifresi kaydedilemiyor.",
-    no_bot_connected: "Bancho'ya bağlı bot yok.",
-    bots_full: "Bütün botlar izleyebileceği kadar odada (her biri 4).",
-    banchobot_no_answer: "BanchoBot cevap vermedi; BanchoBot ile özel mesajlarına bak.",
-    referee_cant_make:
-      "Bancho hesabının yeni oda açmasına izin vermiyor; önce açık odalarından birini kapat.",
     restarting: "Oda yöneticisi yeniden başlıyor, tekrar dene.",
   },
   room: {
@@ -155,19 +150,7 @@ export const ERROR_TEXT = {
     without_bot: "Bu odayı izleyen bot yok.",
     bot_offline: "Odanın botu Bancho'ya bağlı değil.",
     bot_not_in_room: "Odanın botu henüz odada değil.",
-    no_irc_session: "Önce hakem sayfasından Bancho'ya bağlan.",
-    not_in_channel: "Önce odanın kanalına gir.",
-    making_room: "Zaten bir oda açılıyor.",
     results_not_read: "osu!'nun maç kaydı henüz okunmadı; birkaç saniye sonra tekrar dene.",
-    account_full:
-      "Hesabın botlardan biri ve Bancho'nun izin verdiği kadar odada (4): önce birinden çık ya da başka hesapla bağlan.",
-    bad_slot: "Slotlar 1'den 16'ya kadar.",
-    slot_empty: "O slotta kimse yok.",
-    staff_not_loaded: "Ekip listesi henüz yüklenmedi.",
-    cant_be_referee: "Odaya yalnızca hakem, yayıncı ve yorumcular hakem olarak eklenebilir.",
-    player_cant_referee: "Maçın oyuncusu odanın hakemi olamaz.",
-    bot_in_bot_room: "Bir bot yalnızca izlediği odaya eklenir.",
-    not_referee: "Bu kişi odanın hakemi değil.",
   },
   discord: {
     bot_missing: "Discord botu kurulu değil.",

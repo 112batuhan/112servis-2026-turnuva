@@ -25,13 +25,6 @@ use super::{
 
 impl Manager {
     pub(super) async fn resync(&mut self) {
-        match db::user::list_staff(&self.app.db).await {
-            Ok(staff) => {
-                self.staff = staff;
-                self.staff_loaded = true;
-            }
-            Err(err) => tracing::error!(error = ?err, "could not read the staff"),
-        }
         let tracked = match db::bancho::list_tracked_rooms(&self.app.db).await {
             Ok(rooms) => rooms,
             Err(err) => {
@@ -85,7 +78,6 @@ impl Manager {
                     refused: false,
                     state,
                     leave_at: None,
-                    setup_by: None,
                     maker: t.maker.clone(),
                 },
             );
@@ -124,10 +116,8 @@ impl Manager {
             }
         };
         let running_set: HashSet<Uuid> = running.iter().copied().collect();
-        // A match whose room is being made (or waits for a bot) has none yet, but keeps its
-        // run: the room is put on it once BanchoBot answers.
         for id in self.runs.keys().copied().collect::<Vec<_>>() {
-            if !running_set.contains(&id) && !self.making_for(id) {
+            if !running_set.contains(&id) {
                 self.end_run(id);
             }
         }
@@ -400,7 +390,7 @@ impl Manager {
         };
         self.match_rooms(id).iter().any(|room| {
             let recorded = games.get(&room.mp_id).map_or(0, |g| osu_results(g).len());
-            recorded < room.state.results.len()
+            recorded < room.state.finished
         })
     }
 

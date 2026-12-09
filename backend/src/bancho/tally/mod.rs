@@ -15,4 +15,4 @@ pub use pool::{entry_of, pool_entries, PoolEntry};
 pub use results::{
     osu_results, room_results, scorer, team_totals, Finished, RosterPlayer, TeamTotal,
 };
-pub use standings::{score_message, standing_of, turn_of, Standing};
+pub use standings::{standing_of, turn_of, Standing};

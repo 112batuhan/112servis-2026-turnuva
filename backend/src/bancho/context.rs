@@ -8,10 +8,7 @@ use sqlx::PgPool;
 use time::OffsetDateTime;
 use uuid::Uuid;
 
-use super::{
-    room::SlotTeam,
-    tally::{lobby_key, pool_entries, score_key, PoolEntry, RosterPlayer},
-};
+use super::tally::{lobby_key, pool_entries, score_key, PoolEntry, RosterPlayer};
 use crate::{
     db::{
         self,
@@ -23,31 +20,9 @@ use crate::{
     views::lobby_name,
 };
 
-// Prefixed to every room name: "112S: (Team A) vs (Team B)".
-const ROOM_PREFIX: &str = "112S";
-
-// The colour each side of a bracket match plays as: team 1 blue, team 2 red.
-fn side_color(side: u8) -> SlotTeam {
-    if side == 1 {
-        SlotTeam::Blue
-    } else {
-        SlotTeam::Red
-    }
-}
-
-// The slots each side's two players sit in: team 1 (blue) in 1 and 2, team 2 in 3 and 4.
-fn side_slots(side: u8) -> [i32; 2] {
-    if side == 1 {
-        [1, 2]
-    } else {
-        [3, 4]
-    }
-}
-
 #[derive(Debug, Clone)]
 pub struct MatchTeam {
     pub id: Uuid,
-    pub name: String,
 }
 
 #[derive(Debug, Clone)]
@@ -57,9 +32,6 @@ pub struct MatchContext {
     pub forfeit: bool,
     // "W3", "Lobi B": how the bots page names it.
     pub label: String,
-    // The osu! room name: "112S: (Team A) vs (Team B)", or "112S: (Qualifiers) vs
-    // (Lobby B)" for a lobby.
-    pub room_name: String,
     // Bracket matches: team 1 (blue) and team 2 (red), once both are known.
     pub sides: Option<[MatchTeam; 2]>,
     pub roster: Vec<RosterPlayer>,
@@ -117,26 +89,16 @@ pub async fn load(pool: &PgPool, id: Uuid) -> sqlx::Result<Option<MatchContext>>
     let mut roster = Vec::new();
     let mut names = Vec::new();
     for team_id in &order {
-        let side = match bracket {
-            true if Some(*team_id) == row.team1_id => Some(1),
-            true if Some(*team_id) == row.team2_id => Some(2),
-            _ => None,
-        };
         let players: Vec<_> = members.iter().filter(|m| m.team_id == *team_id).collect();
-        if let Some(first) = players.first() {
-            names.push(MatchTeam {
-                id: *team_id,
-                name: first.team_name.clone(),
-            });
+        if !players.is_empty() {
+            names.push(MatchTeam { id: *team_id });
         }
-        for (i, m) in players.iter().enumerate() {
+        for m in &players {
             roster.push(RosterPlayer {
                 user_id: m.player.id,
                 osu_id: m.player.osu_id,
                 username: m.player.username.clone(),
                 team_id: *team_id,
-                color: side.map(side_color),
-                home: side.and_then(|s| side_slots(s).get(i).copied()),
             });
         }
     }
@@ -146,16 +108,6 @@ pub async fn load(pool: &PgPool, id: Uuid) -> sqlx::Result<Option<MatchContext>>
         _ => None,
     };
     let lobby = lobby_name(row.lobby_index.unwrap_or_default());
-    let room_name = if bracket {
-        let name = |id: Option<Uuid>| team(id).map_or("TBD".to_string(), |t| t.name);
-        format!(
-            "{ROOM_PREFIX}: ({}) vs ({})",
-            name(row.team1_id),
-            name(row.team2_id)
-        )
-    } else {
-        format!("{ROOM_PREFIX}: (Qualifiers) vs (Lobby {lobby})")
-    };
 
     let entries = match row.stage_id {
         Some(stage) => pool_entries(
@@ -190,7 +142,6 @@ pub async fn load(pool: &PgPool, id: Uuid) -> sqlx::Result<Option<MatchContext>>
         } else {
             format!("Lobi {lobby}")
         },
-        room_name,
         sides,
         roster,
         best_of: row.stage_best_of,

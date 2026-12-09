@@ -544,18 +544,6 @@
   font-style: italic;
 }
 
-.room-player-score {
-  color: var(--color-text);
-  font-family: var(--font-figure);
-  font-size: var(--text-lg);
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-}
-
-.room-player-score.is-failed {
-  color: var(--color-danger);
-}
-
 /* A player on the wrong colour: said under their name, and the move button is the fix, so it's lit. */
 .room-player-wrong {
   color: var(--color-danger);

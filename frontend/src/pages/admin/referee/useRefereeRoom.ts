@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   addManualResult,
   forfeitMatch,
@@ -11,7 +11,6 @@ import {
 import { errorMessage } from "../../../api/client";
 import { addMatchRoom, concludeMatch, removeMatchRoom } from "../../../api/matches";
 import {
-  createRoom,
   fetchRefereeRoom,
   fetchRoomChat,
   roomCommand,
@@ -21,23 +20,42 @@ import {
   setRoomOptions,
   syncFromOsu,
 } from "../../../api/referee";
-import type {
-  AdminTeamPlayer,
-  PublicPoolMap,
-  RefereeRoom,
-  RoomAccess,
-  RoomCommand,
-} from "../../../api/types";
+import type { AdminTeamPlayer, PublicPoolMap, RefereeRoom, RoomAccess } from "../../../api/types";
 import { useSignedInUser } from "../../../auth/AuthContext";
 import { hasRole } from "../../../auth/roles";
 import { conversationKey, useIrc } from "../../../irc/IrcContext";
 import {
+  BANCHO_BOT,
   isRoomRef,
   sameName,
   type RoomSlot,
   type ScoreMode,
   type SlotTeam,
 } from "../../../lib/bancho";
+import {
+  ABORT,
+  ABORT_TIMER,
+  addRefCommand,
+  CLOSE,
+  inviteCommand,
+  kickCommand,
+  lockCommand,
+  makeCommand,
+  mapCommands,
+  matchSlots,
+  moveCommands,
+  parseCreated,
+  placeCommands,
+  refusedMake,
+  removeRefCommand,
+  roomName,
+  setUpCommands,
+  SETTINGS,
+  startCommand,
+  timerCommand,
+  withRefresh,
+  type Placement,
+} from "../../../lib/roomCommands";
 import { standingOf, type Standing } from "../../../lib/bestOf";
 import { LIVE_REFRESH_MS } from "../../../lib/useLiveRefresh";
 import {
@@ -57,10 +75,12 @@ import {
   matchDraft,
   matchTeams,
   poolEntries,
+  scoreMessage,
   type MatchTeam,
 } from "../../../lib/matchPool";
 import { toChatLine, type ChatLine } from "../../../lib/roomChat";
-import { useRoomStaff } from "../../../lib/roomStaff";
+import { staffRole, useRoomStaff } from "../../../lib/roomStaff";
+import { useCommandClipboard } from "./useCommandClipboard";
 import { useAction } from "../../../lib/useAction";
 import { useMatchFeed } from "../../../lib/useMatchFeed";
 
@@ -92,10 +112,20 @@ const DEFAULT_OPTIONS: RoomOptions = {
 };
 
 /**
+ * How the page's commands reach the room: sent from the referee's own Bancho connection, as if they
+ * typed them in the room, or (offline, or not in the room's channel) copied for them to paste into
+ * their osu! client.
+ */
+export type Delivery = "send" | "copy";
+
+/** How long BanchoBot gets to answer !mp make. */
+const MAKE_TIMEOUT_MS = 20_000;
+
+/**
  * Owns the referee page's data. The room itself (its slots, map, finished maps, score) is the
  * bots' reading of it, the same on every page and kept up to date over the live socket. The
- * referee runs it through their own Bancho connection: it opens the room, every command goes out
- * from it (once it's in the room's channel), and so does what they write in the room.
+ * referee runs it: every !mp line is written here (lib/roomCommands.ts) and goes out from their own
+ * Bancho connection as if they typed it, or onto their clipboard when it can't reach the room.
  */
 export function useRefereeRoom(matchId: string) {
   const user = useSignedInUser();
@@ -162,7 +192,9 @@ export function useRefereeRoom(matchId: string) {
   const inChannel = latestChat?.joined ?? false;
   const roomOpen = access !== null && access !== "closed";
   const canControl = canRun;
-  const controlsReady = canRun && !concluded && roomOpen && online && inChannel;
+  // Commands always do something: they go out, or onto the clipboard.
+  const controlsReady = canRun && !concluded && roomOpen;
+  const delivery: Delivery = online && inChannel ? "send" : "copy";
 
   // What the room keeps about the match, shared by everyone on it (RoomSettings).
   const settings = room?.settings;
@@ -245,15 +277,160 @@ export function useRefereeRoom(matchId: string) {
   const streamerIsRef = streamer !== null && isRoomRef(lobby, streamer.username);
   const [syncing, setSyncing] = useState(false);
 
-  // A command for the room, sent from the referee's connection. It's queued at once; what it does
-  // shows as BanchoBot answers.
-  const command = useCallback(
-    (cmd: RoomCommand) => {
+  const clipboard = useCommandClipboard();
+  const copyLines = clipboard.copy;
+  const send = irc.send;
+
+  // A command's lines for the latest room: sent from the referee's connection when it's in the
+  // room's channel, copied for their osu! client otherwise.
+  const deliver = useCallback(
+    (title: string, lines: string[]) => {
+      if (!channel || lines.length === 0) return;
       setError(null);
-      roomCommand(matchId, cmd).catch((e) => setError(errorMessage(e)));
+      if (delivery === "send") for (const line of lines) send(channel, line);
+      else copyLines(title, lines, channel);
     },
-    [matchId, setError],
+    [channel, delivery, send, copyLines, setError],
   );
+
+  // A player in the room, addressed by osu! id once the roster knows them (the chat's joins only
+  // give the name).
+  const withId = useCallback(
+    (slot: RoomSlot): RoomSlot => {
+      const r = findRoster(slot);
+      return r ? { ...slot, userId: r.player.osu_id } : slot;
+    },
+    [findRoster],
+  );
+
+  const setUpLines = useCallback(
+    () =>
+      room
+        ? setUpCommands(
+            room.kind === "bracket",
+            options.scoreMode,
+            roster.map((r) => r.player.osu_id),
+          )
+        : [],
+    [room, options.scoreMode, roster],
+  );
+
+  // ---------- making a room ----------
+
+  const me = user.username;
+  const name = useMemo(() => {
+    if (!room) return "";
+    if (room.kind !== "bracket")
+      return roomName({ kind: "qualifier", lobby: room.lobby_name ?? "" });
+    const team = (id: string | null) => room.teams.find((t) => t.id === id)?.name ?? null;
+    return roomName({ kind: "bracket", team1: team(room.team1_id), team2: team(room.team2_id) });
+  }, [room]);
+
+  // A room this tab is making from the referee's connection: !mp make went to BanchoBot after its
+  // line `since`, and its answer is awaited until `until`.
+  const [making, setMaking] = useState<{ since: number; until: number } | null>(null);
+  // !mp make was copied for the referee's osu! client: the room's link is awaited from them.
+  const [awaitingLink, setAwaitingLink] = useState(false);
+  // A room just put on the match, set up once its bot is in, so the bot reads all of it.
+  const [pendingSetup, setPendingSetup] = useState<number | null>(null);
+
+  // The room is on the site: its bot is added as a referee (by the maker, the bot then joining),
+  // and once it's in the room is set up.
+  const linkMade = useCallback(
+    async (link: string) => {
+      const { bot } = await addMatchRoom(matchId, link, true);
+      const mpId = Number(/(\d+)\s*$/.exec(link)?.[1] ?? NaN);
+      await reload();
+      setAwaitingLink(false);
+      if (!Number.isFinite(mpId)) return;
+      setPendingSetup(mpId);
+      // A bot made with the maker's own account is a referee already.
+      const lines = bot && !sameName(bot.username, me) ? [addRefCommand(bot.username)] : [];
+      const where = `#mp_${mpId}`;
+      // The maker's connection is in the new room's channel from the start: no need to wait for
+      // its JOIN to echo back.
+      if (online) for (const line of lines) send(where, line);
+      else
+        copyLines("Botu hakem ekle", lines, where, {
+          note: "Bot odaya girince kurulum satırları burada sırayla gelir.",
+        });
+    },
+    [matchId, me, online, reload, send, copyLines],
+  );
+
+  // BanchoBot's private answer to the !mp make this tab sent.
+  const banchoLines = irc.conversations[conversationKey(BANCHO_BOT)]?.lines;
+  const answering = useRef(false);
+  useEffect(() => {
+    if (!making || answering.current) return;
+    const answer = banchoLines?.find(
+      (l) => l.id > making.since && sameName(l.from, BANCHO_BOT) && !l.notice,
+    );
+    if (answer) {
+      const mpId = parseCreated(answer.text);
+      if (mpId !== null) {
+        answering.current = true;
+        run(() => linkMade(`https://osu.ppy.sh/mp/${mpId}`)).finally(() => {
+          answering.current = false;
+          setMaking(null);
+        });
+        return;
+      }
+      if (refusedMake(answer.text)) {
+        setMaking(null);
+        setError("Bancho hesabının yeni oda açmasına izin vermedi: açık odalarından birini kapat.");
+        return;
+      }
+    }
+    const wait = making.until - Date.now();
+    const timer = setTimeout(
+      () => {
+        setMaking(null);
+        setError("BanchoBot cevap vermedi; BanchoBot ile özel mesajlarına bak.");
+      },
+      Math.max(0, wait),
+    );
+    return () => clearTimeout(timer);
+  }, [making, banchoLines, linkMade, run, setError]);
+
+  // The new room's bot is in: it's set up now, so the bot reads every line of it.
+  const latestMp = current?.mp_id ?? null;
+  useEffect(() => {
+    if (pendingSetup === null || latestMp !== pendingSetup || access !== "in") return;
+    setPendingSetup(null);
+    const lines = setUpLines();
+    if (delivery === "send" && channel) for (const line of lines) send(channel, line);
+    else if (channel)
+      copyLines("Odayı kur", lines, channel, {
+        copyNow: false,
+        note: "Bot odaya girdi: satırları sırayla yapıştır.",
+      });
+  }, [pendingSetup, latestMp, access, delivery, channel, setUpLines, send, copyLines]);
+
+  const kickOutsiders = () => {
+    const outsiders = lobby.slots.filter(
+      (s) => !findRoster(s) && staffRole(staff, withId(s)) === null,
+    );
+    deliver(
+      "Hepsini at",
+      outsiders.map((s) => kickCommand(withId(s))),
+    );
+  };
+
+  const placements = (): Placement[] =>
+    roster
+      .filter((r) => r.color !== null)
+      .map((r) => ({
+        osuId: r.player.osu_id,
+        username: r.player.username,
+        slot: r.home,
+        team: r.color,
+      }));
+
+  const mapLines = (map: PublicPoolMap) => {
+    const entry = entries.find((e) => e.map.id === map.id);
+    return entry ? mapCommands(entry, options.noFail) : [];
+  };
 
   const actions = {
     reload,
@@ -272,15 +449,30 @@ export function useRefereeRoom(matchId: string) {
     },
 
     /**
-     * The referee's connection makes a room and the least busy bot is added to follow it; once the
-     * bot is in, the connection sets the room up and invites the players. Also replaces a broken
-     * room.
+     * Makes the match's room (or a new one, to replace a broken room). Online, the referee's
+     * connection sends !mp make to BanchoBot and the room goes on the match once it answers;
+     * offline, !mp make is copied for their osu! client and the room's link is awaited from them.
+     * Either way the least busy bot is then added as a referee, and the room set up once it's in.
      */
-    createRoom: () =>
-      run(async () => {
-        await createRoom(matchId);
-        await reload();
-      }),
+    createRoom: () => {
+      if (!room) return;
+      setError(null);
+      const line = makeCommand(name);
+      if (online) {
+        const since = (banchoLines ?? []).reduce((max, l) => Math.max(max, l.id), 0);
+        setMaking({ since, until: Date.now() + MAKE_TIMEOUT_MS });
+        send(BANCHO_BOT, line);
+      } else {
+        copyLines("Oda oluştur", [line], BANCHO_BOT, {
+          note: "BanchoBot'un verdiği oda linkini buraya, “Oda linki” alanına yapıştır.",
+        });
+        setAwaitingLink(true);
+      }
+    },
+    /** Gives up waiting for the link of a room made in the osu! client. */
+    cancelLink: () => setAwaitingLink(false),
+    /** The link of the room the referee made with !mp make in their osu! client. */
+    addMadeRoom: (link: string) => run(() => linkMade(link)),
 
     /** Adds a room made some other way; it's handed to a bot, which joins once it's added as a referee. */
     addRoom: (link: string) =>
@@ -295,37 +487,42 @@ export function useRefereeRoom(matchId: string) {
         await reload();
       }),
 
-    setUpRoom: () => command({ type: "set_up" }),
-    invite: (osuId: number) => command({ type: "invite", osu_id: osuId }),
-    inviteAll: () => command({ type: "invite_all" }),
+    setUpRoom: () => deliver("Odayı kur", setUpLines()),
+    invite: (osuId: number) => deliver("Davet et", [inviteCommand(osuId)]),
+    inviteAll: () =>
+      deliver(
+        "Hepsini davet et",
+        roster.map((r) => inviteCommand(r.player.osu_id)),
+      ),
     /** Moves whoever is in a slot to slot `to` and onto `team` (either null to leave it), swapping with whoever holds it. */
     place: (slot: RoomSlot, to: number | null, team: SlotTeam | null) =>
-      command({ type: "move", slot: slot.slot, to, team }),
+      deliver("Yerine gönder", withRefresh(moveCommands(lobby, withId(slot), to, team))),
     /** Puts every bracket player in the room in their slot and on their team's colour. */
-    fixPlacement: () => command({ type: "place_all" }),
-    kick: (slot: RoomSlot) => command({ type: "kick", slot: slot.slot }),
+    fixPlacement: () => {
+      const all = placements();
+      deliver("Yerleri düzelt", withRefresh(placeCommands(lobby, all, matchSlots(all))));
+    },
+    kick: (slot: RoomSlot) => deliver("Odadan at", [kickCommand(withId(slot))]),
     /** Removes everyone in the room who isn't a player of the match, a host, a referee or a streamer. */
-    kickOutsiders: () => command({ type: "kick_outsiders" }),
+    kickOutsiders,
     /** Makes someone one of the room's referees, or takes it back. */
-    addRef: (username: string) => command({ type: "add_ref", username }),
-    removeRef: (username: string) => command({ type: "remove_ref", username }),
+    addRef: (username: string) => deliver("Hakem ekle", [addRefCommand(username)]),
+    removeRef: (username: string) => deliver("Hakemlikten çıkar", [removeRefCommand(username)]),
     /** The match's streamer as one of the room's referees (their tournament client shows its chat), or back. */
     toggleStreamerRef: () => {
       if (!streamer) return;
-      command(
-        streamerIsRef
-          ? { type: "remove_ref", username: streamer.username }
-          : { type: "add_ref", username: streamer.username },
-      );
+      deliver("Yayıncı hakem", [
+        streamerIsRef ? removeRefCommand(streamer.username) : addRefCommand(streamer.username),
+      ]);
     },
     /** Sets a map and its mods in the room, without recording who picked it. */
-    pickMap: (map: PublicPoolMap) => command({ type: "map", map_id: map.id }),
+    pickMap: (map: PublicPoolMap) => deliver("Map seç", mapLines(map)),
 
     /** Records a team's pick, then sets the map in the room. */
     pick: (map: PublicPoolMap, teamId: string) =>
       run(async () => {
         await setMapPick(matchId, map.id, teamId);
-        if (controlsReady) await roomCommand(matchId, { type: "map", map_id: map.id });
+        if (controlsReady) deliver("Map seç", mapLines(map));
         await reload();
       }),
 
@@ -345,25 +542,36 @@ export function useRefereeRoom(matchId: string) {
     },
 
     /** Tells the room the running score and whose ban or pick is next. */
-    announceScore: () => command({ type: "announce_score" }),
-    settings: () => command({ type: "settings" }),
-    lock: (locked: boolean) => command({ type: "lock", locked }),
-    timer: (seconds: number) => command({ type: "timer", seconds }),
-    abortTimer: () => command({ type: "abort_timer" }),
-    start: (seconds: number) => command({ type: "start", seconds }),
-    abort: () => command({ type: "abort" }),
-    close: () => command({ type: "close" }),
+    announceScore: () => {
+      if (tally && teams.length === 2)
+        deliver("Skoru odaya yaz", [scoreMessage(teams, [tally.team1, tally.team2], turn)]);
+    },
+    settings: () => deliver("Odayı yenile", [SETTINGS]),
+    lock: (locked: boolean) => deliver(locked ? "Kilitle" : "Kilidi aç", [lockCommand(locked)]),
+    timer: (seconds: number) => deliver("Zamanlayıcı", [timerCommand(seconds)]),
+    abortTimer: () => deliver("Zamanlayıcıyı durdur", [ABORT_TIMER]),
+    start: (seconds: number) => deliver("Başlat", [startCommand(seconds)]),
+    abort: () => deliver("İptal et", [ABORT]),
+    close: () => deliver("Odayı kapat", [CLOSE]),
     /** Adds the room's own bot as a referee (!mp addref), so it joins and follows the room. */
     addBot: () => {
-      if (botName) command({ type: "add_ref", username: botName });
+      if (botName) deliver("Botu hakem ekle", [addRefCommand(botName)]);
     },
     /** The bot tries the room's channel again, once it was added as a referee. */
-    rejoin: () => command({ type: "rejoin" }),
+    rejoin: () => {
+      setError(null);
+      roomCommand(matchId, { type: "rejoin" }).catch((e) => setError(errorMessage(e)));
+    },
     /**
-     * The referee's connection joins the room's channel; when Bancho won't let it in (someone else
-     * made the room), the room's bot makes them one of its referees first.
+     * Lets the referee into a room someone else made, the one line a bot sends for them. With a
+     * connection on the site it joins the room's channel, the room's bot adding them as a referee
+     * (!mp addref) when Bancho won't; without one the bot adds them right away, for their osu!
+     * client.
      */
-    enter: () => command({ type: "enter" }),
+    enter: () => {
+      setError(null);
+      roomCommand(matchId, { type: "enter" }).catch((e) => setError(errorMessage(e)));
+    },
 
     /** Leaves a finished map out of the score ("Sayma"), or counts it again. */
     toggleIgnored: (key: string) => {
@@ -460,6 +668,10 @@ export function useRefereeRoom(matchId: string) {
     botReady,
     canControl,
     controlsReady,
+    delivery,
+    clipboard,
+    making: making !== null,
+    awaitingLink,
     lobby,
     currentEntry,
     mapStartedAt: lobby.mapStartedAt,
@@ -488,21 +700,25 @@ export function useRefereeRoom(matchId: string) {
 export type RefereeRoomState = ReturnType<typeof useRefereeRoom>;
 
 /**
- * Why the room can't take a command from the referee right now, or null when it can: commands go
- * out from their own Bancho connection, which has to be in the room's channel.
+ * Why the room can't take a command from the referee right now, or null when it can. Commands don't
+ * wait for a Bancho connection: without one (or outside the room's channel) they're copied.
  */
 export function controlBlocker(
-  referee: Pick<RefereeRoomState, "room" | "canRun" | "access" | "online" | "inChannel">,
+  referee: Pick<RefereeRoomState, "room" | "canRun" | "access">,
 ): string | null {
-  const { room, canRun, access, online, inChannel } = referee;
+  const { room, canRun, access } = referee;
   if (!room) return "Yükleniyor";
   if (!canRun) return "Bu maçın hakemi değilsin";
   if (room.concluded_at) return "Maç bitti";
   if (access === null) return "Önce oda aç";
   if (access === "closed") return "Oda kapandı";
-  if (!online) return "Önce Bancho'ya bağlan";
-  if (!inChannel) return "Odanın kanalında değilsin: Odaya gir";
   return null;
+}
+
+/** What clicking a command does with its lines, for its tooltip: "!mp start 5" sent, or copied. */
+export function commandTitle(delivery: Delivery, lines: string[]): string {
+  const text = lines.join(" · ");
+  return delivery === "send" ? `Odaya gönderilir: ${text}` : `Panoya kopyalanır: ${text}`;
 }
 
 /**

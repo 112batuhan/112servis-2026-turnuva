@@ -1,18 +1,16 @@
 //! Reads BanchoBot's lines in a multiplayer channel into the room's state: its slots,
-//! teams, map, mods and the scores of every map played. Message formats are
-//! BanchoBot's; anything unrecognised is just left in the chat. The room's state is a
-//! fold of its saved chat, so a restart reads it back from the database.
+//! teams, map, mods and referees, and when a map starts and finishes. The scores aren't
+//! read from the chat: a finished map has osu!'s record of the room read (tally/). Message
+//! formats are BanchoBot's; anything unrecognised is just left in the chat. The room's
+//! state is a fold of its saved chat, so a restart reads it back from the database.
 
-pub mod commands;
 mod mods;
 mod parse;
 #[cfg(test)]
 mod tests;
 
 pub use mods::{is_freemod, mod_acronyms, split_mods};
-pub use parse::{parse_created, parse_joined, parse_left};
-
-use std::collections::HashMap;
+pub use parse::{parse_joined, parse_left};
 
 use serde::{Deserialize, Serialize};
 use time::OffsetDateTime;
@@ -21,11 +19,12 @@ use crate::bancho::names::{normalize_name, same_name};
 
 use self::{
     mods::describe_mods,
-    parse::{digits, parse_finished, parse_slot, word},
+    parse::{digits, parse_slot, word},
 };
 
-// BanchoBot's line as a map starts.
+// BanchoBot's lines as a map starts and finishes.
 pub const MATCH_STARTED: &str = "The match has started!";
+pub const MATCH_FINISHED: &str = "The match has finished!";
 
 const OSU: &str = "https://osu.ppy.sh";
 
@@ -77,10 +76,10 @@ pub struct RoomSlot {
     pub mods_known: bool,
 }
 
+// A player's score on a finished map, from osu!'s record of the room.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct MapScore {
     pub username: String,
-    // Known when the score came from osu! rather than the chat, which only names players.
     pub user_id: Option<i64>,
     pub score: i64,
     pub passed: bool,
@@ -96,9 +95,6 @@ pub struct MapResult {
     pub room_mods: String,
     pub freemod: bool,
     pub scores: Vec<MapScore>,
-    // Each player's team when the map finished, by normalize_name.
-    #[serde(skip)]
-    pub teams: HashMap<String, Option<SlotTeam>>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
@@ -115,11 +111,9 @@ pub struct RoomState {
     pub playing: bool,
     pub closed: bool,
     pub slots: Vec<RoomSlot>,
-    // Scores of the map being played.
-    pub current: Vec<MapScore>,
-    // Finished maps, oldest first.
+    // How many maps BanchoBot said finished here: osu!'s record should have as many.
     #[serde(skip)]
-    pub results: Vec<MapResult>,
+    pub finished: usize,
     // Who was added as a referee of the room and not removed since, by normalize_name.
     // The room's maker isn't listed.
     pub refs: Vec<String>,
@@ -337,13 +331,11 @@ impl RoomState {
             }
             MATCH_STARTED => {
                 self.playing = true;
-                self.current.clear();
                 self.map_started_at = Some(at);
             }
-            "The match has finished!" => self.finish(),
+            MATCH_FINISHED => self.finish(),
             "Aborted the match" => {
                 self.playing = false;
-                self.current.clear();
                 self.map_started_at = None;
             }
             "Closed the match" => {
@@ -351,53 +343,13 @@ impl RoomState {
                 self.playing = false;
                 self.map_started_at = None;
             }
-            _ => {
-                if let Some(score) = parse_finished(text) {
-                    self.current
-                        .retain(|s| !same_name(&s.username, &score.username));
-                    self.current.push(score);
-                }
-            }
+            _ => {}
         }
     }
 
+    // The map's scores are osu!'s to tell (the manager reads its record a moment later).
     fn finish(&mut self) {
-        let teams = self
-            .slots
-            .iter()
-            .map(|s| (normalize_name(&s.username), s.team))
-            .collect();
-        let freemod = is_freemod(self.mods.as_deref());
-        let room_mods = mod_acronyms(self.mods.as_deref().unwrap_or_default());
-        // Each player's mods: the room's, plus their own with freemod as the last
-        // !mp settings showed them (the bot asks for it as each map starts).
-        let scores = std::mem::take(&mut self.current)
-            .into_iter()
-            .map(|score| {
-                let slot = self
-                    .slots
-                    .iter()
-                    .find(|s| same_name(&s.username, &score.username));
-                let own = if freemod {
-                    slot.filter(|s| s.mods_known).map(|s| s.mods.clone())
-                } else {
-                    Some(String::new())
-                };
-                MapScore {
-                    user_id: score.user_id.or(slot.and_then(|s| s.user_id)),
-                    mods: own.map(|own| format!("{room_mods}{own}")),
-                    ..score
-                }
-            })
-            .collect();
-        self.results.push(MapResult {
-            beatmap_id: self.beatmap_id,
-            beatmap_name: self.beatmap_name.clone(),
-            room_mods,
-            freemod,
-            scores,
-            teams,
-        });
+        self.finished += 1;
         self.playing = false;
         self.map_started_at = None;
         for s in &mut self.slots {

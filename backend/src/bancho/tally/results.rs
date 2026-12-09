@@ -1,28 +1,22 @@
 //! The maps finished in a match's rooms, from osu!'s record of them, and who scored what
 //! on them.
 
-use std::collections::HashMap;
-
 use serde::Serialize;
 use uuid::Uuid;
 
 use crate::bancho::{
     names::same_name,
-    room::{split_mods, MapResult, MapScore, SlotTeam},
+    room::{split_mods, MapResult, MapScore},
 };
 use crate::osu_api::matches::MatchGame;
 
-// A player of the match, with their team and, in a bracket match, where they belong.
+// A player of the match, with their team.
 #[derive(Debug, Clone)]
 pub struct RosterPlayer {
     pub user_id: Uuid,
     pub osu_id: i64,
     pub username: String,
     pub team_id: Uuid,
-    // Bracket matches: the colour the player's team plays as.
-    pub color: Option<SlotTeam>,
-    // Bracket matches: the room slot the player belongs in.
-    pub home: Option<i32>,
 }
 
 // The roster player a score is by: by osu! id when it's known, by name otherwise.
@@ -106,7 +100,6 @@ pub fn osu_results(games: &[MatchGame]) -> Vec<MapResult> {
                 room_mods,
                 freemod,
                 scores,
-                teams: HashMap::new(),
             }
         })
         .collect()

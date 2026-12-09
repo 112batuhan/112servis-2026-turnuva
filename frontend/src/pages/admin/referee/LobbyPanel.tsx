@@ -10,7 +10,16 @@ import { MatchHistory } from "./MatchHistory";
 import { AnnounceScore } from "./MatchScore";
 import { RoomPlayers } from "./RoomPlayers";
 import { REF_ROLES } from "../../../lib/roomStaff";
-import { controlBlocker, type RefereeRoomState } from "./useRefereeRoom";
+import { commandTitle, controlBlocker, type RefereeRoomState } from "./useRefereeRoom";
+import {
+  ABORT,
+  ABORT_TIMER,
+  inviteCommand,
+  lockCommand,
+  SETTINGS,
+  startCommand,
+  timerCommand,
+} from "../../../lib/roomCommands";
 import { MapClock } from "../../../components/match/MapClock";
 
 /**
@@ -19,7 +28,7 @@ import { MapClock } from "../../../components/match/MapClock";
  * them, the commands that act on them, then the score over every map played so far, the maps it
  * was counted from. The room's links, setup options and referees open from the room bar, since
  * they're seldom touched. Everything sent to the room goes out from the referee's own Bancho
- * connection.
+ * connection, or is copied for their osu! client when that can't reach the room.
  */
 export function LobbyPanel({ referee }: { referee: RefereeRoomState }) {
   const { room, lobby, channel, access, botReady, canRun, online, busy, actions } = referee;
@@ -29,8 +38,13 @@ export function LobbyPanel({ referee }: { referee: RefereeRoomState }) {
   const concluded = room.concluded_at !== null;
   const current = room.rooms.length > 0 ? room.rooms[room.rooms.length - 1] : null;
   const manage = canRun ? undefined : "Bu maçın hakemi değilsin";
-  // A room is opened from the referee's own connection.
-  const making = manage ?? (online ? undefined : "Oda açmak için önce Bancho'ya bağlan");
+  const making = referee.making;
+  // Online, BanchoBot is asked from the referee's connection; offline !mp make is copied.
+  const makeTitle =
+    manage ??
+    (online
+      ? "Bancho bağlantından !mp make gönderilir"
+      : "!mp make panoya kopyalanır: osu!'da BanchoBot'a özelden yapıştır");
 
   return (
     <section className="lobby-panel" aria-label="Maç">
@@ -62,11 +76,8 @@ export function LobbyPanel({ referee }: { referee: RefereeRoomState }) {
               <button
                 type="button"
                 className="btn btn-secondary btn-sm"
-                disabled={!canRun || !online || busy}
-                title={
-                  making ??
-                  "Oda bozulduysa ya da kapandıysa kendi bağlantınla yenisini açarsın; eskisi listede kalır"
-                }
+                disabled={!canRun || busy || making}
+                title={`Oda bozulduysa ya da kapandıysa yenisini açarsın; eskisi listede kalır. ${makeTitle}`}
                 onClick={() => {
                   const open = access === "in" && !lobby.closed;
                   if (
@@ -77,7 +88,7 @@ export function LobbyPanel({ referee }: { referee: RefereeRoomState }) {
                   }
                 }}
               >
-                {busy ? "Oda kuruluyor…" : "Yeni oda aç"}
+                {making ? "Oda kuruluyor…" : "Yeni oda aç"}
               </button>
             )}
             {channel && (
@@ -94,6 +105,7 @@ export function LobbyPanel({ referee }: { referee: RefereeRoomState }) {
       </header>
 
       <div className="lobby-body">
+        {referee.awaitingLink && !concluded && <MadeRoomLink referee={referee} />}
         {channel && !concluded && canRun && !lobby.closed && <ChannelNotice referee={referee} />}
         {channel && !concluded && !botReady && canRun && <BotNotice referee={referee} />}
         {channel && settings && (
@@ -112,7 +124,7 @@ export function LobbyPanel({ referee }: { referee: RefereeRoomState }) {
                 type="button"
                 className="btn btn-danger btn-sm"
                 disabled={!referee.controlsReady || lobby.closed}
-                title={controlBlocker(referee) ?? "!mp close: odayı osu!'da kapatır"}
+                title={controlBlocker(referee) ?? commandTitle(referee.delivery, ["!mp close"])}
                 onClick={() => {
                   if (window.confirm("Oda kapatılsın mı (!mp close)? Bu geri alınamaz."))
                     actions.close();
@@ -126,27 +138,25 @@ export function LobbyPanel({ referee }: { referee: RefereeRoomState }) {
         {!channel && (
           <div className="lobby-create">
             <p className="lobby-create-text">
-              Oda senin Bancho bağlantınla açılır ve en az meşgul bot odaya hakem olarak eklenir.
-              Bot odayı izler: sohbeti kaydeder, slotları ve skoru okur. Bot girince oda{" "}
+              Odayı sen açarsın: Bancho'ya bağlıysan <code>!mp make</code> bağlantından gider,
+              değilsen panoya kopyalanır ve osu!'da BanchoBot'a özelden yapıştırırsın. Oda maça
+              eklenince en az meşgul bot hakem yapılır ve odayı izler: sohbeti kaydeder, slotları
+              okur, her map bitince skoru osu!'dan alır. Bot girince oda{" "}
               {bracket ? "Team Vs" : "Head to Head"} olarak kurulur, kilitlenir ve oyuncular davet
-              edilir; gerisi senin komutlarınla yürür.
+              edilir.
             </p>
             <RoomOptions referee={referee} />
             <button
               type="button"
               className="btn btn-primary"
-              disabled={!canRun || !online || busy || concluded}
-              title={making}
+              disabled={!canRun || busy || making || concluded}
+              title={makeTitle}
               onClick={actions.createRoom}
             >
-              {busy ? "Oda kuruluyor…" : "Oda oluştur"}
+              <Icon name={online ? "send" : "copy"} size={15} />
+              {making ? "Oda kuruluyor…" : online ? "Oda oluştur" : "Oda oluştur (kopyala)"}
             </button>
-            {canRun && !concluded && !online && (
-              <p className="lobby-create-hint">
-                Önce Bancho'ya bağlan: bağlantı formu sohbetin başında.
-              </p>
-            )}
-            {canRun && !concluded && (
+            {canRun && !concluded && !referee.awaitingLink && (
               <div className="lobby-link">
                 <span className="muted">
                   Odayı başka yerden açtıysan linkini ekle; bir bot devralır, odada{" "}
@@ -180,20 +190,39 @@ export function LobbyPanel({ referee }: { referee: RefereeRoomState }) {
 }
 
 /**
- * The match and room commands under the players, with the line that tells the room the score. They
- * go out from the referee's own connection; until it's in the room's channel they wait, disabled,
- * under the notice at the top of the column that says why.
+ * The match and room commands under the players, with the line that tells the room the score. Each
+ * writes its !mp lines and sends them from the referee's own connection while it's in the room's
+ * channel; otherwise it copies them for the osu! client, which the head of the block says.
  */
 function Commands({ referee }: { referee: RefereeRoomState }) {
-  const { room, lobby, controlsReady, actions } = referee;
+  const { room, lobby, controlsReady, delivery, channel, roster, actions } = referee;
   const [timer, setTimer] = useState(90);
   const [countdown, setCountdown] = useState(5);
   const ready = controlsReady;
   const bracket = room?.kind === "bracket";
-  const why = controlBlocker(referee) ?? undefined;
+  const why = controlBlocker(referee);
+  // Each button's tooltip is what it sends or copies.
+  const title = (...lines: string[]) => why ?? commandTitle(delivery, lines);
+  const copying = delivery === "copy";
 
   return (
-    <div className="lobby-commands" role="group" aria-label="Komutlar" title={why}>
+    <div
+      className={`lobby-commands${copying ? " is-copy" : ""}`}
+      role="group"
+      aria-label="Komutlar"
+    >
+      <p className="lobby-commands-mode">
+        <Icon name={copying ? "copy" : "send"} size={14} />
+        {copying ? (
+          <span>
+            Komutlar <strong>panoya kopyalanır</strong>: osu!'da {channel} sohbetine yapıştır
+          </span>
+        ) : (
+          <span>
+            Komutlar Bancho bağlantından <strong>{channel}</strong> odasına gider
+          </span>
+        )}
+      </p>
       <div className="lobby-command-row" role="group" aria-label="Maç komutları">
         <div className="lobby-command-group">
           <input
@@ -208,6 +237,7 @@ function Commands({ referee }: { referee: RefereeRoomState }) {
             type="button"
             className="btn btn-primary lobby-start"
             disabled={!ready || lobby.playing}
+            title={title(startCommand(countdown))}
             onClick={() => actions.start(countdown)}
           >
             Başlat
@@ -216,6 +246,7 @@ function Commands({ referee }: { referee: RefereeRoomState }) {
             type="button"
             className="btn btn-danger"
             disabled={!ready || !lobby.playing}
+            title={title(ABORT)}
             onClick={() => {
               if (window.confirm("Map iptal edilsin mi (!mp abort)?")) actions.abort();
             }}
@@ -236,6 +267,7 @@ function Commands({ referee }: { referee: RefereeRoomState }) {
             type="button"
             className="btn btn-secondary"
             disabled={!ready}
+            title={title(timerCommand(timer))}
             onClick={() => actions.timer(timer)}
           >
             Zamanlayıcı
@@ -244,6 +276,7 @@ function Commands({ referee }: { referee: RefereeRoomState }) {
             type="button"
             className="btn btn-secondary"
             disabled={!ready}
+            title={title(ABORT_TIMER)}
             onClick={actions.abortTimer}
           >
             Durdur
@@ -256,6 +289,7 @@ function Commands({ referee }: { referee: RefereeRoomState }) {
           type="button"
           className="btn btn-secondary btn-sm"
           disabled={!ready}
+          title={title(SETTINGS)}
           onClick={actions.settings}
         >
           Odayı yenile
@@ -264,6 +298,7 @@ function Commands({ referee }: { referee: RefereeRoomState }) {
           type="button"
           className="btn btn-secondary btn-sm"
           disabled={!ready}
+          title={title(...roster.map((r) => inviteCommand(r.player.osu_id)))}
           onClick={actions.inviteAll}
         >
           Hepsini davet et
@@ -273,7 +308,10 @@ function Commands({ referee }: { referee: RefereeRoomState }) {
             type="button"
             className="btn btn-secondary btn-sm"
             disabled={!ready}
-            title="Mavi takımı 1-2. slotlara, kırmızı takımı 3-4. slotlara ve kendi rengine taşır"
+            title={
+              why ??
+              "Mavi takımı 1-2. slotlara, kırmızı takımı 3-4. slotlara ve kendi rengine taşır"
+            }
             onClick={actions.fixPlacement}
           >
             Yerleri düzelt
@@ -283,6 +321,7 @@ function Commands({ referee }: { referee: RefereeRoomState }) {
           type="button"
           className="btn btn-secondary btn-sm"
           disabled={!ready}
+          title={title(lockCommand(!lobby.locked))}
           onClick={() => actions.lock(!lobby.locked)}
         >
           {lobby.locked ? "Kilidi aç" : "Kilitle"}
@@ -291,12 +330,12 @@ function Commands({ referee }: { referee: RefereeRoomState }) {
           type="button"
           className="btn btn-secondary btn-sm"
           disabled={!ready}
-          title="Takım modu, skor türü, boyut, kilit ve davetleri yeniden gönderir"
+          title={why ?? "Takım modu, skor türü, boyut, kilit ve davetleri yeniden gönderir"}
           onClick={actions.setUpRoom}
         >
           Kurulumu tekrarla
         </button>
-        <StreamerRef referee={referee} ready={ready} blocker={controlBlocker(referee)} />
+        <StreamerRef referee={referee} ready={ready} blocker={why} />
       </div>
     </div>
   );
@@ -377,33 +416,52 @@ function BotBadge({ bot, access }: { bot: string | null; access: RoomAccess | nu
 }
 
 /**
- * Why the room can't take the referee's commands yet, and the way in: they go out from the
- * referee's own Bancho connection, which has to be in the room's channel. The room's maker is in it
- * from the start; anyone else (another referee taking over, the maker after their connection
- * dropped) enters, and the room's bot makes them one of its referees when Bancho won't let them in.
+ * Where the referee's commands go while their own Bancho connection can't reach the room: onto the
+ * clipboard, for their osu! client. Online, the way into the room's channel ("Odaya gir"); offline,
+ * the emergency way in when someone else made the room: the room's bot adds them as a referee
+ * (!mp addref), the one line a bot sends for anyone.
  */
 function ChannelNotice({ referee }: { referee: RefereeRoomState }) {
-  const { online, inChannel, channel, actions } = referee;
+  const { online, inChannel, channel, access, actions } = referee;
   if (online && inChannel) return null;
+  const botIn = access === "in";
+  const addMe = (
+    <button
+      type="button"
+      className="btn btn-secondary btn-sm"
+      disabled={!botIn}
+      title={
+        botIn
+          ? "Odayı başkası açtıysa: odanın botu seni hakem ekler (!mp addref)"
+          : "Bot odada değil: seni ekleyemez"
+      }
+      onClick={actions.enter}
+    >
+      Bot beni hakem eklesin
+    </button>
+  );
   if (!online) {
     return (
-      <div className="lobby-notice" role="status">
+      <div className="lobby-notice is-copy" role="status">
         <p className="lobby-notice-text">
-          <strong className="lobby-notice-title">Bancho'ya bağlı değilsin</strong>
+          <strong className="lobby-notice-title">Pano modu: Bancho'ya bağlı değilsin</strong>
           <span>
-            Komutlar odaya kendi hesabından gider. Sohbetin başındaki formdan IRC şifrenle bağlan.
+            Her komut panoya kopyalanır; osu!'da {channel} sohbetine yapıştır. Odayı başkası açtıysa
+            önce bot seni hakem eklesin. Göndermek için sohbetin başındaki formdan IRC şifrenle
+            bağlan.
           </span>
         </p>
+        {addMe}
       </div>
     );
   }
   return (
-    <div className="lobby-notice" role="status">
+    <div className="lobby-notice is-copy" role="status">
       <p className="lobby-notice-text">
         <strong className="lobby-notice-title">{channel} kanalında değilsin</strong>
         <span>
-          Odayı başka biri açtıysa ya da bağlantın koptuysa odaya gir. Bancho izin vermezse bot seni
-          odanın hakemi yapar.
+          Girene kadar komutlar panoya kopyalanır. Odayı başka biri açtıysa ya da bağlantın koptuysa
+          odaya gir: Bancho izin vermezse bot seni odanın hakemi yapar.
         </span>
       </p>
       <button type="button" className="btn btn-primary btn-sm" onClick={actions.enter}>
@@ -414,12 +472,53 @@ function ChannelNotice({ referee }: { referee: RefereeRoomState }) {
 }
 
 /**
+ * The room the referee made with !mp make in their osu! client: its link, from BanchoBot's answer,
+ * puts it on the match as theirs; the bot handed it is then added as a referee.
+ */
+function MadeRoomLink({ referee }: { referee: RefereeRoomState }) {
+  const { busy, actions } = referee;
+  const [link, setLink] = useState("");
+  return (
+    <form
+      className="lobby-notice is-copy lobby-made-link"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (link.trim()) actions.addMadeRoom(link.trim());
+      }}
+    >
+      <p className="lobby-notice-text">
+        <strong className="lobby-notice-title">Oda linkini yapıştır</strong>
+        <span>
+          <code>!mp make</code> panoda: osu!'da BanchoBot'a özelden yapıştır. BanchoBot'un verdiği
+          linki buraya ekle; ardından bot hakem eklenir ve oda kurulur.
+        </span>
+      </p>
+      <div className="lobby-made-link-row">
+        <input
+          className="input input-sm"
+          placeholder="https://osu.ppy.sh/mp/…"
+          aria-label="Açtığın odanın linki"
+          value={link}
+          onChange={(e) => setLink(e.target.value)}
+        />
+        <button type="submit" className="btn btn-primary btn-sm" disabled={busy || !link.trim()}>
+          Odayı ekle
+        </button>
+        <button type="button" className="btn btn-secondary btn-sm" onClick={actions.cancelLink}>
+          Vazgeç
+        </button>
+      </div>
+    </form>
+  );
+}
+
+/**
  * Why the bot isn't following the room, and the way out where there is one. Commands still go out
  * from the referee's connection; what stops is the live reading: the slots, the maps, the score and
  * the chat log on every page.
  */
 function BotNotice({ referee }: { referee: RefereeRoomState }) {
-  const { access, botName, controlsReady, actions } = referee;
+  const { access, botName, controlsReady, delivery, actions } = referee;
   if (access === "joining" || access === null || access === "in") return null;
   const bot = botName ?? "bot";
   let title: string;
@@ -434,14 +533,23 @@ function BotNotice({ referee }: { referee: RefereeRoomState }) {
           kadar slotlar, skor ve sohbet kaydı güncellenmez.
         </>
       );
-      action = controlsReady ? (
-        <button type="button" className="btn btn-primary btn-sm" onClick={actions.addBot}>
-          Botu hakem ekle
-        </button>
-      ) : (
-        <button type="button" className="btn btn-secondary btn-sm" onClick={actions.rejoin}>
-          Tekrar dene
-        </button>
+      // Written in the room by the referee: sent, or copied for their osu! client. The bot also
+      // tries the room again by itself every few seconds.
+      action = (
+        <span className="lobby-notice-actions">
+          <button
+            type="button"
+            className="btn btn-primary btn-sm"
+            disabled={!controlsReady}
+            title={commandTitle(delivery, [`!mp addref ${bot}`])}
+            onClick={actions.addBot}
+          >
+            Botu hakem ekle
+          </button>
+          <button type="button" className="btn btn-secondary btn-sm" onClick={actions.rejoin}>
+            Tekrar dene
+          </button>
+        </span>
       );
       break;
     case "offline":

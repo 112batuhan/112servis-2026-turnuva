@@ -69,8 +69,8 @@ The first host has to be set by hand in SQL: `UPDATE osu_users SET roles = '{hos
 - `pickem.md`: windows, scoring, privacy, the ballot.
 - `statistics.md`: Z-scores, saved map results, accuracy from osu!, the response cache.
 - `match-page.md`: the public match page.
-- `referee-page.md`: the referee cockpit, the IRC relay the referee runs the room through, bans and picks, the score sheet.
-- `bancho-bots.md`: the room bots that follow the rooms, the manager, making rooms through a referee's connection, load balancing, pacing, password encryption, supervision.
+- `referee-page.md`: the referee cockpit, the !mp lines it writes and sends through the referee's IRC relay (or copies, offline), bans and picks, the score sheet.
+- `bancho-bots.md`: the room bots that follow the rooms, the manager, putting a bot on a room and letting referees in, load balancing, pacing, password encryption, supervision.
 - `discord-bot.md`: the job queue, match channels, cards, announcements, slash commands.
 - `arg.md`: the hidden `/kupa` puzzle.
 - `overlay.md`: the OBS overlay and its control dock.

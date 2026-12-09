@@ -1,6 +1,7 @@
 // A multiplayer room as the pages show it. The site's bots read every room from BanchoBot's
-// lines (backend/src/bancho), while the referees send its !mp commands from their own
-// connection; the pages get the bots' reading (LiveRoom) and only shape it for display here.
+// lines (backend/src/bancho), and its scores from osu!'s record once a map finishes; the referees
+// send its !mp commands from their own connection (lib/roomCommands.ts). The pages get the bots'
+// reading (LiveRoom) and only shape it for display here.
 
 import type { LiveRoomState, LiveScore } from "../api/types";
 
@@ -24,9 +25,9 @@ export interface RoomSlot {
   modsKnown: boolean;
 }
 
+/** A player's score on a finished map, from osu!'s record of the room. */
 export interface MapScore {
   username: string;
-  /** Known when the bot read the player from !mp settings, or the score came from osu!. */
   userId: number | null;
   score: number;
   passed: boolean;
@@ -57,8 +58,6 @@ export interface RoomState {
   playing: boolean;
   closed: boolean;
   slots: RoomSlot[];
-  /** Scores of the map being played. */
-  current: MapScore[];
   /** Who was added as a referee of the room (!mp addref), by normalizeName. */
   refs: string[];
   /** When the map being played started, ms. */
@@ -77,7 +76,6 @@ export const EMPTY_ROOM: RoomState = {
   playing: false,
   closed: false,
   slots: [],
-  current: [],
   refs: [],
   mapStartedAt: null,
 };
@@ -115,7 +113,6 @@ export function fromLiveState(s: LiveRoomState): RoomState {
       mods: slot.mods,
       modsKnown: slot.mods_known,
     })),
-    current: s.current.map(fromLiveScore),
     refs: s.refs,
     mapStartedAt: s.map_started_at ? Date.parse(s.map_started_at) : null,
   };

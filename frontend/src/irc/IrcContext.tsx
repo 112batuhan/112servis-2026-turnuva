@@ -16,9 +16,9 @@ import type { ChatLine } from "../lib/roomChat";
 // The referee's own Bancho IRC connection for the whole admin area, so it survives moving between
 // matches and tabs. The backend relays it over a WebSocket (handlers/irc.rs) and keeps one
 // connection per user, shared by all of their browser tabs: a tab opened later joins it without
-// logging in. The referee runs their rooms through it: the server sends `!mp make` and every
-// command of the referee page from it, and what they type in a room goes out from their own
-// account. The site's bots only follow the rooms: they log them, and every page reads a room's
+// logging in. The referee runs their rooms through it: the referee page writes `!mp make` and
+// every command itself and sends them from it as if they typed them, like what they type in a room
+// (lib/roomCommands.ts). The site's bots only follow the rooms: they log them, and every page reads a room's
 // chat from them. Private messages are kept here.
 
 export type IrcStatus = "offline" | "connecting" | "online";

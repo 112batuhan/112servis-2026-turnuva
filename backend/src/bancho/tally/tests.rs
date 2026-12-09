@@ -1,6 +1,6 @@
 use super::count::player_scores;
 use super::*;
-use std::collections::{HashMap, HashSet};
+use std::collections::HashSet;
 
 use uuid::Uuid;
 
@@ -16,7 +16,6 @@ fn entry(id: u128, beatmap: i64, mods: &str, freemod: bool) -> PoolEntry {
         map_id: Uuid::from_u128(id),
         beatmap_id: beatmap,
         mods: mods.into(),
-        mode: "osu".into(),
         freemod,
     }
 }
@@ -38,7 +37,6 @@ fn result(beatmap: i64, scores: Vec<MapScore>) -> MapResult {
         room_mods: String::new(),
         freemod: false,
         scores,
-        teams: HashMap::new(),
     }
 }
 
@@ -84,8 +82,6 @@ fn saves_a_lobbys_pool_maps_but_not_the_ones_left_out() {
         osu_id: 1,
         username: "a".into(),
         team_id: team,
-        color: None,
-        home: None,
     }];
     let finished = finished(vec![
         result(5, vec![score("a", 100), score("stranger", 999)]),
@@ -118,8 +114,6 @@ fn a_failed_score_counts_like_any_other() {
         osu_id: id as i64,
         username: name.into(),
         team_id: team,
-        color: None,
-        home: None,
     };
     let roster = [
         player(1, "a1", t1),
@@ -177,16 +171,12 @@ fn counts_the_score() {
             osu_id: 1,
             username: "a".into(),
             team_id: t1,
-            color: None,
-            home: None,
         },
         RosterPlayer {
             user_id: Uuid::from_u128(2),
             osu_id: 2,
             username: "b".into(),
             team_id: t2,
-            color: None,
-            home: None,
         },
     ];
     let entries = [entry(100, 5, "", false), entry(200, 6, "", false)];
@@ -295,9 +285,5 @@ fn races_and_picks() {
             kind: StepKind::Ban,
             team_id: Some(b)
         })
-    );
-    assert_eq!(
-        score_message(["A", "B"], [2, 1], Some((StepKind::Pick, "B"))),
-        "Skor: A 2 - 1 B | Sıradaki pick: B"
     );
 }

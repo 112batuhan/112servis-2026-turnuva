@@ -163,9 +163,6 @@ pub struct SessionLink(Arc<Session>);
 // What the room manager asks of a session.
 pub enum SessionRequest {
     Join(String),
-    // A line to a room's channel or to BanchoBot, in the order asked, at the session's
-    // pace.
-    Say { target: String, text: String },
 }
 
 impl SessionLink {
@@ -180,10 +177,6 @@ impl SessionLink {
 
     pub(super) fn send(&self, request: SessionRequest) {
         let _ = self.0.requests.send(request);
-    }
-
-    pub(super) fn say(&self, target: String, text: String) {
-        self.send(SessionRequest::Say { target, text });
     }
 
     // Whether the connection is in the channel (Bancho has confirmed the JOIN).
@@ -633,9 +626,6 @@ async fn run(
                 SessionRequest::Join(channel) if registered && valid_name(&channel) => {
                     queue.push_back(Outgoing::Raw(format!("JOIN {channel}")));
                 }
-                SessionRequest::Say { target, text } if registered && valid_name(&target) => {
-                    queue.push_back(Outgoing::Privmsg { target, text });
-                }
                 _ => {}
             },
             _ = sleep_until(next_send), if !queue.is_empty() => {
@@ -660,28 +650,22 @@ async fn run(
     }
 }
 
-// What the room manager hears from the connection: BanchoBot's private answers (to
-// `!mp make`), BanchoBot adding a referee in a room's channel, and Bancho refusing a
-// room's channel.
+// What the room manager hears from the connection: BanchoBot adding a referee in a
+// room's channel (the room's bot, or a referee asking in), and Bancho refusing a room's
+// channel.
 fn tell_manager(rooms: &Bancho, session: u32, line: &Line) {
     let from_bancho = line
         .nick
         .is_some_and(|n| n.eq_ignore_ascii_case(BANCHO_BOT));
     match (line.command, line.params.as_slice()) {
-        ("PRIVMSG", [target, text]) if from_bancho => match room_id(target) {
-            Some(mp_id) => {
-                let added = text
-                    .strip_prefix("Added ")
-                    .and_then(|t| t.strip_suffix(" to the match referees"));
-                if let Some(name) = added {
-                    rooms.session_added(mp_id, name.to_string());
-                }
+        ("PRIVMSG", [target, text]) if from_bancho => {
+            let added = text
+                .strip_prefix("Added ")
+                .and_then(|t| t.strip_suffix(" to the match referees"));
+            if let (Some(mp_id), Some(name)) = (room_id(target), added) {
+                rooms.session_added(mp_id, name.to_string());
             }
-            None if !target.starts_with('#') => {
-                rooms.session_bancho(session, privmsg_text(text).0.to_string());
-            }
-            None => {}
-        },
+        }
         ("403", [_, channel, ..]) => {
             if let Some(mp_id) = room_id(channel) {
                 rooms.session_refused(session, mp_id);

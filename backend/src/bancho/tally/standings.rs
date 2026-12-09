@@ -1,10 +1,10 @@
-//! Where a match stands: who's ahead, whose turn it is, and the line the room hears.
+//! Where a match stands: who's ahead and whose turn it is.
 
 use uuid::Uuid;
 
 use crate::{
     db::bracket::{BanRow, PickRow},
-    draft::{next_turn, DraftOrder, StepKind, Turn},
+    draft::{next_turn, DraftOrder, Turn},
 };
 
 // Where a bracket match stands against its best of.
@@ -53,18 +53,4 @@ pub fn turn_of(
     marks.sort_by_key(|m| m.0);
     let marks: Vec<Uuid> = marks.into_iter().map(|(_, team)| team).collect();
     next_turn(order, &marks, teams, chosen)
-}
-
-// The line sent to the room: "Skor: Team A 2 - 1 Team B | Sıradaki pick: Team B" (or
-// "Sıradaki ban").
-pub fn score_message(names: [&str; 2], score: [i32; 2], next: Option<(StepKind, &str)>) -> String {
-    let line = format!(
-        "Skor: {} {} - {} {}",
-        names[0], score[0], score[1], names[1]
-    );
-    match next {
-        Some((StepKind::Pick, team)) => format!("{line} | Sıradaki pick: {team}"),
-        Some((StepKind::Ban, team)) => format!("{line} | Sıradaki ban: {team}"),
-        None => line,
-    }
 }

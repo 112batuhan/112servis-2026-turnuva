@@ -14,7 +14,7 @@ import {
   type RoomState,
   type SlotTeam,
 } from "../../lib/bancho";
-import { formatRank, formatScore } from "../../lib/format";
+import { formatRank } from "../../lib/format";
 import type { RosterPlayer } from "../../lib/liveRoom";
 import "./PlayersView.css";
 
@@ -596,9 +596,9 @@ function SlotPicker({
 const SIDE_ORDER: SlotTeam[] = [SIDE_COLOR[1], SIDE_COLOR[2]];
 
 /**
- * Where a player in the room stands: their mods (read from !mp settings as each map starts; with
- * freemod off everyone plays the room's, so nothing per player) and whether they're ready, or
- * their score once they've finished the map being played.
+ * Where a player in the room stands: their mods (read from !mp settings; with freemod off everyone
+ * plays the room's, so nothing per player) and whether they're ready, or playing. Their score comes
+ * with osu!'s record once the map finishes, in the score sheet.
  */
 function SlotState({
   slot,
@@ -609,7 +609,6 @@ function SlotState({
   lobby: RoomState;
   hint: string | undefined;
 }) {
-  const score = lobby.current.find((s) => sameName(s.username, slot.username));
   const freemod = isFreemod(lobby.mods);
   let mods: { text: string; plain: boolean; title?: string } | null = null;
   if (slot.mods) mods = { text: splitMods(slot.mods).join(""), plain: false };
@@ -623,14 +622,7 @@ function SlotState({
         {mods?.text}
       </span>
       {lobby.playing ? (
-        score ? (
-          <span className={`room-player-score${score.passed ? "" : " is-failed"}`}>
-            {formatScore(score.score)}
-            {!score.passed && <span className="sr-only"> (geçemedi)</span>}
-          </span>
-        ) : (
-          <span className="room-player-status is-playing">Oynuyor</span>
-        )
+        <span className="room-player-status is-playing">Oynuyor</span>
       ) : (
         <span className="room-player-status">{STATUS_LABELS[slot.status]}</span>
       )}

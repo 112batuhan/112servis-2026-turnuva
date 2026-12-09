@@ -1,15 +1,7 @@
 //! BanchoBot's lines, word by word.
 
 use super::mods::mod_acronyms;
-use super::{MapScore, RoomSlot, SlotStatus, SlotTeam, OSU};
-
-// The room id from BanchoBot's reply to !mp make.
-pub fn parse_created(text: &str) -> Option<i64> {
-    let rest = text.strip_prefix("Created the tournament match ")?;
-    let rest = rest.strip_prefix(OSU)?.strip_prefix("/mp/")?;
-    let (id, _) = rest.split_once(' ').unwrap_or((rest, ""));
-    id.parse().ok()
-}
+use super::{RoomSlot, SlotStatus, SlotTeam, OSU};
 
 // BanchoBot announcing a player joining: their name, slot and team.
 pub fn parse_joined(text: &str) -> Option<(&str, i32, Option<SlotTeam>)> {
@@ -108,28 +100,5 @@ pub(super) fn parse_slot(text: &str) -> Option<RoomSlot> {
         host: parts.contains(&"Host"),
         mods: mod_acronyms(&mods.join(", ")),
         mods_known: true,
-    })
-}
-
-// "Name finished playing (Score: 123, PASSED)."
-pub(super) fn parse_finished(text: &str) -> Option<MapScore> {
-    let body = text.strip_suffix(").")?;
-    let at = body.rfind(" finished playing (Score: ")?;
-    let name = &body[..at];
-    let (score, result) = body[at + " finished playing (Score: ".len()..].split_once(", ")?;
-    if name.is_empty() || !score.bytes().all(|b| b.is_ascii_digit()) {
-        return None;
-    }
-    let passed = match result {
-        "PASSED" => true,
-        "FAILED" => false,
-        _ => return None,
-    };
-    Some(MapScore {
-        username: name.to_string(),
-        user_id: None,
-        score: score.parse().ok()?,
-        passed,
-        mods: None,
     })
 }

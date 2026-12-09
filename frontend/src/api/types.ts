@@ -714,9 +714,9 @@ export interface LiveSlot {
   mods_known: boolean;
 }
 
+/** A player's score on a finished map, from osu!'s record of the room. */
 export interface LiveScore {
   username: string;
-  /** Known when it's from osu!'s record or the player was read from !mp settings. */
   user_id: number | null;
   score: number;
   passed: boolean;
@@ -738,8 +738,6 @@ export interface LiveRoomState {
   playing: boolean;
   closed: boolean;
   slots: LiveSlot[];
-  /** Scores of the map being played. */
-  current: LiveScore[];
   /** The room's referees (!mp addref), lowercase with spaces. */
   refs: string[];
   /** When the map being played started. */
@@ -793,27 +791,17 @@ export interface LiveRoom {
  * referee's own Bancho connection, which has to be in the room's channel. `enter` gets it in (the
  * room's bot makes them a referee if Bancho won't let them in); `rejoin` has the bot try again.
  */
-export type RoomCommand =
-  | { type: "enter" }
-  | { type: "rejoin" }
-  | { type: "set_up" }
-  | { type: "settings" }
-  | { type: "invite"; osu_id: number }
-  | { type: "invite_all" }
-  | { type: "move"; slot: number; to: number | null; team: "red" | "blue" | null }
-  | { type: "place_all" }
-  | { type: "kick"; slot: number }
-  | { type: "kick_outsiders" }
-  | { type: "lock"; locked: boolean }
-  | { type: "timer"; seconds: number }
-  | { type: "abort_timer" }
-  | { type: "start"; seconds: number }
-  | { type: "abort" }
-  | { type: "close" }
-  | { type: "map"; map_id: string }
-  | { type: "announce_score" }
-  | { type: "add_ref"; username: string }
-  | { type: "remove_ref"; username: string };
+/**
+ * What the referee page asks of the room's bot (POST .../room/command): let the referee in (with
+ * their connection it joins the channel, the bot adding them when Bancho won't; without one the bot
+ * adds them for their osu! client), or try the room again. Every other line is the referee's own.
+ */
+export type RoomCommand = { type: "enter" } | { type: "rejoin" };
+
+/** POST /api/matches/:id/rooms: the bot handed the room, null when none could take it. */
+export interface AddedRoom {
+  bot: { username: string } | null;
+}
 
 /** How a bot account is doing. */
 export type BotState = "online" | "connecting" | "off" | "login_failed";

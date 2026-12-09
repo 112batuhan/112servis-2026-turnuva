@@ -8,6 +8,7 @@ import { useLive } from "../../../live/LiveContext";
 import { normalizeName, type SlotTeam } from "../../../lib/bancho";
 import { formatMatchTime } from "../../../lib/format";
 import { ChatPanel } from "./ChatPanel";
+import { CommandDock } from "./CommandDock";
 import { IrcLogin } from "./IrcLogin";
 import { LobbyPanel } from "./LobbyPanel";
 import { poolEntries } from "../../../lib/matchPool";
@@ -19,8 +20,9 @@ import { CockpitTabs, TABS, panelProps, useCockpit } from "../../../components/m
 
 /**
  * /admin/referee/:matchId — runs a match's osu! room. The referee runs it from here with their own
- * Bancho account: their connection opens the room and sends every command; the site's bot follows
- * the room and reads it for every page.
+ * Bancho account: their connection opens the room and sends every command as if they typed it, and
+ * without one each command is copied for their osu! client instead. The site's bot follows the room
+ * and reads it for every page.
  */
 export function RefereeRoomPage() {
   const { matchId = "" } = useParams();
@@ -133,6 +135,7 @@ function RefereeRoom({ matchId }: { matchId: string }) {
           </div>
         ))}
       </div>
+      <CommandDock clipboard={referee.clipboard} />
     </div>
   );
 }
