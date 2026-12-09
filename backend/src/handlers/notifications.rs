@@ -17,6 +17,7 @@ use crate::{
         notifications::{NotificationKind, NotificationRow, Response, StaffRole},
     },
     error::AppError,
+    role::Role,
     services::notifications::answer_as,
     team_rank, AppState,
 };
@@ -79,6 +80,9 @@ pub struct Notification {
     // banned, player_banned: the reason the host gave (empty when none). The banned player
     // and the hosts get it; their teammate's teammate_banned doesn't say why.
     ban_reason: Option<String>,
+    // staff_application (to the hosts), application_accepted and application_rejected (to
+    // the applicant): the role applied for. The actor of a staff_application is the applicant.
+    application_role: Option<Role>,
     // reschedule_proposed: the opponent's proposals for the match still open.
     pending_proposals: i64,
     // A confirm_time that can still be answered.
@@ -113,6 +117,7 @@ impl Notification {
             team_value: row.team_value,
             limit: (row.kind == NotificationKind::RankOverLimit).then_some(team_rank::LIMIT),
             ban_reason: row.ban_reason,
+            application_role: row.application_role,
             pending_proposals: row.pending_proposals,
             actionable: row.actionable,
         }

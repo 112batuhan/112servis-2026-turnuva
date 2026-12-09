@@ -28,6 +28,8 @@ use crate::{
     AppState,
 };
 
+use super::require_in_server;
+
 // Routes under the `/api` nest.
 pub fn routes() -> Router<AppState> {
     Router::new()
@@ -369,18 +371,6 @@ async fn accept_invite(
         .await?;
     tx.commit().await?;
     Ok(StatusCode::NO_CONTENT)
-}
-
-// While the bot runs, a player who left the tournament's Discord server has to come
-// back before forming a team: their matches are arranged there.
-async fn require_in_server(state: &AppState, user_id: Uuid) -> Result<(), AppError> {
-    if !state.discord.enabled() {
-        return Ok(());
-    }
-    match db::discord::account_of(&state.db, user_id).await? {
-        Some((_, Some(false))) => Err(AuthError::NotInDiscordServer.into()),
-        _ => Ok(()),
-    }
 }
 
 #[derive(Debug, Deserialize)]

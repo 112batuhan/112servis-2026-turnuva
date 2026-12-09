@@ -47,7 +47,7 @@ A purpose-built site for this one tournament and its community, not a generic to
 ## Brand Commitments
 
 - The name is **112servis**: one word, lowercase, no space. The site title is "112servis 2026 Turnuva".
-- The site is **Turkish only**, and no English version is planned. Technical terms used by the osu! community (mappool, stage, bracket, referee) stay as the community says them.
+- The site is **Turkish**, and no English version is planned. The one exception is the staff application page (`/apply`), which switches between Turkish and English at the owner's request (2026-12-09). Technical terms used by the osu! community (mappool, stage, bracket, referee) stay as the community says them.
 - The edition is **"112'nin Son Kış Turnuvası"** (112's last winter tournament).
 - The designers' first banner (`design/bannertest.png`, still a test version) sets the look: a cold slate ground, faint gear linework, a frosted trophy and, at its centre, the tournament's mark: **an ice crystal drawn with the digits 1, 1 and 2** (not a letter K). The site's palette and the landing hero come from it. The nav mark and the favicon are the banner's **trophy**, tilted as in the banner, from the designers' crisp drawing of it (`design/trophy.png`).
 - More artwork may follow. Keep every colour behind a role token, and re-export the assets from the final banner the same way (`frontend/src/assets/README.md`) rather than inventing new artwork.

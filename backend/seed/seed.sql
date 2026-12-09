@@ -1454,4 +1454,79 @@ SELECT user_id, id,
 FROM rolls
 WHERE stage <> 'Semifinals' OR r2 % 10 < 6;
 
+-- Staff applications (/apply, /admin/applications), after the bracket so who's out is
+-- known: Kokorec (no team) for referee and Helva (no team) for custom mapper; the first
+-- player of a team that's out for pool tester; the first player of a team still in for
+-- streamer (open to players) and, applied before their team formed, for referee, which
+-- the hosts can't accept while they play. Nohut was accepted as commentator, Leblebi
+-- turned down as referee. DevHost was told of each pending one; the two decided were told
+-- the verdict.
+WITH out_player AS (
+    SELECT u.id FROM osu_users u JOIN team_members tm ON tm.user_id = u.id
+    WHERE u.osu_id < 0 AND team_eliminated(tm.team_id)
+    ORDER BY u.osu_id DESC LIMIT 1
+), in_player AS (
+    SELECT u.id FROM osu_users u JOIN team_members tm ON tm.user_id = u.id
+    WHERE u.osu_id < 0 AND NOT team_eliminated(tm.team_id)
+      AND NOT EXISTS (SELECT 1 FROM user_bans b WHERE b.user_id = u.id)
+    ORDER BY u.osu_id DESC LIMIT 1
+), applicant (user_id, role, message, age) AS (
+    SELECT u.id, 'referee'::staff_role,
+           'Geçen sezon iki turnuvada hakemlik yaptım, !mp komutlarını ezbere biliyorum. Akşamları ve hafta sonları müsaitim.',
+           interval '3 days'
+    FROM osu_users u WHERE u.osu_id < 0 AND u.username = 'Kokorec'
+    UNION ALL
+    SELECT u.id, 'custom_mapper',
+           'Ranked iki setim var (biri 7 yıldız tech). Pool için HR ya da TB yapabilirim, örnekleri Discord''dan atabilirim.',
+           interval '30 hours'
+    FROM osu_users u WHERE u.osu_id < 0 AND u.username = 'Helva'
+    UNION ALL
+    SELECT id, 'pool_tester',
+           'Takımımız elendi ama turnuvadan kopmak istemiyorum; her stage''in poolunu test edebilirim.',
+           interval '20 hours'
+    FROM out_player
+    UNION ALL
+    SELECT id, 'streamer',
+           'Twitch kanalımda düzenli osu! yayını yapıyorum, OBS sahnem hazır. Kendi maçlarım dışında yayın alabilirim.',
+           interval '9 hours'
+    FROM in_player
+    UNION ALL
+    SELECT id, 'referee',
+           'Takım bulamazsam hakemlik yapmak isterim.',
+           interval '4 days'
+    FROM in_player
+), pending AS (
+    INSERT INTO staff_applications (user_id, role, message, created_at)
+    SELECT user_id, role, message, now() - age FROM applicant
+    RETURNING id, user_id, created_at
+)
+INSERT INTO notifications (user_id, kind, application_id, actor_id, created_at)
+SELECT h.id, 'staff_application', p.id, p.user_id, p.created_at
+FROM pending p, osu_users h
+WHERE h.osu_id = -1;
+
+UPDATE osu_users SET roles = '{commentator}' WHERE osu_id < 0 AND username = 'Nohut';
+
+WITH decided AS (
+    INSERT INTO staff_applications (user_id, role, message, status, decided_by, decided_at, created_at)
+    SELECT u.id, v.role::staff_role, v.message, v.status::application_status, h.id,
+           now() - v.decided, now() - v.age
+    FROM (VALUES
+        ('Nohut', 'commentator', 'Yayınlarda yorum yapmayı çok isterim, sesim de mikrofonum da hazır.',
+         'accepted', interval '5 days', interval '2 days'),
+        ('Leblebi', 'referee', 'Hakemlik deneyimim yok ama öğrenmeye açığım.',
+         'rejected', interval '6 days', interval '1 day')
+    ) AS v (username, role, message, status, age, decided)
+    JOIN osu_users u ON u.osu_id < 0 AND u.username = v.username
+    CROSS JOIN osu_users h
+    WHERE h.osu_id = -1
+    RETURNING id, user_id, status, decided_by, decided_at
+)
+INSERT INTO notifications (user_id, kind, application_id, actor_id, created_at)
+SELECT user_id,
+       CASE status WHEN 'accepted' THEN 'application_accepted'
+                   ELSE 'application_rejected' END::notification_kind,
+       id, decided_by, decided_at
+FROM decided;
+
 DROP FUNCTION pg_temp.seed_versus_score, pg_temp.seed_score, pg_temp.seed_normal, pg_temp.seed_uniform;

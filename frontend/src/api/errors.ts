@@ -176,6 +176,16 @@ export const ERROR_TEXT = {
     too_many_guesses: "Çok fazla deneme; 10 dakika bekleyip tekrar dene.",
   },
 
+  application: {
+    not_applicable: "Bu role başvuru alınmıyor.",
+    message_length: "1 ile 1000 karakter arasında bir mesaj yaz.",
+    hosts_dont_apply: "Hostlar rolleri kendileri Kullanıcılar sayfasından verir.",
+    already_held: "Bu rol zaten sende.",
+    already_pending: "Bu role zaten başvurdun; hostların cevabını bekle.",
+    still_playing: "Oyuncular bu rolü ancak takımları turnuvadan elendikten sonra alabilir.",
+    in_team: "Custom mapper'lar bir takımda olamaz.",
+    decided: "Bu başvuru zaten cevaplandı.",
+  },
   rules: {
     too_long: "Kurallar çok uzun.",
     changed:
@@ -207,13 +217,27 @@ export class ApiError extends Error {
   /** null for an answer without a known code (a proxy's error page, a newer server). */
   readonly code: ErrorCode | null;
   readonly status: number;
+  /** The server's own English message, for the one page that also speaks English (`/apply`). */
+  readonly serverMessage: string | null;
 
   constructor(status: number, code: ErrorCode | null, serverMessage: string | null = null) {
     super(code ? errorText(code) : serverMessage || `İstek başarısız oldu (${status})`);
     this.name = "ApiError";
     this.status = status;
     this.code = code;
+    this.serverMessage = serverMessage;
   }
+}
+
+/** An error in English: the server's message as a sentence, else what the request ran into. */
+export function englishErrorMessage(e: unknown): string {
+  if (e instanceof ApiError) {
+    const text = e.serverMessage?.trim();
+    if (!text) return `The request failed (${e.status}).`;
+    const sentence = text[0].toUpperCase() + text.slice(1);
+    return /[.!?]$/.test(sentence) ? sentence : `${sentence}.`;
+  }
+  return e instanceof Error ? e.message : String(e);
 }
 
 /** Reads an error response's `{ group, code, message }`. */

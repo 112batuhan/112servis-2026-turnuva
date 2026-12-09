@@ -28,6 +28,11 @@ const BracketAdminPage = page(
   () => import("./pages/admin/bracket/BracketAdminPage"),
   "BracketAdminPage",
 );
+const ApplicationsAdminPage = page(
+  () => import("./pages/admin/ApplicationsAdminPage"),
+  "ApplicationsAdminPage",
+);
+const ApplyPage = page(() => import("./pages/public/ApplyPage"), "ApplyPage");
 const BanchoAdminPage = page(() => import("./pages/admin/BanchoAdminPage"), "BanchoAdminPage");
 const DiscordAdminPage = page(() => import("./pages/admin/DiscordAdminPage"), "DiscordAdminPage");
 const MapPoolEditorPage = page(
@@ -141,6 +146,14 @@ export function App() {
                   </RequireAuth>
                 }
               />
+              <Route
+                path="/apply"
+                element={
+                  <RequireAuth>
+                    <ApplyPage />
+                  </RequireAuth>
+                }
+              />
 
               <Route
                 path="/admin"
@@ -214,6 +227,14 @@ export function App() {
                   element={
                     <RequireAuth access="host" redirect="/admin">
                       <TeamsAdminPage />
+                    </RequireAuth>
+                  }
+                />
+                <Route
+                  path="applications"
+                  element={
+                    <RequireAuth access="host" redirect="/admin">
+                      <ApplicationsAdminPage />
                     </RequireAuth>
                   }
                 />

@@ -9,6 +9,7 @@ export const ADMIN_TABS: { path: string; label: string; access: Access }[] = [
   { path: "/admin/bracket", label: "Maçlar", access: "matches" },
   { path: "/admin/users", label: "Kullanıcılar", access: "host" },
   { path: "/admin/teams", label: "Takımlar", access: "host" },
+  { path: "/admin/applications", label: "Başvurular", access: "host" },
   { path: "/admin/rules", label: "Kurallar", access: "host" },
   { path: "/admin/discord", label: "Discord", access: "host" },
   { path: "/admin/bancho", label: "Bancho", access: "host" },

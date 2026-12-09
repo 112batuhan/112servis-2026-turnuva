@@ -8,11 +8,17 @@ import { errorMessage } from "../api/client";
  *
  * `run` resolves to whether the change itself went through, so forms know to clear.
  */
-export function useAction(after?: () => Promise<unknown>) {
+export function useAction(
+  after?: () => Promise<unknown>,
+  /** How a failure reads; the Turkish text by default (`/apply` also speaks English). */
+  describe: (e: unknown) => string = errorMessage,
+) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const afterRef = useRef(after);
   afterRef.current = after;
+  const describeRef = useRef(describe);
+  describeRef.current = describe;
 
   const run = useCallback(async (action: () => Promise<unknown>): Promise<boolean> => {
     setBusy(true);
@@ -21,13 +27,13 @@ export function useAction(after?: () => Promise<unknown>) {
     try {
       await action();
     } catch (e) {
-      setError(errorMessage(e));
+      setError(describeRef.current(e));
       done = false;
     }
     try {
       await afterRef.current?.();
     } catch (e) {
-      setError(errorMessage(e));
+      setError(describeRef.current(e));
     }
     setBusy(false);
     return done;

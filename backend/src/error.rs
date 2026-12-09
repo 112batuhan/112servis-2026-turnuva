@@ -148,6 +148,8 @@ pub enum ErrorCode {
     Arg(#[from] ArgError),
     #[error(transparent)]
     Rules(#[from] RulesError),
+    #[error(transparent)]
+    Application(#[from] ApplicationError),
 }
 
 impl ErrorCode {
@@ -168,6 +170,7 @@ impl ErrorCode {
             ErrorCode::Pickem(e) => e.status(),
             ErrorCode::Arg(e) => e.status(),
             ErrorCode::Rules(e) => e.status(),
+            ErrorCode::Application(e) => e.status(),
         }
     }
 }
@@ -198,7 +201,8 @@ into_app_error!(
     DiscordError,
     PickemError,
     ArgError,
-    RulesError
+    RulesError,
+    ApplicationError
 );
 
 /// Not about any one feature, or a failure on our side or osu!'s.
@@ -805,6 +809,43 @@ impl RulesError {
         match self {
             Self::TooLong => StatusCode::BAD_REQUEST,
             Self::Changed => StatusCode::CONFLICT,
+        }
+    }
+}
+
+/// Applying to join the staff, and the hosts' verdicts. The messages are full sentences: the
+/// application page's English version shows them as they are.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Error, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ApplicationError {
+    #[error("that role isn't open to applications")]
+    NotApplicable,
+    #[error("write a message of 1 to 1000 characters")]
+    MessageLength,
+    #[error("hosts give themselves roles on the users page")]
+    HostsDontApply,
+    #[error("you already have that role")]
+    AlreadyHeld,
+    #[error("you already applied for that role; wait for the hosts' answer")]
+    AlreadyPending,
+    #[error("players can take this role only once their team is out of the tournament")]
+    StillPlaying,
+    #[error("custom mappers can't be in a team")]
+    InTeam,
+    #[error("this application was already answered")]
+    Decided,
+}
+
+impl ApplicationError {
+    fn status(self) -> StatusCode {
+        match self {
+            Self::NotApplicable | Self::MessageLength => StatusCode::BAD_REQUEST,
+            Self::HostsDontApply
+            | Self::AlreadyHeld
+            | Self::AlreadyPending
+            | Self::StillPlaying
+            | Self::InTeam
+            | Self::Decided => StatusCode::CONFLICT,
         }
     }
 }

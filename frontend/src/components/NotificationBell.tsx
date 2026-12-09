@@ -10,7 +10,7 @@ import {
 } from "../api/notifications";
 import type { AppNotification, MatchStaffRole } from "../api/types";
 import { useAuth } from "../auth/AuthContext";
-import { hasRole } from "../auth/roles";
+import { hasRole, ROLE_LABELS } from "../auth/roles";
 import { RELOAD_DELAY_MS, useLive } from "../live/LiveContext";
 import { bracketMatchPath, matchCode } from "../lib/bracket";
 import { formatDateTime, formatRank, formatShortMatchTime, formatTeamValue } from "../lib/format";
@@ -203,6 +203,8 @@ export function NotificationBell() {
 
 const FOOT_LABELS: Record<string, string> = {
   "/team": "Takımım sayfasında gör",
+  "/apply": "Başvurularında gör",
+  "/admin/applications": "Başvurular sayfasında gör",
   "/admin/teams": "Takımlar sayfasında gör",
   "/admin/users": "Kullanıcılar sayfasında gör",
 };
@@ -231,13 +233,26 @@ function NotificationItem({ n, isHost, busy, onConfirm, onDecline }: ItemProps) 
   const isBan = n.kind === "banned" || n.kind === "teammate_banned" || n.kind === "player_banned";
   // Where the foot link goes: the team's page, or for a host told about a player with no team,
   // the users admin, where the ban is.
-  const footPath = n.kind === "player_banned" && !n.team_name ? "/admin/users" : teamPath;
+  const isApplication =
+    n.kind === "staff_application" ||
+    n.kind === "application_accepted" ||
+    n.kind === "application_rejected";
+  const footPath =
+    n.kind === "staff_application"
+      ? "/admin/applications"
+      : isApplication
+        ? "/apply"
+        : n.kind === "player_banned" && !n.team_name
+          ? "/admin/users"
+          : teamPath;
   const forPlayers =
     n.kind === "reschedule_proposed" ||
     n.kind === "reschedule_accepted" ||
     n.kind === "rank_over_limit" ||
     n.kind === "discord_left" ||
-    isBan;
+    isBan ||
+    isApplication;
+  const applied = n.application_role ? ROLE_LABELS[n.application_role] : "bir rol";
   // banned, player_banned: why, on a line of its own: before what the ban stops for the player,
   // after who it was for the hosts.
   let reason: string | null = null;
@@ -296,6 +311,18 @@ function NotificationItem({ n, isHost, busy, onConfirm, onDecline }: ItemProps) 
     case "teammate_banned":
       title = "Takım arkadaşın banlandı";
       body = `${actor} turnuvadan banlandı. Takımınız şimdilik duruyor; ne olacağına hostlar karar verecek.`;
+      break;
+    case "staff_application":
+      title = "Yeni ekip başvurusu";
+      body = `${actor}, ${applied} rolü için başvurdu.`;
+      break;
+    case "application_accepted":
+      title = "Başvurun kabul edildi";
+      body = `Artık turnuva ekibinde ${applied} olarak varsın.`;
+      break;
+    case "application_rejected":
+      title = "Başvurun kabul edilmedi";
+      body = `Hostlar ${applied} başvurunu bu sefer kabul etmedi.`;
       break;
   }
 

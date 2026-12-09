@@ -37,6 +37,11 @@ export interface User {
   discord: DiscordAccount | null;
   /** Set when the hosts banned them from taking part; they can still sign in and look. */
   ban: UserBan | null;
+  /**
+   * Whether the rules leave them a staff role to apply for (backend/src/application.rs), which puts
+   * the application page in the top bar.
+   */
+  can_apply: boolean;
 }
 
 export interface UserBan {
@@ -494,7 +499,10 @@ export type NotificationKind =
   | "reschedule_accepted"
   | "banned"
   | "teammate_banned"
-  | "player_banned";
+  | "player_banned"
+  | "staff_application"
+  | "application_accepted"
+  | "application_rejected";
 export type MatchStaffRole = "referee" | "streamer";
 
 /**
@@ -552,6 +560,11 @@ export interface AppNotification {
   limit: number | null;
   /** banned, player_banned: the reason the host gave (empty when none); null for every other kind. */
   ban_reason: string | null;
+  /**
+   * staff_application (to the hosts; the actor is the applicant), application_accepted and
+   * application_rejected (to the applicant): the role applied for.
+   */
+  application_role: Role | null;
   /** reschedule_proposed: the opponent's proposals for the match that are still open. */
   pending_proposals: number;
   /** A confirm_time that can still be answered. */
@@ -1282,4 +1295,68 @@ export interface Seeding {
   played: number;
   /** The bracket stages in play order. */
   stages: Stage[];
+}
+
+/** Staff applications (backend/src/handlers/applications.rs). */
+export type ApplicationStatus = "pending" | "accepted" | "rejected";
+
+/** Where a user stands as a player: no team, a team still in, or a team that's out. */
+export type PlayerStanding = "no_team" | "playing" | "eliminated";
+
+/** Why the rules keep someone from a role: an `application` error code. */
+export type ApplicationBlock = "still_playing" | "in_team" | "not_applicable";
+
+export interface RoleOption {
+  role: Role;
+  /** open: they can apply; held: they have it; pending: their application waits; blocked: the rules keep them from it now. */
+  state: "open" | "held" | "pending" | "blocked";
+  /** Why the rules keep them from it now, whatever the state. */
+  blocked: ApplicationBlock | null;
+}
+
+export interface OwnApplication {
+  id: string;
+  role: Role;
+  message: string;
+  status: ApplicationStatus;
+  created_at: string;
+  decided_at: string | null;
+}
+
+export interface MyApplications {
+  standing: PlayerStanding;
+  team_name: string | null;
+  /** The roles open to applications, in the page's order. */
+  roles: RoleOption[];
+  /** Newest first. */
+  applications: OwnApplication[];
+}
+
+/** An application on the hosts' page, with what they need to judge it. */
+export interface AdminApplication {
+  id: string;
+  role: Role;
+  message: string;
+  status: ApplicationStatus;
+  created_at: string;
+  decided_at: string | null;
+  decided_by_username: string | null;
+  user_id: string;
+  osu_id: number;
+  username: string;
+  avatar_url: string;
+  country_code: string | null;
+  global_rank: number | null;
+  /** The roles they hold now. */
+  roles: Role[];
+  discord_id: string | null;
+  discord_username: string | null;
+  /** null until the bot has checked, or while it's off. */
+  in_guild: boolean | null;
+  team_id: string | null;
+  team_name: string | null;
+  standing: PlayerStanding;
+  banned: boolean;
+  /** While pending: what keeps accepting it from going through now. */
+  blocked: ApplicationBlock | null;
 }

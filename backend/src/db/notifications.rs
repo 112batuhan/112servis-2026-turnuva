@@ -8,6 +8,7 @@ use time::OffsetDateTime;
 use uuid::Uuid;
 
 use super::bracket::Side;
+use crate::role::Role;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, sqlx::Type)]
 #[sqlx(type_name = "notification_kind", rename_all = "snake_case")]
@@ -23,6 +24,9 @@ pub enum NotificationKind {
     Banned,
     TeammateBanned,
     PlayerBanned,
+    StaffApplication,
+    ApplicationAccepted,
+    ApplicationRejected,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, sqlx::Type)]
@@ -70,6 +74,8 @@ pub struct NotificationRow {
     pub team_value: Option<f64>,
     // banned, player_banned: the reason the host gave (empty when none).
     pub ban_reason: Option<String>,
+    // staff_application, application_accepted, application_rejected: the role applied for.
+    pub application_role: Option<Role>,
     // reschedule_proposed: how many of the opponent's proposals are still open.
     pub pending_proposals: i64,
     pub actionable: bool,
@@ -88,7 +94,7 @@ pub async fn list(pool: &PgPool, user_id: Uuid, limit: i64) -> sqlx::Result<Vec<
                COALESCE('host' = ANY(a.roles), false) AS actor_is_host, n.staff_role, n.old_starts_at, n.new_starts_at, n.response, n.responded_at,
                n.read_at, n.created_at,
                n.team_id, tn.name AS team_name, n.old_rank, n.new_rank, n.team_value,
-               n.ban_reason,
+               n.ban_reason, sa.role AS application_role,
                (SELECT count(*) FROM match_reschedules r
                 WHERE r.match_id = n.match_id AND r.team_id <> n.team_id
                   AND n.team_id IN (b.team1_id, b.team2_id)
@@ -116,6 +122,7 @@ pub async fn list(pool: &PgPool, user_id: Uuid, limit: i64) -> sqlx::Result<Vec<
         LEFT JOIN teams t2 ON t2.id = b.team2_id
         LEFT JOIN teams tn ON tn.id = n.team_id
         LEFT JOIN osu_users a ON a.id = n.actor_id
+        LEFT JOIN staff_applications sa ON sa.id = n.application_id
         WHERE n.user_id = $1
           -- A set-aside potential match's wait until it comes back.
           AND NOT EXISTS (SELECT 1 FROM potential_matches x

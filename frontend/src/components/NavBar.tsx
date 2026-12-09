@@ -135,6 +135,12 @@ export function NavBar() {
                 Takımım
               </NavLink>
             )}
+            {/* Only while the rules leave them a staff role to apply for (backend application.rs). */}
+            {user?.can_apply && (
+              <NavLink to="/apply" className={linkClass}>
+                Ekibe katıl
+              </NavLink>
+            )}
             {user && !user.discord && (
               <NavLink to="/discord" className={linkClass}>
                 Discord bağla

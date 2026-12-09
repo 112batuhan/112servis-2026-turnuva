@@ -6,6 +6,7 @@
 //! routes (the bots, Discord) is in `crate::services`, the response shapes several of
 //! them share in `crate::views`, and the checks they share are here.
 pub mod admin;
+pub mod applications;
 pub mod arg;
 pub mod auth;
 pub mod bancho;
@@ -50,6 +51,18 @@ fn check_origin(state: &AppState, headers: &HeaderMap) -> Result<(), AppError> {
     Ok(())
 }
 
+// While the bot runs, someone who left the tournament's Discord server has to come back
+// before forming a team (their matches are arranged there) or applying to the staff.
+async fn require_in_server(state: &AppState, user_id: Uuid) -> Result<(), AppError> {
+    if !state.discord.enabled() {
+        return Ok(());
+    }
+    match crate::db::discord::account_of(&state.db, user_id).await? {
+        Some((_, Some(false))) => Err(AuthError::NotInDiscordServer.into()),
+        _ => Ok(()),
+    }
+}
+
 fn is_host(user: &AuthUser) -> bool {
     user.roles.has(Role::Host)
 }
@@ -87,6 +100,7 @@ mod tests {
         let _: Router<AppState> = Router::new()
             .merge(super::user::routes())
             .merge(super::admin::routes())
+            .merge(super::applications::routes())
             .merge(super::arg::routes())
             .merge(super::mappool::routes())
             .merge(super::stages::routes())

@@ -4,6 +4,7 @@
 //! functions take `&PgPool` (or the transaction's connection, when the change is part of
 //! one) and return typed rows, surfacing failures as `sqlx::Error`.
 pub mod admin;
+pub mod applications;
 pub mod arg;
 pub mod ban;
 pub mod bancho;
