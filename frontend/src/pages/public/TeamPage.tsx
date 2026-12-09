@@ -28,7 +28,13 @@ import { SectionHead } from "../../components/SectionHead";
 import { TeamMatches } from "../../components/TeamMatches";
 import { TeamPlate } from "../../components/TeamPlate";
 import { ELIGIBILITY_LABELS, eligibilityBadgeClass } from "../../lib/eligibility";
-import { BANNER_MAX_BYTES, formatRank, formatTeamValue, TEAM_NAME_MAX } from "../../lib/format";
+import {
+  BANNER_MAX_BYTES,
+  formatBadges,
+  formatRank,
+  formatTeamValue,
+  TEAM_NAME_MAX,
+} from "../../lib/format";
 import { usePageTitle } from "../../lib/usePageTitle";
 import "./TeamPage.css";
 
@@ -497,8 +503,10 @@ function RankSummary({ status }: { status: TeamStatus }) {
             <strong className="team-limit-rank num">{formatRank(status.min_partner_rank)}</strong>
           </p>
           <p className="team-limit-note">
-            Rank'ın {formatRank(status.global_rank)}. İkinizin takım değeri{" "}
-            {formatTeamValue(status.limit)} limitini aşmamalı.
+            Rank'ın {formatRank(status.global_rank)}
+            {status.badge_count > 0 && `, ${status.badge_count} turnuva rozetin var`}. İkinizin
+            takım değeri {formatTeamValue(status.limit)} limitini aşmamalı. Rozetli bir takım
+            arkadaşının rank'ı bundan daha geride olmalı.
           </p>
         </>
       ) : (
@@ -544,7 +552,10 @@ function InviteRow({ player, eligibility, teamValue, teamName, actions }: Invite
           {player.avatar_url && <img src={player.avatar_url} alt="" loading="lazy" />}
         </span>
         <span className="invite-row-name">{player.username}</span>
-        <span className="invite-row-rank num">({formatRank(player.global_rank)})</span>
+        <span className="invite-row-rank num">
+          ({formatRank(player.global_rank)}
+          {formatBadges(player.badge_count)})
+        </span>
       </a>
       <span className="invite-row-team">
         {teamName && <span className="pill pill-navy">{teamName}</span>}

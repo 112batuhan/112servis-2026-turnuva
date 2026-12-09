@@ -18,6 +18,7 @@ import { TeamRow, TeamRows } from "../../components/TeamRow";
 import { TeamViewTabs, useTeamView } from "../../components/TeamViewTabs";
 import { BANNED_PLAYER_WARNING } from "../../lib/eligibility";
 import { usePageTitle } from "../../lib/usePageTitle";
+import { BadgeCheckControl } from "./BadgeCheckControl";
 
 /** Whether the hosts banned one of the team's players. The team stays until a host disbands it. */
 const hasBannedPlayer = (team: ListedTeam<AdminTeamPlayer>) => team.players.some((p) => p.banned);
@@ -191,6 +192,7 @@ export function TeamsAdminPage() {
         {teams && (
           <div className="page-header-aside">
             <RanksUpdated at={ranksUpdatedAt} />
+            <BadgeCheckControl frozen={frozen} onDone={load} onError={setError} />
             <TeamViewTabs view={view} onChange={setView} />
             <button
               type="button"

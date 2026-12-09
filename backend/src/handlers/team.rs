@@ -55,6 +55,7 @@ pub fn routes() -> Router<AppState> {
         .route("/teams/{id}", patch(rename_team).delete(disband_team))
         .route("/teams/{id}/banner", delete(remove_team_banner))
         .route("/ranks/refresh", post(refresh_ranks))
+        .route("/ranks/badges", get(badge_check).post(start_badge_check))
         .route("/settings/teams-frozen", put(set_teams_frozen))
 }
 
@@ -80,7 +81,7 @@ impl Eligibility {
         if other.in_team {
             return Self::InTeam;
         }
-        match (me.global_rank, other.player.global_rank) {
+        match (me.standing(), other.player.standing()) {
             (Some(a), Some(b)) if team_rank::is_allowed(a, b) => Self::Eligible,
             (Some(_), Some(_)) => Self::OverLimit,
             _ => Self::Unranked,
@@ -181,8 +182,8 @@ async fn search_players(
         .map(|row| PlayerResult {
             eligibility: Eligibility::of(&me, &row.state),
             team_value: me
-                .global_rank
-                .zip(row.state.player.global_rank)
+                .standing()
+                .zip(row.state.player.standing())
                 .map(|(a, b)| team_rank::team_value(a, b)),
             invite_sent: row.invite_sent,
             invite_received: row.invite_received,
@@ -210,6 +211,8 @@ pub struct TeamStatus {
     team: Option<Team<Player>>,
     frozen: bool,
     global_rank: Option<i64>,
+    badge_count: i32,
+    // For a partner without badges; one with badges needs a worse rank.
     min_partner_rank: Option<i64>,
     limit: f64,
     sent: Vec<InviteView>,
@@ -246,8 +249,8 @@ async fn my_team_status(
         team_name: row.team_name,
         eligibility: Eligibility::of(&me, &row.state),
         team_value: me
-            .global_rank
-            .zip(row.state.player.global_rank)
+            .standing()
+            .zip(row.state.player.standing())
             .map(|(a, b)| team_rank::team_value(a, b)),
         player: row.state.player,
     };
@@ -258,7 +261,8 @@ async fn my_team_status(
         team,
         frozen: db::settings::teams_frozen(&state.db).await?,
         global_rank: me.global_rank,
-        min_partner_rank: me.global_rank.map(team_rank::min_partner_rank),
+        badge_count: me.badge_count,
+        min_partner_rank: me.standing().map(team_rank::min_partner_rank),
         limit: team_rank::LIMIT,
         sent: sent.into_iter().map(view).collect(),
         received: received.into_iter().map(view).collect(),
@@ -655,6 +659,53 @@ async fn refresh_ranks(
     }))
 }
 
+#[derive(Debug, Serialize)]
+pub struct BadgeCheckView {
+    #[serde(flatten)]
+    check: rank_refresh::BadgeCheck,
+    // Team members (dummy accounts aside), how many never had their badges read, and
+    // the oldest read among them.
+    members: i64,
+    unchecked: i64,
+    #[serde(with = "time::serde::rfc3339::option")]
+    oldest_badges_at: Option<OffsetDateTime>,
+}
+
+async fn badge_check_view(
+    state: &AppState,
+    check: rank_refresh::BadgeCheck,
+) -> Result<BadgeCheckView, AppError> {
+    let fresh = db::ranks::badge_freshness(&state.db).await?;
+    Ok(BadgeCheckView {
+        check,
+        members: fresh.members,
+        unchecked: fresh.unchecked,
+        oldest_badges_at: fresh.oldest,
+    })
+}
+
+// GET /api/ranks/badges — host-only. How the badge check is going, and how fresh every
+// team member's badge count is.
+async fn badge_check(
+    State(state): State<AppState>,
+    user: AuthUser,
+) -> Result<impl IntoResponse, AppError> {
+    user.require_role(Role::Host)?;
+    let check = rank_refresh::badge_check(&state);
+    Ok(Json(badge_check_view(&state, check).await?))
+}
+
+// POST /api/ranks/badges — host-only. Starts reading every team member's profile from
+// osu!, slowly, for their badges; answers right away with the check just started.
+async fn start_badge_check(
+    State(state): State<AppState>,
+    user: AuthUser,
+) -> Result<impl IntoResponse, AppError> {
+    user.require_role(Role::Host)?;
+    let check = rank_refresh::start_badge_check(&state).await?;
+    Ok(Json(badge_check_view(&state, check).await?))
+}
+
 #[derive(Debug, Deserialize)]
 pub struct FreezeBody {
     frozen: bool,
@@ -684,6 +735,7 @@ mod tests {
                 avatar_url: String::new(),
                 country_code: None,
                 global_rank: rank,
+                badge_count: 0,
             },
             roles: roles.to_vec(),
             in_team,

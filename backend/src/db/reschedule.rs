@@ -75,7 +75,7 @@ pub async fn list_team_proposals(pool: &PgPool, team_id: Uuid) -> sqlx::Result<V
     sqlx::query_as::<_, ProposalRow>(
         r#"
         SELECT p.id AS proposal_id, p.match_id, p.team_id, p.starts_at, p.created_at,
-               u.id, u.osu_id, u.username, u.avatar_url, u.country_code, u.global_rank
+               u.id, u.osu_id, u.username, u.avatar_url, u.country_code, u.global_rank, u.badge_count
         FROM match_reschedules p
         JOIN (
             SELECT match_id, team1_id, team2_id FROM bracket_matches

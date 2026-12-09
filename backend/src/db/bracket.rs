@@ -349,7 +349,7 @@ pub async fn set_slot(
 pub async fn list_streamers(pool: &PgPool) -> sqlx::Result<Vec<Player>> {
     sqlx::query_as::<_, Player>(
         r#"
-        SELECT id, osu_id, username, avatar_url, country_code, global_rank
+        SELECT id, osu_id, username, avatar_url, country_code, global_rank, badge_count
         FROM osu_users
         WHERE 'streamer' = ANY(roles)
         ORDER BY lower(username)

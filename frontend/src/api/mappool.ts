@@ -7,6 +7,7 @@ import type {
   ImportResult,
   CategoryKind,
   MapNoteField,
+  MapOrigin,
   PoolMap,
   PublicStage,
   PublicStageDetail,
@@ -93,9 +94,9 @@ export const updateMapNote = (mapId: string, field: MapNoteField, value: string)
 export const recomputeMapStats = (mapId: string) =>
   post<PoolMap>(`/api/mappool/maps/${mapId}/stats`);
 export const deleteMap = (mapId: string) => del(`/api/mappool/maps/${mapId}`);
-/** Marks a map as mapped for the tournament (custom) or an original. */
-export const setMapCustom = (mapId: string, custom: boolean) =>
-  put<PoolMap>(`/api/mappool/maps/${mapId}/custom`, { custom });
+/** Sets a map's tag: custom, original, or null for none. */
+export const setMapOrigin = (mapId: string, origin: MapOrigin | null) =>
+  put<PoolMap>(`/api/mappool/maps/${mapId}/origin`, { origin });
 
 // ---- public (published stages only, no auth) ----
 export const fetchPublicStages = () => get<PublicStage[]>("/api/public/stages");

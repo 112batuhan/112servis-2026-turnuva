@@ -96,8 +96,9 @@ export function MapBoard({ kind, index, ownTeam, mapId, onMap }: Props) {
             </a>
           </h3>
           <p className="map-board-sub">
-            <MapOrigin custom={entry.map.is_custom} /> {entry.map.artist} · [{entry.map.version}] ·{" "}
-            <Icon name="snowflake" size={12} />
+            <MapOrigin origin={entry.map.origin} />
+            {entry.map.origin && " "}
+            {entry.map.artist} · [{entry.map.version}] · <Icon name="snowflake" size={12} />
             <span className="num">{entry.map.star_rating.toFixed(2)}</span>
           </p>
         </div>

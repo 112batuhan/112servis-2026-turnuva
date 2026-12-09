@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import type { MapNoteField, PoolMap, PublicPoolMap } from "../api/types";
+import type { MapNoteField, MapOrigin, PoolMap, PublicPoolMap } from "../api/types";
 import { mapDragProps } from "../lib/dragAndDrop";
 import { formatLength } from "../lib/format";
 import { usePlayer } from "../player/PlayerContext";
@@ -21,8 +21,8 @@ export interface MapCardEditor {
   onDelete: () => void;
   /** Resolves the map's stats from osu! again. */
   onRecompute: () => void;
-  /** Marks the map as mapped for the tournament (custom) or an original. */
-  onSetCustom: (custom: boolean) => void;
+  /** Sets the map's tag: custom, original, or null for none. */
+  onSetOrigin: (origin: MapOrigin | null) => void;
   moveTargets: MoveTargetGroup[];
 }
 
@@ -320,31 +320,31 @@ function CopyIdButton({ id }: { id: number }) {
 
 const GENERIC_POOL_OPTION = "__generic";
 
+const ORIGIN_CHOICES: { value: MapOrigin | null; label: string; title: string }[] = [
+  { value: null, label: "Normal", title: "osu!'daki haliyle alınmış map: etiketi yok" },
+  { value: "custom", label: "Custom", title: "Turnuva için yapılmış map" },
+  { value: "original", label: "Original", title: "Turnuva için yapılmış özgün şarkı" },
+];
+
 function EditorActions({ map, editor }: { map: PublicPoolMap; editor: MapCardEditor }) {
   const inSlot = map.slot_id !== null;
 
   return (
     <>
-      {/* Custom or original: the map's tag on the public pool and the statistics. */}
-      <span className="map-origin" role="group" aria-label="Map'in kaynağı">
-        <button
-          type="button"
-          className="map-origin-option"
-          aria-pressed={!map.is_custom}
-          title="osu!'daki haliyle alınmış map"
-          onClick={() => map.is_custom && editor.onSetCustom(false)}
-        >
-          Original
-        </button>
-        <button
-          type="button"
-          className="map-origin-option"
-          aria-pressed={map.is_custom}
-          title="Turnuva için yapılmış map"
-          onClick={() => !map.is_custom && editor.onSetCustom(true)}
-        >
-          Custom
-        </button>
+      {/* The map's tag on the public pool and the statistics: none, custom or original. */}
+      <span className="map-origin" role="group" aria-label="Map'in etiketi">
+        {ORIGIN_CHOICES.map((choice) => (
+          <button
+            key={choice.label}
+            type="button"
+            className={`map-origin-option is-${choice.value ?? "none"}`}
+            aria-pressed={map.origin === choice.value}
+            title={choice.title}
+            onClick={() => map.origin !== choice.value && editor.onSetOrigin(choice.value)}
+          >
+            {choice.label}
+          </button>
+        ))}
       </span>
       <select
         className="select select-sm map-move"

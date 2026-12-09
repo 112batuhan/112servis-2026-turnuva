@@ -21,10 +21,14 @@ use crate::{
         matches::MatchKind,
         notifications::Response,
     },
-    services, team_rank, AppState,
+    services,
+    team_rank::{self, Standing},
+    AppState,
 };
 
 const LIST_LIMIT: i64 = 10;
+// The most badges /rank takes for a player.
+const MAX_BADGES: i32 = 50;
 
 fn team_option() -> CreateCommandOption {
     CreateCommandOption::new(
@@ -55,6 +59,24 @@ pub fn definitions() -> Vec<CreateCommand> {
                     "İkinci oyuncunun global rankı",
                 )
                 .min_int_value(1),
+            )
+            .add_option(
+                CreateCommandOption::new(
+                    CommandOptionType::Integer,
+                    "rozet1",
+                    "Birinci oyuncunun turnuva rozeti sayısı (varsayılan 0)",
+                )
+                .min_int_value(0)
+                .max_int_value(MAX_BADGES as u64),
+            )
+            .add_option(
+                CreateCommandOption::new(
+                    CommandOptionType::Integer,
+                    "rozet2",
+                    "İkinci oyuncunun turnuva rozeti sayısı (varsayılan 0)",
+                )
+                .min_int_value(0)
+                .max_int_value(MAX_BADGES as u64),
             ),
         CreateCommand::new("maclar")
             .description("Yaklaşan maçlar")
@@ -154,6 +176,10 @@ fn int_option(cmd: &CommandInteraction, name: &str) -> Option<i64> {
     })
 }
 
+fn badge_option(cmd: &CommandInteraction, name: &str) -> i32 {
+    int_option(cmd, name).map_or(0, |n| n.clamp(0, i64::from(MAX_BADGES)) as i32)
+}
+
 fn str_option(cmd: &CommandInteraction, name: &str) -> Option<String> {
     cmd.data.options().into_iter().find_map(|o| match o.value {
         ResolvedValue::String(s) if o.name == name => Some(s.trim().to_string()),
@@ -164,8 +190,14 @@ fn str_option(cmd: &CommandInteraction, name: &str) -> Option<String> {
 async fn run_command(state: &AppState, cmd: &CommandInteraction) -> super::BotResult<Reply> {
     match cmd.data.name.as_str() {
         "rank" => Ok(rank(
-            int_option(cmd, "rank1").unwrap_or(1),
-            int_option(cmd, "rank2"),
+            Standing {
+                rank: int_option(cmd, "rank1").unwrap_or(1),
+                badges: badge_option(cmd, "rozet1"),
+            },
+            int_option(cmd, "rank2").map(|rank| Standing {
+                rank,
+                badges: badge_option(cmd, "rozet2"),
+            }),
         )),
         "maclar" => {
             let team = match str_option(cmd, "takim") {
@@ -243,27 +275,27 @@ fn parse_code(code: &str) -> Option<(Side, i32)> {
     (n > 0).then_some((side, n))
 }
 
-fn rank(rank1: i64, rank2: Option<i64>) -> Reply {
+fn rank(player1: Standing, player2: Option<Standing>) -> Reply {
     let limit = team_rank::LIMIT;
-    let value = |r: i64| number(team_rank::player_value(r).round() as i64);
+    let value = |s: Standing| number(team_rank::player_value(s).round() as i64);
     let mut embed = Embed {
         title: Some("Rank hesabı".into()),
         color: Some(messages::COLOR),
         ..Embed::default()
     };
     embed.fields.push((
-        format!("#{}", number(rank1)),
-        format!("Değer: **{}**", value(rank1)),
+        messages::rank_text(Some(player1.rank), player1.badges),
+        format!("Değer: **{}**", value(player1)),
         true,
     ));
-    match rank2 {
-        Some(rank2) => {
+    match player2 {
+        Some(player2) => {
             embed.fields.push((
-                format!("#{}", number(rank2)),
-                format!("Değer: **{}**", value(rank2)),
+                messages::rank_text(Some(player2.rank), player2.badges),
+                format!("Değer: **{}**", value(player2)),
                 true,
             ));
-            let total = team_rank::team_value(rank1, rank2);
+            let total = team_rank::team_value(player1, player2);
             let verdict = if total <= limit {
                 "✅ Takım olabilirler"
             } else {
@@ -283,8 +315,8 @@ fn rank(rank1: i64, rank2: Option<i64>) -> Reply {
             embed.fields.push((
                 "En iyi partner".into(),
                 format!(
-                    "Takım arkadaşı en iyi **#{}** olabilir.",
-                    number(team_rank::min_partner_rank(rank1))
+                    "Rozetsiz bir takım arkadaşı en iyi **#{}** olabilir.",
+                    number(team_rank::min_partner_rank(player1))
                 ),
                 false,
             ));
@@ -348,9 +380,7 @@ async fn team_info(state: &AppState, team: TeamName) -> super::BotResult<Reply> 
     let lines: Vec<String> = players
         .iter()
         .map(|p| {
-            let rank = p
-                .global_rank
-                .map_or("rank yok".into(), |r| format!("#{}", number(r)));
+            let rank = messages::rank_text(p.global_rank, p.badge_count);
             let discord = p
                 .discord_id
                 .as_deref()
@@ -368,7 +398,7 @@ async fn team_info(state: &AppState, team: TeamName) -> super::BotResult<Reply> 
         ..Embed::default()
     };
     if let [Some(a), Some(b)] =
-        [players.first(), players.get(1)].map(|p| p.and_then(|p| p.global_rank))
+        [players.first(), players.get(1)].map(|p| p.and_then(|p| p.standing()))
     {
         let value = team_rank::team_value(a, b);
         let mark = if value <= team_rank::LIMIT {

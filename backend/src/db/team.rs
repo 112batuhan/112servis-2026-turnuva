@@ -14,6 +14,14 @@ pub struct Player {
     pub avatar_url: String,
     pub country_code: Option<String>,
     pub global_rank: Option<i64>,
+    // Tournament badges, which weight the rank in the team value.
+    pub badge_count: i32,
+}
+
+impl Player {
+    pub fn standing(&self) -> Option<crate::team_rank::Standing> {
+        crate::team_rank::Standing::of(self.global_rank, self.badge_count)
+    }
 }
 
 #[derive(Debug, sqlx::FromRow)]
@@ -63,7 +71,8 @@ pub async fn find_player(
 ) -> sqlx::Result<Option<PlayerState>> {
     sqlx::query_as::<_, PlayerState>(
         r#"
-        SELECT u.id, u.osu_id, u.username, u.avatar_url, u.country_code, u.global_rank, u.roles,
+        SELECT u.id, u.osu_id, u.username, u.avatar_url, u.country_code, u.global_rank, u.badge_count,
+               u.roles,
                EXISTS(SELECT 1 FROM team_members m WHERE m.user_id = u.id) AS in_team,
                EXISTS(SELECT 1 FROM user_bans b WHERE b.user_id = u.id) AS banned
         FROM osu_users u
@@ -88,7 +97,8 @@ pub async fn search_players(
         .replace('_', "\\_");
     sqlx::query_as::<_, SearchRow>(
         r#"
-        SELECT u.id, u.osu_id, u.username, u.avatar_url, u.country_code, u.global_rank, u.roles,
+        SELECT u.id, u.osu_id, u.username, u.avatar_url, u.country_code, u.global_rank, u.badge_count,
+               u.roles,
                EXISTS(SELECT 1 FROM team_members m WHERE m.user_id = u.id) AS in_team,
                EXISTS(SELECT 1 FROM user_bans b WHERE b.user_id = u.id) AS banned,
                EXISTS(SELECT 1 FROM team_invites i
@@ -114,7 +124,8 @@ pub async fn list_sent_invites(pool: &PgPool, user_id: Uuid) -> sqlx::Result<Vec
     sqlx::query_as::<_, InviteRow>(
         r#"
         SELECT i.id AS invite_id, i.created_at, i.team_name,
-               u.id, u.osu_id, u.username, u.avatar_url, u.country_code, u.global_rank, u.roles,
+               u.id, u.osu_id, u.username, u.avatar_url, u.country_code, u.global_rank, u.badge_count,
+               u.roles,
                EXISTS(SELECT 1 FROM team_members m WHERE m.user_id = u.id) AS in_team,
                EXISTS(SELECT 1 FROM user_bans b WHERE b.user_id = u.id) AS banned
         FROM team_invites i
@@ -132,7 +143,8 @@ pub async fn list_received_invites(pool: &PgPool, user_id: Uuid) -> sqlx::Result
     sqlx::query_as::<_, InviteRow>(
         r#"
         SELECT i.id AS invite_id, i.created_at, i.team_name,
-               u.id, u.osu_id, u.username, u.avatar_url, u.country_code, u.global_rank, u.roles,
+               u.id, u.osu_id, u.username, u.avatar_url, u.country_code, u.global_rank, u.badge_count,
+               u.roles,
                EXISTS(SELECT 1 FROM team_members m WHERE m.user_id = u.id) AS in_team,
                EXISTS(SELECT 1 FROM user_bans b WHERE b.user_id = u.id) AS banned
         FROM team_invites i
@@ -285,7 +297,7 @@ pub async fn list_team_members(
         r#"
         SELECT t.id AS team_id, t.name AS team_name, t.created_at AS team_created_at,
                b.updated_at AS banner_updated_at,
-               u.id, u.osu_id, u.username, u.avatar_url, u.country_code, u.global_rank,
+               u.id, u.osu_id, u.username, u.avatar_url, u.country_code, u.global_rank, u.badge_count,
                d.discord_id, d.username AS discord_username, d.in_guild AS discord_in_guild,
                EXISTS(SELECT 1 FROM user_bans x WHERE x.user_id = u.id) AS banned
         FROM teams t

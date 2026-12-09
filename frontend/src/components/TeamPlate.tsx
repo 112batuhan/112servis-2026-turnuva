@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { API_URL } from "../api/client";
 import type { Player, QualifierPlace, Team } from "../api/types";
 import { RANK_WARNING_LABELS } from "../lib/eligibility";
-import { formatRank, formatTeamValue } from "../lib/format";
+import { formatBadges, formatRank, formatTeamValue } from "../lib/format";
 import { teamAnchorId } from "../lib/teamLink";
 import { Icon } from "./Icon";
 import { IconButton } from "./IconButton";
@@ -163,6 +163,7 @@ function PlayerCorner({ player, side }: { player: Player; side: "left" | "right"
       <span className="team-plate-player-name">{player.username}</span>
       <span className="team-plate-rank num">
         {formatRank(player.global_rank)}
+        {formatBadges(player.badge_count)}
         {player.country_code && player.country_code !== "TR" && ` · ${player.country_code}`}
       </span>
     </a>

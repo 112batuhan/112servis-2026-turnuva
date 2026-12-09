@@ -476,8 +476,15 @@ pub struct MatchPlayer {
     pub osu_id: i64,
     pub username: String,
     pub global_rank: Option<i64>,
+    pub badge_count: i32,
     pub discord_id: Option<String>,
     pub in_guild: Option<bool>,
+}
+
+impl MatchPlayer {
+    pub fn standing(&self) -> Option<crate::team_rank::Standing> {
+        crate::team_rank::Standing::of(self.global_rank, self.badge_count)
+    }
 }
 
 // In team order (team 1 first, or signup order for a lobby), then join order.
@@ -488,7 +495,7 @@ pub async fn match_players(
     sqlx::query_as::<_, MatchPlayer>(
         r#"
         SELECT t.id AS team_id, t.name AS team_name, u.id AS user_id, u.osu_id, u.username,
-               u.global_rank, d.discord_id, d.in_guild
+               u.global_rank, u.badge_count, d.discord_id, d.in_guild
         FROM (
             SELECT b.team1_id AS team_id, 1 AS n, now() AS joined FROM bracket_matches b WHERE b.match_id = $1
             UNION ALL
@@ -1075,7 +1082,7 @@ pub async fn team_players(
     sqlx::query_as::<_, MatchPlayer>(
         r#"
         SELECT t.id AS team_id, t.name AS team_name, u.id AS user_id, u.osu_id, u.username,
-               u.global_rank, d.discord_id, d.in_guild
+               u.global_rank, u.badge_count, d.discord_id, d.in_guild
         FROM teams t
         JOIN team_members tm ON tm.team_id = t.id
         JOIN osu_users u ON u.id = tm.user_id

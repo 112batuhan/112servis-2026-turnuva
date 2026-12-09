@@ -1,6 +1,7 @@
 import { del, get, patch, post, put, putFile } from "./client";
 import type {
   AdminTeamPlayer,
+  BadgeCheck,
   MyReschedules,
   PlayerResult,
   RankRefresh,
@@ -42,5 +43,9 @@ export const disbandTeam = (teamId: string) => del(`/api/teams/${teamId}`);
 export const removeTeamBanner = (teamId: string) => del(`/api/teams/${teamId}/banner`);
 /** Refreshes every team member's rank from osu! now instead of waiting for the daily run. */
 export const refreshRanks = () => post<RankRefresh>("/api/ranks/refresh");
+/** How the badge check is going, and how fresh every team member's badge count is. */
+export const fetchBadgeCheck = () => get<BadgeCheck>("/api/ranks/badges");
+/** Starts reading every team member's own osu! profile, one at a time, for their badges. */
+export const startBadgeCheck = () => post<BadgeCheck>("/api/ranks/badges");
 export const setTeamsFrozen = (frozen: boolean) =>
   put<void>("/api/settings/teams-frozen", { frozen });

@@ -158,7 +158,7 @@ function PoolRow({ entry, stat, index, ownTeam, matches, onOpen }: RowProps) {
         ) : (
           <span className="pool-stats-cover" />
         )}
-        <MapOrigin custom={map.is_custom} className="pool-stats-origin" />
+        <MapOrigin origin={map.origin} className="pool-stats-origin" />
         <span className="pool-stats-title">
           <a
             href={`https://osu.ppy.sh/b/${map.beatmap_id}`}

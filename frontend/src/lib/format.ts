@@ -10,6 +10,11 @@ export function formatRank(rank: number | null | undefined): string {
   return rank ? `#${rank.toLocaleString("tr-TR")}` : "—";
 }
 
+/** " · 2 rozet" after a rank, or nothing for a player without tournament badges. */
+export function formatBadges(count: number): string {
+  return count > 0 ? ` · ${count} rozet` : "";
+}
+
 export function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString("tr-TR");
 }

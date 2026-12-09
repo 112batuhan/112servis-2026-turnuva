@@ -153,17 +153,7 @@ async fn osu_sign_in(state: &AppState, code: String) -> Result<Uuid, AppError> {
     let profile =
         osu_api::user::fetch_current(&state.oauth_http, token.access_token().secret()).await?;
 
-    let before = db::ranks::find_by_osu_id(&state.db, profile.id).await?;
-    let user = db::user::upsert_osu_user(&state.db, &profile).await?;
-    if let Some((user_id, old_rank)) = before {
-        let change = db::ranks::RankChange {
-            user_id,
-            old_rank,
-            new_rank: user.global_rank,
-        };
-        rank_refresh::notify_over_limit(state, &[change]).await;
-    }
-    Ok(user.id)
+    Ok(rank_refresh::save_profile(state, &profile).await?.id)
 }
 
 // GET /auth/discord/link — starts the optional Discord link flow. The AuthUser

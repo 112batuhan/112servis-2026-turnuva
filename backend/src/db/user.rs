@@ -16,6 +16,7 @@ pub struct OsuUser {
     pub country_code: Option<String>,
     pub global_rank: Option<i64>,
     pub country_rank: Option<i64>,
+    pub badge_count: i32,
     pub roles: Vec<Role>,
     #[serde(with = "time::serde::rfc3339")]
     pub created_at: OffsetDateTime,
@@ -50,14 +51,16 @@ pub struct UserProfile {
     pub ban: Option<Ban>,
 }
 
-// Creates a user on first osu! login, or refreshes their profile on later logins.
-// While teams are frozen an existing user's rank is kept.
+// Creates a user on first osu! login, or refreshes their profile on later logins (and
+// from the hosts' badge check). While teams are frozen an existing user's rank and badges
+// are kept; badges osu! left out of the profile keep the stored count.
 pub async fn upsert_osu_user(pool: &PgPool, profile: &OsuProfile) -> sqlx::Result<OsuUser> {
     sqlx::query_as::<_, OsuUser>(
         r#"
         INSERT INTO osu_users (osu_id, username, avatar_url, country_code, global_rank, country_rank,
-                               rank_updated_at)
-        VALUES ($1, $2, $3, $4, $5, $6, now())
+                               rank_updated_at, badge_count, badges_updated_at)
+        VALUES ($1, $2, $3, $4, $5, $6, now(), COALESCE($7, 0),
+                CASE WHEN $7 IS NULL THEN NULL ELSE now() END)
         ON CONFLICT (osu_id) DO UPDATE
         SET username = EXCLUDED.username,
             avatar_url = EXCLUDED.avatar_url,
@@ -67,6 +70,10 @@ pub async fn upsert_osu_user(pool: &PgPool, profile: &OsuProfile) -> sqlx::Resul
             country_rank = EXCLUDED.country_rank,
             rank_updated_at = CASE WHEN (SELECT teams_frozen FROM app_settings)
                 THEN osu_users.rank_updated_at ELSE now() END,
+            badge_count = CASE WHEN (SELECT teams_frozen FROM app_settings) OR $7 IS NULL
+                THEN osu_users.badge_count ELSE $7 END,
+            badges_updated_at = CASE WHEN (SELECT teams_frozen FROM app_settings) OR $7 IS NULL
+                THEN osu_users.badges_updated_at ELSE now() END,
             updated_at = now()
         RETURNING *
         "#,
@@ -77,6 +84,7 @@ pub async fn upsert_osu_user(pool: &PgPool, profile: &OsuProfile) -> sqlx::Resul
     .bind(&profile.country_code)
     .bind(profile.statistics.global_rank)
     .bind(profile.statistics.country_rank)
+    .bind(profile.tournament_badges())
     .fetch_one(pool)
     .await
 }

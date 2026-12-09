@@ -92,6 +92,7 @@ pub struct AppState {
     pub osu_app_token: Arc<Mutex<Option<osu_api::token::OsuAppToken>>>,
     // Held while every team member's rank is being refreshed.
     pub rank_refresh_lock: Arc<tokio::sync::Mutex<()>>,
+    pub badge_check: rank_refresh::BadgeCheckState,
     // The site's bots on Bancho, which follow every multiplayer room.
     pub bancho: bancho::Bancho,
     // Each referee's own Bancho IRC connection, shared by their tabs, and failed logins.
@@ -159,6 +160,7 @@ async fn main() {
         config: Arc::clone(&config),
         osu_app_token: Arc::new(Mutex::new(None)),
         rank_refresh_lock: Arc::new(tokio::sync::Mutex::new(())),
+        badge_check: Default::default(),
         bancho,
         irc_users: bancho::relay::IrcUsers::default(),
         osu_records: bancho::OsuRecords::default(),

@@ -1,5 +1,5 @@
 import { useState, type CSSProperties, type ReactNode } from "react";
-import type { PublicPoolMap } from "../api/types";
+import type { MapOrigin as MapOriginKind, PublicPoolMap } from "../api/types";
 import { formatLength } from "../lib/format";
 import { usePlayer } from "../player/PlayerContext";
 import { Icon } from "./Icon";
@@ -42,7 +42,7 @@ export function MapCapsule({ map, label, color, showHr, variant = "pool", childr
           <span className="map-capsule-cover-empty" />
         )}
         <span className="pill pill-sm map-capsule-label">{label}</span>
-        <MapOrigin custom={map.is_custom} className="map-capsule-origin" />
+        <MapOrigin origin={map.origin} className="map-capsule-origin" />
         <span className="pill map-capsule-stars" title="Yıldız">
           <Icon name="snowflake" size={18} />
           <span className="num">{decimal(map.star_rating)}</span>
@@ -179,14 +179,22 @@ function CopyId({ id }: { id: number }) {
 }
 
 /** The map's tag, as the designs set it beside the cover: CUSTOM (mapped for the tournament) or
- *  ORIGINAL (taken from the osu! catalogue as it is). */
-export function MapOrigin({ custom, className }: { custom: boolean; className?: string }) {
+ *  ORIGINAL (an original song made for it). A map from the osu! catalogue as it is has none. */
+export function MapOrigin({
+  origin,
+  className,
+}: {
+  origin: MapOriginKind | null;
+  className?: string;
+}) {
+  if (!origin) return null;
+  const custom = origin === "custom";
   return (
     <span
-      className={["pill pill-sm map-origin-tag", custom ? "is-custom" : "is-original", className]
+      className={["pill pill-sm map-origin-tag", `is-${origin}`, className]
         .filter(Boolean)
         .join(" ")}
-      title={custom ? "Turnuva için yapılmış map" : "osu!'daki haliyle alınmış map"}
+      title={custom ? "Turnuva için yapılmış map" : "Turnuva için yapılmış özgün şarkı"}
     >
       {custom ? "CUSTOM" : "ORIGINAL"}
     </span>

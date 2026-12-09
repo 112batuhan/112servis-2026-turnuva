@@ -7,6 +7,7 @@ import type {
   ImportEntry,
   ImportResult,
   MapNoteField,
+  MapOrigin,
   Stage,
   StageDetail,
 } from "../../../api/types";
@@ -213,12 +214,12 @@ export function useStageEditor(userId: string) {
       await reloadDetail();
     });
 
-  function setMapCustom(mapId: string, custom: boolean) {
+  function setMapOrigin(mapId: string, origin: MapOrigin | null) {
     patchDetail((d) => ({
       ...d,
-      maps: d.maps.map((m) => (m.id === mapId ? { ...m, is_custom: custom } : m)),
+      maps: d.maps.map((m) => (m.id === mapId ? { ...m, origin } : m)),
     }));
-    saveInBackground(api.setMapCustom(mapId, custom));
+    saveInBackground(api.setMapOrigin(mapId, origin));
   }
 
   function saveMapNote(mapId: string, field: MapNoteField, value: string) {
@@ -258,7 +259,7 @@ export function useStageEditor(userId: string) {
       recomputeMapStats,
       deleteMap,
       saveMapNote,
-      setMapCustom,
+      setMapOrigin,
     },
   };
 }

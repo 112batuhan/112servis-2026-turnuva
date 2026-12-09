@@ -130,7 +130,7 @@ pub async fn list_match_predictions(
 pub async fn list_pickers(pool: &PgPool) -> sqlx::Result<Vec<Player>> {
     sqlx::query_as::<_, Player>(
         r#"
-        SELECT u.id, u.osu_id, u.username, u.avatar_url, u.country_code, u.global_rank
+        SELECT u.id, u.osu_id, u.username, u.avatar_url, u.country_code, u.global_rank, u.badge_count
         FROM osu_users u
         WHERE EXISTS (
             SELECT 1 FROM pickem_predictions p

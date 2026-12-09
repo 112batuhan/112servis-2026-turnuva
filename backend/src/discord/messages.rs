@@ -127,6 +127,16 @@ pub fn number(n: i64) -> String {
     out
 }
 
+// "#1.234", "#1.234 · 2 rozet" or "rank yok": a player's rank with their tournament
+// badges, which count towards the team value.
+pub fn rank_text(rank: Option<i64>, badges: i32) -> String {
+    match rank {
+        None => "rank yok".into(),
+        Some(r) if badges > 0 => format!("#{} · {badges} rozet", number(r)),
+        Some(r) => format!("#{}", number(r)),
+    }
+}
+
 // "hakemi", "yayıncısı": the match's referee or streamer.
 fn role_possessive(role: StaffRole) -> &'static str {
     match role {
@@ -1113,9 +1123,7 @@ async fn team_formed(cx: &mut Ctx<'_>, team_id: Uuid) -> BotResult {
     let lines: Vec<String> = players
         .iter()
         .map(|pl| {
-            let rank = pl
-                .global_rank
-                .map_or("rank yok".into(), |r| format!("#{}", number(r)));
+            let rank = rank_text(pl.global_rank, pl.badge_count);
             format!(
                 "{} · {rank} · {}",
                 osu_profile(pl.osu_id, &pl.username),
@@ -1131,7 +1139,7 @@ async fn team_formed(cx: &mut Ctx<'_>, team_id: Uuid) -> BotResult {
         ..Embed::default()
     };
     if let [Some(a), Some(b)] =
-        [players.first(), players.get(1)].map(|p| p.and_then(|p| p.global_rank))
+        [players.first(), players.get(1)].map(|p| p.and_then(|p| p.standing()))
     {
         embed.fields.push((
             "Takım değeri".into(),

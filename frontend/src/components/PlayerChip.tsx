@@ -1,5 +1,5 @@
 import type { Player } from "../api/types";
-import { formatRank } from "../lib/format";
+import { formatBadges, formatRank } from "../lib/format";
 import "./PlayerChip.css";
 
 export function PlayerChip({ player }: { player: Player }) {
@@ -19,6 +19,7 @@ export function PlayerChip({ player }: { player: Player }) {
         </a>
         <span className="player-chip-meta">
           {formatRank(player.global_rank)}
+          {formatBadges(player.badge_count)}
           {/* Every player is assumed Turkish; only the exceptions are worth naming. */}
           {player.country_code && player.country_code !== "TR" && <> · {player.country_code}</>}
         </span>

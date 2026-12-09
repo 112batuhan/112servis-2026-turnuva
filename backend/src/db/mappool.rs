@@ -1,9 +1,21 @@
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use sqlx::{PgConnection, PgExecutor, PgPool};
 use uuid::Uuid;
 
 use super::stages::Stage;
 use crate::category::CategoryKind;
+
+// Where a pool map comes from, shown as its tag on the public pool and the statistics. A map
+// with neither (None) is taken from the osu! catalogue as it is and carries no tag.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, sqlx::Type)]
+#[sqlx(type_name = "map_origin", rename_all = "snake_case")]
+#[serde(rename_all = "snake_case")]
+pub enum MapOrigin {
+    // Mapped for the tournament.
+    Custom,
+    // An original song, made for the tournament.
+    Original,
+}
 
 // ---------- rows ----------
 
@@ -69,8 +81,8 @@ pub struct PoolMap {
     pub cover_url: Option<String>,
     pub public_notes: String,
     pub editor_notes: String,
-    // Mapped for the tournament rather than an original from the osu! catalogue.
-    pub is_custom: bool,
+    // Its CUSTOM / ORIGINAL tag; None for a map from the osu! catalogue as it is.
+    pub origin: Option<MapOrigin>,
 }
 
 // Public view of a pool map — the same, minus the editor notes.
@@ -100,8 +112,8 @@ pub struct PublicPoolMap {
     pub mode: String,
     pub cover_url: Option<String>,
     pub public_notes: String,
-    // Mapped for the tournament rather than an original from the osu! catalogue.
-    pub is_custom: bool,
+    // Its CUSTOM / ORIGINAL tag; None for a map from the osu! catalogue as it is.
+    pub origin: Option<MapOrigin>,
 }
 
 // The mod-adjusted stats locked onto a map when it's added to the pool.
@@ -422,7 +434,7 @@ pub async fn get_pool_map(pool: &PgPool, id: Uuid) -> sqlx::Result<Option<PoolMa
                pm.mode, pm.cover_url,
                pm.star_rating, pm.bpm, pm.total_length, pm.cs, pm.ar, pm.od,
                pm.hr_star_rating, pm.hr_cs, pm.hr_ar, pm.hr_od,
-               pm.public_notes, pm.editor_notes, pm.is_custom
+               pm.public_notes, pm.editor_notes, pm.origin
         FROM pool_maps pm
         WHERE pm.id = $1
         "#,
@@ -442,7 +454,7 @@ pub async fn list_stage_maps(pool: &PgPool, stage_id: Uuid) -> sqlx::Result<Vec<
                pm.mode, pm.cover_url,
                pm.star_rating, pm.bpm, pm.total_length, pm.cs, pm.ar, pm.od,
                pm.hr_star_rating, pm.hr_cs, pm.hr_ar, pm.hr_od,
-               pm.public_notes, pm.editor_notes, pm.is_custom
+               pm.public_notes, pm.editor_notes, pm.origin
         FROM pool_maps pm
         WHERE pm.slot_id IS NULL OR pm.slot_id IN (
             SELECT s.id FROM category_slots s JOIN stage_categories c ON c.id = s.category_id
@@ -465,7 +477,7 @@ pub async fn list_public_maps(pool: &PgPool, stage_id: Uuid) -> sqlx::Result<Vec
                pm.mode, pm.cover_url,
                pm.star_rating, pm.bpm, pm.total_length, pm.cs, pm.ar, pm.od,
                pm.hr_star_rating, pm.hr_cs, pm.hr_ar, pm.hr_od,
-               pm.public_notes, pm.is_custom
+               pm.public_notes, pm.origin
         FROM pool_maps pm
         WHERE pm.slot_id IN (
             SELECT s.id FROM category_slots s JOIN stage_categories c ON c.id = s.category_id
@@ -496,16 +508,15 @@ pub async fn update_map_notes(
         .ok_or(sqlx::Error::RowNotFound)
 }
 
-// Marks a map as mapped for the tournament (custom) or an original; None when there's no
-// such map.
-pub async fn set_map_custom(
+// Sets a map's tag (custom, original or neither); None when there's no such map.
+pub async fn set_map_origin(
     pool: &PgPool,
     id: Uuid,
-    custom: bool,
+    origin: Option<MapOrigin>,
 ) -> sqlx::Result<Option<PoolMap>> {
-    let result = sqlx::query("UPDATE pool_maps SET is_custom = $2 WHERE id = $1")
+    let result = sqlx::query("UPDATE pool_maps SET origin = $2 WHERE id = $1")
         .bind(id)
-        .bind(custom)
+        .bind(origin)
         .execute(pool)
         .await?;
     if result.rows_affected() == 0 {

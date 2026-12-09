@@ -5,54 +5,67 @@
 
 ## The rank limit
 
-Teams are two players. The limit doesn't cap each player's rank on its own. Each player's osu!standard **global rank** is turned into a **player value**, and the two players' values together, the **team value**, must not be above the limit:
+Teams are two players. The limit doesn't cap each player's rank on its own. Each player's osu!standard **global rank**, weighted by their **tournament badges**, is turned into a **player value**, and the two players' values together, the **team value**, must not be above the limit:
 
 ```
-player value = 26911 − 1890 · ln(rank + K) − 1890 · K / (rank + K)
-team value   = player value (A) + player value (B)
+badge-weighted rank   R_bws = rank · 0.9937^(badges²)
+fitted pp             P_bws = 27035 − 1892 · ln(R_bws)
+player value          P     = P_bws − (1 − S) · W · ln(1 + exp((P_bws − T) / W))
+team value            = player value (A) + player value (B)
 
-K     = 175
-limit = 19000        (a team may register while team value ≤ 19000)
+T = 13700, W = 1290, S = 0.1
+limit = 20500        (a team may register while team value ≤ 20500)
 ```
-
-I would like to mention that I used this exact formula with different values 5 years ago in my last 2v2 tournament. It turned out great, especially considering the bigger skill gap back then. With a smaller gap together this time. I feel like it's going to stay competetive.
 
 ### Where the formula comes from
 
-The shape of the formula comes from a curve fitted to the global ranks and pp of Turkish players ([the fitted player curve](https://docs.google.com/spreadsheets/d/1yh7BeUyXR9o5S24P6TZvjDfKyDQSm4DFlNbT3f8wJis/edit?gid=1508715718#gid=1508715718)). For a given rank, the player value is close to the pp a Turkish player at that rank has. So the team value works like the pair's combined pp, but it is computed from the rank.
-The two constants were then set by discussion, not by the fit alone:
+It follows the Desmos sheet [2026 Son Kis rank hesaplamasi](https://www.desmos.com/calculator/lwq3p1vq22), in three steps:
 
-- **K** shifts every rank before the curve is applied. It decides how much the top ranks are worth compared to the rest.
-- **The limit** decides how strong a pair may be.
+1. **BWS.** The rank is lowered for every tournament badge the player has (the usual badge-weighted seeding formula), so a player with badges counts as stronger than their rank alone says.
+2. **Rank to pp.** The badge-weighted rank becomes a pp-like number through a curve fitted to the global ranks and pp of Turkish players ([the fitted player curve](https://docs.google.com/spreadsheets/d/1yh7BeUyXR9o5S24P6TZvjDfKyDQSm4DFlNbT3f8wJis/edit?gid=519628769#gid=519628769)). The sheet writes this pair as `R = 27035 · exp((27035 − P) / 1892)` and `P = 27035 + 1892 · ln(27035 / R)`. The two cancel out on the sheet's graph, whose axis is pp, but started from a real rank they give about 28 900 at #10 000, and every team would be over the limit. A least-squares fit of pp against ln(rank) over the spreadsheet's 1000 players gives exactly `P = 27035 − 1892 · ln(R)` (#14 259: 8 939 pp real, 8 938 fitted), and that is what the site uses.
+3. **Flattening the top.** Below about `T` the value is the fitted pp; above it, the value rises only `S` (a tenth) as fast as the pp does, bending over a width of about `W`. This lets the top players team up with fair partners instead of only very low ranked ones.
 
+`T`, `W`, `S` and the limit were set by discussion, minding the possible teams of the top players.
 
-The calculation is in `backend/src/team_rank.rs`. It reproduces the Desmos sheets:
+**Badges.** Only tournament badges count. osu! says nothing about a badge but its description, so the site counts every badge except those whose description names something other than a tournament: staff teams (nomination, assessment, moderation, support, alumni), contributions, translations and the wiki, beatmap spotlights, mapping, storyboard, fanart, skinning and other contests, featured artists, Community Choice, Aspire and playtesting (`NOT_TOURNAMENT` in `backend/src/osu_api/user.rs`). Hosts can check a player's count on their osu! profile.
 
-- [2026 Oyuncu kayıt formül](https://www.desmos.com/calculator/zaamotjkbr): the formula.
-- [Oyuncu rank hesap ters](https://www.desmos.com/calculator/4uhkwb5pzs): its inverse, the best rank a partner may have.
+The calculation is in `backend/src/team_rank.rs`.
 
 ### What it means in practice
 
-| Player's rank | Player value | Best rank their teammate may have |
-|---|---|---|
-| #1 | 15 260 | #210 634 |
-| #100 | 15 093 | #192 797 |
-| #1 000 | 13 269 | #73 249 |
-| #5 000 | 10 685 | #18 399 |
-| #9 667 | 9 500 | #9 667 (two equal players at the limit) |
-| #10 000 | 9 438 | #9 345 |
-| #50 000 | 6 448 | #1 635 |
-| #100 000 | 5 145 | #630 |
-| #210 634 and beyond | ≤ 3 740 | anyone, #1 included |
+For a player without badges:
 
-- **No rank is excluded.** Every player has possible partners: the #1 player can team up with anyone ranked about #210 000 or beyond. From about #210 000 on, a player can team up with anyone. This is basically a slightly improved version of "Total PP/Rank Limit" to allow more 
-- The curve flattens towards the top, so the difference between #1 and #100 is small (167), and the difference between #1 000 and #5 000 is large (2 584). This matches how pp is spread across ranks.
+| Player's rank | Player value | Best rank their teammate may have (no badges) |
+|---|---|---|
+| #1 | 15 033 | #89 214 |
+| #100 | 14 130 | #55 294 |
+| #1 000 | 13 035 | #30 907 |
+| #5 000 | 10 793 | #9 232 |
+| #6 823 | 10 250 | #6 823 (two equal players at the limit) |
+| #10 000 | 9 561 | #4 591 |
+| #50 000 | 6 559 | #203 |
+| #89 214 and beyond | ≤ 5 467 | anyone, #1 included |
+
+And for a #5 000 player with badges:
+
+| Badges | Badge-weighted rank | Player value | Best rank their teammate may have (no badges) |
+|---|---|---|---|
+| 0 | #5 000 | 10 793 | #9 232 |
+| 1 | #4 968 | 10 804 | #9 287 |
+| 3 | #4 724 | 10 890 | #9 738 |
+| 5 | #4 269 | 11 061 | #10 693 |
+| 10 | #2 658 | 11 818 | #16 117 |
+
+- **No rank is excluded.** Every player has possible partners: from about #89 000 on, a player can team up with anyone, #1 included.
+- The curve flattens towards the top, so the difference between #1 and #100 is small (903), and the difference between #1 000 and #5 000 is large (2 242).
+- A few badges change little (the weight grows with the square of the count); many badges count like a much better rank.
 
 ### How it is applied
 
-- The limit is checked when a player sends an invite, and checked again when the other player accepts. The site uses the players' current ranks from osu! (refreshed if older than 10 minutes). The team page shows each player the best rank their teammate may have.
+- The limit is checked when a player sends an invite, and checked again when the other player accepts. The site uses the players' current ranks from osu! (refreshed if older than 10 minutes) and their stored badge counts. The team page shows each player the best rank a teammate without badges may have.
+- Badge counts are read from a player's own osu! profile: when they sign in to the site, and when the hosts run the **badge check** on the admin teams page, which reads every team member's profile one at a time (about a second each). osu!'s endpoint for many players at once, used for the daily rank refresh, doesn't include badges, and new badges are rare, so the badge check is run once at the end of registration, before the teams are frozen, to make sure every registered player's count is current.
 - A player without a global rank can't register.
-- Ranks are refreshed daily until registration closes; closing registration freezes them. A team that goes over the limit because a player's rank improved after registering is flagged to the players and the hosts. It isn't removed automatically: the committee decides.
+- Ranks are refreshed daily until registration closes; closing registration freezes them (and the badge counts). A team that goes over the limit because a player's rank improved or they got a badge after registering is flagged to the players and the hosts. It isn't removed automatically: the committee decides.
 
 ---
 

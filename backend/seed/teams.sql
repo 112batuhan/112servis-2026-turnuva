@@ -28,6 +28,10 @@ INSERT INTO osu_users (osu_id, username, avatar_url, country_code, global_rank, 
     (-103, 'Ayran',      'https://a.ppy.sh/', 'TR', 4700,  41,   '{}'),
     (-115, 'Sucuk',      'https://a.ppy.sh/', 'TR', 39000, 355,  '{}');
 
+-- Tournament badges, which weight the rank in the team value (BWS).
+UPDATE osu_users SET badge_count = 2 WHERE osu_id = -101;
+UPDATE osu_users SET badge_count = 1 WHERE osu_id = -102;
+
 INSERT INTO discord_accounts (osu_user_id, discord_id, username)
 SELECT id, 'dummy' || osu_id, lower(username)
 FROM osu_users

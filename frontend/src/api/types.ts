@@ -31,6 +31,8 @@ export interface User {
   country_code: string | null;
   global_rank: number | null;
   country_rank: number | null;
+  /** Tournament badges on osu!, which weight the rank in the team value (BWS). */
+  badge_count: number;
   roles: Role[];
   created_at: string;
   updated_at: string;
@@ -179,9 +181,12 @@ export interface PublicPoolMap {
   mode: string;
   cover_url: string | null;
   public_notes: string;
-  /** Mapped for the tournament (its CUSTOM tag) rather than an original from the osu! catalogue. */
-  is_custom: boolean;
+  /** Its CUSTOM / ORIGINAL tag; null for a map from the osu! catalogue as it is. */
+  origin: MapOrigin | null;
 }
+
+/** custom: mapped for the tournament; original: an original song made for it (db::mappool::MapOrigin). */
+export type MapOrigin = "custom" | "original";
 
 export interface PoolMap extends PublicPoolMap {
   editor_notes: string;
@@ -222,6 +227,8 @@ export interface Player {
   avatar_url: string;
   country_code: string | null;
   global_rank: number | null;
+  /** Tournament badges on osu!, which weight the rank in the team value (BWS). */
+  badge_count: number;
 }
 
 /** GET /api/public/rules: the rules as osu! BBCode. `updated_at` is also the version a save is based on. */
@@ -303,6 +310,26 @@ export interface RankRefresh {
   ranks_updated_at: string;
 }
 
+/**
+ * GET/POST /api/ranks/badges: the hosts' badge check, which reads every team member's own osu!
+ * profile one at a time (the bulk rank refresh can't see badges). The progress is kept in memory;
+ * `members`, `unchecked` and `oldest_badges_at` come from the stored counts.
+ */
+export interface BadgeCheck {
+  running: boolean;
+  total: number;
+  checked: number;
+  /** osu! no longer knows them (restricted or deleted). */
+  missing: number;
+  failed: number;
+  started_at: string | null;
+  finished_at: string | null;
+  members: number;
+  /** Team members whose badges were never read. */
+  unchecked: number;
+  oldest_badges_at: string | null;
+}
+
 export interface AdminTeamPlayer extends Player {
   discord_id: string | null;
   discord_username: string | null;
@@ -317,7 +344,11 @@ export interface TeamStatus {
   /** Hosts froze the teams: players can't form, rename, re-banner or disband them. */
   frozen: boolean;
   global_rank: number | null;
-  /** The best rank a teammate may have, or null when the caller is unranked. */
+  badge_count: number;
+  /**
+   * The best rank a teammate without badges may have (one with badges needs a worse one), or
+   * null when the caller is unranked.
+   */
   min_partner_rank: number | null;
   limit: number;
   sent: Invite[];

@@ -12,7 +12,7 @@ use super::ReorderBody;
 use crate::{
     auth::AuthUser,
     category::{self, CategoryKind},
-    db,
+    db::{self, mappool::MapOrigin},
     error::{AppError, AuthError, GeneralError, PoolError},
     osu_api, pool_import,
     role::Role,
@@ -45,7 +45,7 @@ pub fn routes() -> Router<AppState> {
         .route("/mappool/maps", post(add_map))
         .route("/mappool/maps/{id}", patch(move_map).delete(delete_map))
         .route("/mappool/maps/{id}/notes", patch(update_map_notes))
-        .route("/mappool/maps/{id}/custom", put(set_map_custom))
+        .route("/mappool/maps/{id}/origin", put(set_map_origin))
         .route("/mappool/maps/{id}/stats", post(recompute_map_stats))
         .route("/public/mappool/stages/{id}", get(get_public_stage))
 }
@@ -441,20 +441,21 @@ async fn update_map_notes(
 }
 
 #[derive(Debug, Deserialize)]
-pub struct MapCustomBody {
-    custom: bool,
+pub struct MapOriginBody {
+    // null clears the tag.
+    origin: Option<MapOrigin>,
 }
 
-// PUT /api/mappool/maps/:id/custom — map poolers. Whether the map was mapped for the
-// tournament (its CUSTOM / ORIGINAL tag on the public pool and the statistics).
-async fn set_map_custom(
+// PUT /api/mappool/maps/:id/origin — map poolers. The map's CUSTOM / ORIGINAL tag on the
+// public pool and the statistics, or none.
+async fn set_map_origin(
     State(state): State<AppState>,
     user: AuthUser,
     Path(id): Path<Uuid>,
-    Json(body): Json<MapCustomBody>,
+    Json(body): Json<MapOriginBody>,
 ) -> Result<impl IntoResponse, AppError> {
     guard(&user)?;
-    let map = db::mappool::set_map_custom(&state.db, id, body.custom)
+    let map = db::mappool::set_map_origin(&state.db, id, body.origin)
         .await?
         .ok_or(GeneralError::NotFound)?;
     Ok(Json(map))

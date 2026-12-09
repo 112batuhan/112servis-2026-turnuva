@@ -97,8 +97,8 @@ pub fn group_teams<P>(
         .map(|(mut team, players)| {
             if let [a, b] = &players[..] {
                 team.team_value = a
-                    .global_rank
-                    .zip(b.global_rank)
+                    .standing()
+                    .zip(b.standing())
                     .map(|(a, b)| team_rank::team_value(a, b));
             }
             team.rank_warning = match team.team_value {
