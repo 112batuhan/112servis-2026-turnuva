@@ -14,6 +14,7 @@ mod live;
 mod mods;
 mod osu_api;
 mod pickem;
+mod pool_import;
 mod potentials;
 mod preview;
 mod rank_refresh;

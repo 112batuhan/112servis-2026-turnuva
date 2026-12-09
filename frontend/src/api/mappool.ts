@@ -1,6 +1,8 @@
 import { del, get, patch, post, put } from "./client";
 import type {
   Category,
+  ImportEntry,
+  ImportResult,
   CategoryKind,
   MapNoteField,
   PoolMap,
@@ -71,6 +73,9 @@ export const deleteSlot = (slotId: string) => del(`/api/mappool/slots/${slotId}`
 // New maps land in the generic pool with their mod-adjusted stats locked in.
 export const addMap = (beatmapId: number, mods: string) =>
   post<PoolMap>("/api/mappool/maps", { beatmap_id: beatmapId, mods });
+/** Many maps into the stage's slots at once (lib/poolImport.ts); each entry's outcome, in order. */
+export const importMaps = (stageId: string, entries: ImportEntry[]) =>
+  post<ImportResult>(`/api/mappool/stages/${stageId}/import`, { entries });
 /** slotId null sends the map back to the generic pool. A map already in the target slot is bumped there too. */
 export const moveMap = (mapId: string, slotId: string | null) =>
   patch<PoolMap>(`/api/mappool/maps/${mapId}`, { slot_id: slotId });

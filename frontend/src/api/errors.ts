@@ -64,6 +64,11 @@ export const ERROR_TEXT = {
     bad_category_abbreviation: "Kategori kısaltması 1-6 harf olmalı (ör. NM, HD, FM).",
     category_abbreviation_taken: "Bu aşamada bu kısaltmayı kullanan başka bir kategori var.",
     bad_mods: "Bu modlarla map eklenemez.",
+    bad_slot_label: "Slot, kategori kısaltması ve numarasıyla yazılır (ör. HD2).",
+    import_needs_mods: "Bu kategorinin kısaltması bir mod değil; map'in modlarını yaz.",
+    import_slot_twice: "Aynı slota iki map verilmiş.",
+    import_empty: "Eklenecek map yok.",
+    import_too_long: "Tek seferde en fazla 40 map eklenebilir.",
   },
   bracket: {
     bad_match_number: "Maç numaraları 1'den başlar.",
@@ -186,7 +191,7 @@ export type ErrorCode = { [G in ErrorGroup]: `${G}.${keyof ErrorTexts[G] & strin
 const has = (table: object, key: string) => Object.prototype.hasOwnProperty.call(table, key);
 
 /** The known code for a `{ group, code }` answer, else null. */
-function codeOf(group: unknown, code: unknown): ErrorCode | null {
+export function codeOf(group: unknown, code: unknown): ErrorCode | null {
   if (typeof group !== "string" || typeof code !== "string" || !has(ERROR_TEXT, group)) return null;
   return has(ERROR_TEXT[group as ErrorGroup], code) ? (`${group}.${code}` as ErrorCode) : null;
 }

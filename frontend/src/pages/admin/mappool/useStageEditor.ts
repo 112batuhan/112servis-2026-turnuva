@@ -2,7 +2,14 @@ import { useCallback, useEffect, useState } from "react";
 import { errorMessage } from "../../../api/client";
 import { useAction } from "../../../lib/useAction";
 import * as api from "../../../api/mappool";
-import type { CategoryKind, MapNoteField, Stage, StageDetail } from "../../../api/types";
+import type {
+  CategoryKind,
+  ImportEntry,
+  ImportResult,
+  MapNoteField,
+  Stage,
+  StageDetail,
+} from "../../../api/types";
 import { readString, writeString } from "../../../lib/storage";
 import { moveBy, moveToTarget, sortByIds } from "../../../lib/reorder";
 
@@ -177,6 +184,17 @@ export function useStageEditor(userId: string) {
       await reloadDetail();
     });
 
+  /** Each entry's outcome; null when the import itself was refused (its error shows). */
+  async function importMaps(entries: ImportEntry[]): Promise<ImportResult | null> {
+    let result = null as ImportResult | null;
+    await run(async () => {
+      if (!selectedId) return;
+      result = await api.importMaps(selectedId, entries);
+      await reloadDetail();
+    });
+    return result;
+  }
+
   const moveMap = (mapId: string, slotId: string | null) =>
     run(async () => {
       await api.moveMap(mapId, slotId);
@@ -227,6 +245,7 @@ export function useStageEditor(userId: string) {
       deleteSlot,
       saveSlotNotes,
       addMap,
+      importMaps,
       moveMap,
       recomputeMapStats,
       deleteMap,

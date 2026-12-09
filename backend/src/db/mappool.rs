@@ -1,5 +1,5 @@
 use serde::Serialize;
-use sqlx::PgPool;
+use sqlx::{PgConnection, PgExecutor, PgPool};
 use uuid::Uuid;
 
 use super::stages::Stage;
@@ -156,20 +156,32 @@ pub struct PublicStageDetail {
     pub maps: Vec<PublicPoolMap>,
 }
 
+// Holds the stage while an import places maps in it, so two imports don't both add the
+// same missing category or slot.
+pub async fn lock_stage(conn: &mut PgConnection, id: Uuid) -> sqlx::Result<Option<Uuid>> {
+    sqlx::query_scalar::<_, Uuid>("SELECT id FROM stages WHERE id = $1 FOR UPDATE")
+        .bind(id)
+        .fetch_optional(conn)
+        .await
+}
+
 // ---------- categories ----------
 
-pub async fn list_categories(pool: &PgPool, stage_id: Uuid) -> sqlx::Result<Vec<Category>> {
+pub async fn list_categories(
+    db: impl PgExecutor<'_>,
+    stage_id: Uuid,
+) -> sqlx::Result<Vec<Category>> {
     sqlx::query_as::<_, Category>(
         "SELECT id, stage_id, name, abbreviation, kind, position, color FROM stage_categories \
          WHERE stage_id = $1 ORDER BY position, created_at",
     )
     .bind(stage_id)
-    .fetch_all(pool)
+    .fetch_all(db)
     .await
 }
 
 pub async fn create_category(
-    pool: &PgPool,
+    db: impl PgExecutor<'_>,
     stage_id: Uuid,
     name: &str,
     abbreviation: &str,
@@ -186,7 +198,7 @@ pub async fn create_category(
     .bind(name)
     .bind(abbreviation)
     .bind(kind)
-    .fetch_one(pool)
+    .fetch_one(db)
     .await
 }
 
@@ -270,14 +282,14 @@ pub async fn delete_category(pool: &PgPool, id: Uuid) -> sqlx::Result<()> {
 // ---------- category slots ----------
 
 // Slots for every category in a stage (editors — includes notes).
-pub async fn list_slots(pool: &PgPool, stage_id: Uuid) -> sqlx::Result<Vec<Slot>> {
+pub async fn list_slots(db: impl PgExecutor<'_>, stage_id: Uuid) -> sqlx::Result<Vec<Slot>> {
     sqlx::query_as::<_, Slot>(
         "SELECT s.id, s.category_id, s.position, s.editor_notes FROM category_slots s \
          JOIN stage_categories c ON c.id = s.category_id \
          WHERE c.stage_id = $1 ORDER BY s.position, s.created_at",
     )
     .bind(stage_id)
-    .fetch_all(pool)
+    .fetch_all(db)
     .await
 }
 
@@ -293,7 +305,7 @@ pub async fn list_public_slots(pool: &PgPool, stage_id: Uuid) -> sqlx::Result<Ve
     .await
 }
 
-pub async fn add_slot(pool: &PgPool, category_id: Uuid) -> sqlx::Result<Slot> {
+pub async fn add_slot(db: impl PgExecutor<'_>, category_id: Uuid) -> sqlx::Result<Slot> {
     sqlx::query_as::<_, Slot>(
         r#"
         INSERT INTO category_slots (category_id, position)
@@ -302,7 +314,7 @@ pub async fn add_slot(pool: &PgPool, category_id: Uuid) -> sqlx::Result<Slot> {
         "#,
     )
     .bind(category_id)
-    .fetch_one(pool)
+    .fetch_one(db)
     .await
 }
 
@@ -328,7 +340,11 @@ pub async fn delete_slot(pool: &PgPool, id: Uuid) -> sqlx::Result<()> {
 // ---------- pool maps ----------
 
 // Adds a map (osu! metadata + mods with locked stats) to the generic pool. Returns its id.
-pub async fn add_pool_map(pool: &PgPool, m: &NewPoolMap, added_by: Uuid) -> sqlx::Result<Uuid> {
+pub async fn add_pool_map(
+    db: impl PgExecutor<'_>,
+    m: &NewPoolMap,
+    added_by: Uuid,
+) -> sqlx::Result<Uuid> {
     let hr = m.stats.hr.as_ref();
     sqlx::query_scalar::<_, Uuid>(
         r#"
@@ -363,7 +379,7 @@ pub async fn add_pool_map(pool: &PgPool, m: &NewPoolMap, added_by: Uuid) -> sqlx
     .bind(hr.map(|h| h.cs))
     .bind(hr.map(|h| h.ar))
     .bind(hr.map(|h| h.od))
-    .fetch_one(pool)
+    .fetch_one(db)
     .await
 }
 
@@ -479,12 +495,16 @@ pub async fn update_map_notes(
 // Assigns a map to a slot, or back to the generic pool (None). Since a slot holds at
 // most one map, assigning first evicts whatever occupied the target slot back to the
 // generic pool.
-pub async fn move_pool_map(pool: &PgPool, id: Uuid, slot_id: Option<Uuid>) -> sqlx::Result<()> {
+pub async fn move_pool_map(
+    conn: &mut PgConnection,
+    id: Uuid,
+    slot_id: Option<Uuid>,
+) -> sqlx::Result<()> {
     if let Some(target) = slot_id {
         sqlx::query("UPDATE pool_maps SET slot_id = NULL WHERE slot_id = $1 AND id <> $2")
             .bind(target)
             .bind(id)
-            .execute(pool)
+            .execute(&mut *conn)
             .await?;
     }
     sqlx::query(
@@ -497,7 +517,7 @@ pub async fn move_pool_map(pool: &PgPool, id: Uuid, slot_id: Option<Uuid>) -> sq
     )
     .bind(id)
     .bind(slot_id)
-    .execute(pool)
+    .execute(&mut *conn)
     .await?;
     Ok(())
 }

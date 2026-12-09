@@ -14,9 +14,9 @@ use crate::{
     category::{self, CategoryKind},
     db,
     error::{AppError, AuthError, GeneralError, PoolError},
-    osu_api,
+    osu_api, pool_import,
     role::Role,
-    AppState,
+    services, AppState,
 };
 
 // Routes under the `/api` nest: the stages' map pools, all under `/mappool` (and
@@ -41,6 +41,7 @@ pub fn routes() -> Router<AppState> {
             "/mappool/slots/{id}",
             patch(update_slot).delete(delete_slot),
         )
+        .route("/mappool/stages/{id}/import", post(import_maps))
         .route("/mappool/maps", post(add_map))
         .route("/mappool/maps/{id}", patch(move_map).delete(delete_map))
         .route("/mappool/maps/{id}/notes", patch(update_map_notes))
@@ -302,71 +303,6 @@ async fn delete_slot(
 
 // ---------- pool maps ----------
 
-// Resolves a beatmap's firm mod stats: star rating / AR / OD from the osu! API's
-// difficulty attributes (skipped for nomod), and CS / BPM / length computed
-// deterministically. Locked onto the map at add time — never recomputed afterwards.
-async fn resolve_stats(
-    state: &AppState,
-    bm: &osu_api::beatmap::Beatmap,
-    mods: &str,
-) -> Result<db::mappool::ModStats, AppError> {
-    use crate::mods::{modded_ar, modded_cs, modded_od};
-
-    // An FM or TB map is the beatmap without mods.
-    let parsed = crate::mods::parse(category::playable_mods(mods));
-    let rate = crate::mods::rate(&parsed);
-
-    // Only the star rating needs osu!'s difficulty calculation (nomod uses the value on
-    // the beatmap response). A nomod map also gets its HR stats, for freemod picks.
-    // osu! names OD `accuracy`.
-    let token =
-        osu_api::token::app_token(&state.osu_client, &state.oauth_http, &state.osu_app_token)
-            .await?;
-    let star_rating = if parsed.is_empty() {
-        bm.difficulty_rating
-    } else {
-        osu_api::attributes::fetch(&state.http_client, &token, bm.id, &parsed)
-            .await?
-            .star_rating
-    };
-    let hr = if parsed.is_empty() {
-        let hr = vec!["HR".to_string()];
-        let attr = osu_api::attributes::fetch(&state.http_client, &token, bm.id, &hr).await?;
-        Some(db::mappool::HrStats {
-            star_rating: attr.star_rating,
-            cs: modded_cs(bm.cs, &hr),
-            ar: modded_ar(bm.ar, &hr),
-            od: modded_od(bm.accuracy, &hr),
-        })
-    } else {
-        None
-    };
-
-    Ok(db::mappool::ModStats {
-        star_rating,
-        ar: modded_ar(bm.ar, &parsed),
-        od: modded_od(bm.accuracy, &parsed),
-        cs: modded_cs(bm.cs, &parsed),
-        bpm: bm.bpm.unwrap_or(0.0) * rate,
-        total_length: (bm.total_length as f64 / rate).round() as i32,
-        hr,
-    })
-}
-
-// What a map can be added with: FM or TB (a freemod or tiebreaker map), or osu!'s mods as
-// acronyms ("HDDT"; none for NoMod).
-fn is_known_mods(mods: &str) -> bool {
-    const MODS: [&str; 7] = ["HD", "HR", "DT", "NC", "HT", "EZ", "FL"];
-    if category::is_kind_mark(mods) {
-        return true;
-    }
-    mods.len().is_multiple_of(2)
-        && mods
-            .as_bytes()
-            .chunks(2)
-            .all(|m| MODS.iter().any(|k| k.as_bytes() == m))
-}
-
 #[derive(Debug, Deserialize)]
 pub struct AddMapBody {
     beatmap_id: i64,
@@ -384,34 +320,36 @@ async fn add_map(
 ) -> Result<impl IntoResponse, AppError> {
     guard(&user)?;
     let mods = body.mods.trim().to_uppercase();
-    if !is_known_mods(&mods) {
+    if !category::is_known_mods(&mods) {
         return Err(PoolError::BadMods.into());
     }
-
-    let token =
-        osu_api::token::app_token(&state.osu_client, &state.oauth_http, &state.osu_app_token)
-            .await?;
-    let bm = osu_api::beatmap::fetch(&state.http_client, &token, body.beatmap_id).await?;
-    let stats = resolve_stats(&state, &bm, &mods).await?;
-
-    let set = bm.beatmapset.as_ref();
-    let new = db::mappool::NewPoolMap {
-        beatmap_id: bm.id,
-        beatmapset_id: bm.beatmapset_id,
-        artist: set.map(|s| s.artist.clone()).unwrap_or_default(),
-        title: set.map(|s| s.title.clone()).unwrap_or_default(),
-        version: bm.version.clone(),
-        creator: set.map(|s| s.creator.clone()),
-        mode: bm.mode.clone(),
-        cover_url: set.and_then(|s| s.covers.cover.clone()),
-        mods,
-        stats,
-    };
+    let new = services::mappool::fetch_map(&state, body.beatmap_id, mods).await?;
     let id = db::mappool::add_pool_map(&state.db, &new, user.id).await?;
     let map = db::mappool::get_pool_map(&state.db, id)
         .await?
         .ok_or(GeneralError::NotFound)?;
     Ok(Json(map))
+}
+
+#[derive(Debug, Deserialize)]
+pub struct ImportBody {
+    entries: Vec<pool_import::Entry>,
+}
+
+// POST /api/mappool/stages/:id/import — map poolers. Many maps put in the stage's slots at once,
+// each named by its slot's label ("HD2"); missing categories and slots are made, and a slot's
+// map goes back to the shared pool (crate::pool_import, services::mappool::import). Answers
+// with what became of each entry: null once it's in its slot, else the error osu! gave.
+async fn import_maps(
+    State(state): State<AppState>,
+    user: AuthUser,
+    Path(stage_id): Path<Uuid>,
+    Json(body): Json<ImportBody>,
+) -> Result<impl IntoResponse, AppError> {
+    guard(&user)?;
+    Ok(Json(
+        services::mappool::import(&state, user.id, stage_id, &body.entries).await?,
+    ))
 }
 
 #[derive(Debug, Deserialize)]
@@ -430,7 +368,9 @@ async fn move_map(
     Json(body): Json<MoveMapBody>,
 ) -> Result<impl IntoResponse, AppError> {
     guard(&user)?;
-    db::mappool::move_pool_map(&state.db, id, body.slot_id).await?;
+    let mut tx = state.db.begin().await?;
+    db::mappool::move_pool_map(&mut tx, id, body.slot_id).await?;
+    tx.commit().await?;
     let map = db::mappool::get_pool_map(&state.db, id)
         .await?
         .ok_or(GeneralError::NotFound)?;
@@ -453,7 +393,7 @@ async fn recompute_map_stats(
         osu_api::token::app_token(&state.osu_client, &state.oauth_http, &state.osu_app_token)
             .await?;
     let bm = osu_api::beatmap::fetch(&state.http_client, &token, map.beatmap_id).await?;
-    let stats = resolve_stats(&state, &bm, &map.mods).await?;
+    let stats = services::mappool::resolve_stats(&state, &bm, &map.mods).await?;
     db::mappool::update_pool_map_stats(&state.db, id, &stats).await?;
     let map = db::mappool::get_pool_map(&state.db, id)
         .await?

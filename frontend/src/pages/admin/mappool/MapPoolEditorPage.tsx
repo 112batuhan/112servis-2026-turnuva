@@ -9,6 +9,7 @@ import type { MapCardEditor, MoveTargetGroup } from "../../../components/MapCard
 import { StageTabs } from "../../../components/StageTabs";
 import { slotLabel } from "../../../lib/category";
 import { useExpandedSet } from "../../../lib/useExpandedSet";
+import { BulkImport } from "./BulkImport";
 import { CategoryEditor } from "./CategoryEditor";
 import { GenericPool, GENERIC_POOL_ID } from "./GenericPool";
 import { StageSettings } from "./StageSettings";
@@ -22,6 +23,7 @@ export function MapPoolEditorPage() {
   const { stages, selectedId, selectStage, detail, error, clearError, busy, actions } =
     useStageEditor(user.id);
   const [showSettings, setShowSettings] = useState(false);
+  const [showImport, setShowImport] = useState(false);
   const { isExpanded, toggle } = useExpandedSet("mappool-expanded");
   const moveTargets = useMemo(() => buildMoveTargets(detail), [detail]);
   // Pool testers and custom mappers only look.
@@ -60,6 +62,17 @@ export function MapPoolEditorPage() {
             Stage ayarları
           </button>
         )}
+        {detail && canEdit && (
+          <button
+            type="button"
+            className="btn btn-secondary"
+            aria-pressed={showImport}
+            onClick={() => setShowImport((v) => !v)}
+          >
+            <Icon name="rows" />
+            Toplu ekle
+          </button>
+        )}
         {!canEdit && <span className="badge">Sadece görüntüleme</span>}
       </StageTabs>
 
@@ -80,6 +93,15 @@ export function MapPoolEditorPage() {
         <>
           {showSettings && canEdit && (
             <StageSettings detail={detail} busy={busy} actions={actions} />
+          )}
+          {showImport && canEdit && (
+            <BulkImport
+              key={detail.id}
+              detail={detail}
+              busy={busy}
+              onImport={actions.importMaps}
+              onClose={() => setShowImport(false)}
+            />
           )}
 
           <div className="pool-board">

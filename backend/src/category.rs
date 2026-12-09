@@ -44,6 +44,20 @@ pub fn is_kind_mark(mods: &str) -> bool {
     mods.eq_ignore_ascii_case(FREEMOD_MAP) || mods.eq_ignore_ascii_case(TIEBREAKER_MAP)
 }
 
+// What a pool map can be added with: FM or TB (a freemod or tiebreaker map), or HD, HR and
+// DT as acronyms, alone or together ("HDDT"; none for NoMod). The tournament uses no others.
+pub fn is_known_mods(mods: &str) -> bool {
+    const MODS: [&str; 3] = ["HD", "HR", "DT"];
+    if is_kind_mark(mods) {
+        return true;
+    }
+    mods.len().is_multiple_of(2)
+        && mods
+            .as_bytes()
+            .chunks(2)
+            .all(|m| MODS.iter().any(|k| k.as_bytes() == m))
+}
+
 // A category's short name as it's stored: what was typed, upper-cased, when it's 1-6
 // letters.
 pub fn abbreviation(typed: &str) -> Option<String> {

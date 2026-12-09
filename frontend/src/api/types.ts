@@ -177,6 +177,19 @@ export interface PublicStageDetail extends Stage {
   maps: PublicPoolMap[];
 }
 
+/** One map of a bulk import (`pool_import::Entry`): the beatmap and its slot's label ("HD2"). */
+export interface ImportEntry {
+  beatmap_id: number;
+  slot: string;
+  /** Absent to take them from the category. */
+  mods?: string;
+}
+
+/** `services::mappool::ImportResult`: per entry, null once it's in its slot, else why not. */
+export interface ImportResult {
+  results: ({ group: string; code: string } | null)[];
+}
+
 export interface Player {
   id: string;
   osu_id: number;

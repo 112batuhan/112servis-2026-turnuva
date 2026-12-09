@@ -378,6 +378,16 @@ pub enum PoolError {
     CategoryAbbreviationTaken,
     #[error("those aren't mods a pool map can have")]
     BadMods,
+    #[error("a slot is named by its category's short name and its number, like HD2")]
+    BadSlotLabel,
+    #[error("that category's short name isn't a mod, so the map's mods must be given")]
+    ImportNeedsMods,
+    #[error("two maps are given for the same slot")]
+    ImportSlotTwice,
+    #[error("there are no maps to add")]
+    ImportEmpty,
+    #[error("at most 40 maps can be added at once")]
+    ImportTooLong,
 }
 
 impl PoolError {
@@ -394,7 +404,12 @@ impl PoolError {
             | Self::PackLinkTooLong
             | Self::AbbreviationTooLong
             | Self::BadCategoryAbbreviation
-            | Self::BadMods => StatusCode::BAD_REQUEST,
+            | Self::BadMods
+            | Self::BadSlotLabel
+            | Self::ImportNeedsMods
+            | Self::ImportSlotTwice
+            | Self::ImportEmpty
+            | Self::ImportTooLong => StatusCode::BAD_REQUEST,
             Self::QualifierStageChanged | Self::CategoryAbbreviationTaken => StatusCode::CONFLICT,
         }
     }

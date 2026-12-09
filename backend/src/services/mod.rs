@@ -3,6 +3,7 @@
 //! the potential matches out again. Each is one transaction that queues its Discord jobs
 //! and tells the open pages; the handlers check who's asking before calling them.
 pub mod bracket;
+pub mod mappool;
 pub mod matches;
 pub mod notifications;
 pub mod referee;
