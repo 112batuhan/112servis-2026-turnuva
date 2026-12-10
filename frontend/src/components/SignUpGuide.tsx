@@ -29,8 +29,10 @@ const PLAYER = {
   close: "Kapat",
   login: "osu! ile giriş yap",
   loginAction: "Giriş yap",
+  signedInAs: (name: string) => `${name} olarak giriş yaptın.`,
   discord: "Discord'u bağla",
   discordAction: "Bağla",
+  linkedAs: (name: string) => `@${name} bağlı.`,
   discordRelink: "Yeniden bağla",
   finish: "Takımını kur",
   finishAction: "Takımım'a git",
@@ -52,8 +54,10 @@ const STAFF: Record<Lang, typeof PLAYER> = {
     close: "Close",
     login: "Sign in with osu!",
     loginAction: "Sign in",
+    signedInAs: (name: string) => `Signed in as ${name}.`,
     discord: "Link Discord",
     discordAction: "Link",
+    linkedAs: (name: string) => `@${name} linked.`,
     discordRelink: "Link again",
     finish: "Write your application",
     finishAction: "Application page",
@@ -102,9 +106,11 @@ export function SignUpGuide({ kind, onClose }: Props) {
   const linked = !!discord && discord.in_guild !== false;
   const current = !user ? 0 : !linked ? 1 : 2;
 
-  const steps: { title: string; action: ReactNode }[] = [
+  // A finished step says what was done: who signed in, which Discord account is linked.
+  const steps: { title: string; doneNote?: string; action: ReactNode }[] = [
     {
       title: t.login,
+      doneNote: user ? t.signedInAs(user.username) : undefined,
       action: (
         <button
           type="button"
@@ -119,6 +125,7 @@ export function SignUpGuide({ kind, onClose }: Props) {
     },
     {
       title: t.discord,
+      doneNote: discord ? t.linkedAs(discord.username) : undefined,
       // Linked but out of the server: linking again puts them back in.
       action: (
         <button
@@ -213,6 +220,9 @@ export function SignUpGuide({ kind, onClose }: Props) {
                   {step.title}
                   {state === "done" && <span className="sr-only"> ({t.done})</span>}
                 </h3>
+                {state === "done" && step.doneNote && (
+                  <p className="signup-step-done">{step.doneNote}</p>
+                )}
                 {state === "current" && step.action}
               </li>
             );
