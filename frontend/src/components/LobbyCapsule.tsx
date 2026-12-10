@@ -65,7 +65,7 @@ export function LobbyCapsule({ lobby, capacity, myTeamId, onStart, action }: Pro
           <li className="lobby-capsule-cell is-referee" title="Hakem">
             <span>{lobby.referee?.username ?? "Hakem yok"}</span>
             <span className="lobby-capsule-whistle" aria-hidden="true">
-              <Icon name="whistle" size={11} />
+              <Icon name="whistle" size={13} />
             </span>
           </li>
         </ol>

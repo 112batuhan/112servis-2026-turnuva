@@ -149,13 +149,13 @@ export function FixtureRow({
       <span className="fixture-staff">
         <span className={match.referee ? "fixture-person" : "fixture-person is-none"}>
           <span className="fixture-person-badge is-referee" title="Hakem">
-            <Icon name="whistle" size={11} />
+            <Icon name="whistle" size={16} />
           </span>
           <span className="fixture-person-name">{match.referee?.username ?? "Hakem yok"}</span>
         </span>
         <span className={match.streamer ? "fixture-person" : "fixture-person is-none"}>
           <span className="fixture-person-badge is-streamer" title="Yayıncı">
-            <Icon name="headset" size={11} />
+            <Icon name="headset" size={16} />
           </span>
           <span className="fixture-person-name">{match.streamer?.username ?? "Yayın yok"}</span>
         </span>

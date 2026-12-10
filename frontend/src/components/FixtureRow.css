@@ -177,9 +177,12 @@
   }
 }
 
-/* Who referees and who streams: their name under the role's small coloured badge. */
+/* Who referees and who streams: the name on the row's text line like the teams', its role's small
+   badge centred over it and lifted onto the capsule's top edge, as the designs draw it. The cells
+   stretch to the row's content box, which starts 4px (the row's top padding) below that edge. */
 .fixture-staff {
   grid-area: staff;
+  align-self: stretch;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--space-3);
@@ -187,36 +190,41 @@
 }
 
 .fixture-person {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1px;
+  --badge-h: 12px;
+  position: relative;
+  display: grid;
+  place-items: center;
   min-width: 0;
-  line-height: 1.1;
 }
 
 .fixture-person-badge {
-  display: inline-grid;
-  place-items: center;
-  width: 28px;
-  height: 12px;
+  position: absolute;
+  top: calc(-4px - var(--badge-h) / 2);
+  left: 50%;
+  display: grid;
+  /* the 16px glyph box overhangs the badge evenly; its glyph sits where the designs put it */
+  place-content: center;
+  width: 29px;
+  height: var(--badge-h);
   border-radius: var(--radius-full);
+  background: var(--pill-fade), var(--badge, var(--color-pill));
   color: var(--color-text);
+  transform: translateX(-50%);
 }
 
 .fixture-person-badge.is-referee {
-  background: var(--color-referee);
+  --badge: var(--color-referee);
 }
 
 .fixture-person-badge.is-streamer {
-  background: var(--color-streamer);
+  --badge: var(--color-streamer);
 }
 
 .fixture-person-name {
   max-width: 100%;
   overflow: hidden;
   font-family: var(--font-name);
-  font-size: var(--text-md);
+  font-size: 15.5px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -228,7 +236,7 @@
 .fixture-person.is-none .fixture-person-name {
   color: var(--color-text-subtle);
   font-family: var(--font-sans);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
 }
 
 .fixture-stage {

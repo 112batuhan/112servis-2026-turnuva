@@ -61,7 +61,6 @@ export function LandingPage() {
         team2={m.team2_id ? teamsById.get(m.team2_id) : undefined}
         sources={sources.get(m.id)}
         ownTeamId={myTeamId}
-        showStage
       />
     </li>
   );
