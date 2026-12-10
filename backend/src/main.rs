@@ -559,7 +559,7 @@ mod tests {
 </html>
 ";
         std::fs::write(dir.join("index.html"), index).unwrap();
-        std::fs::write(dir.join("preview.jpg"), "jpg").unwrap();
+        std::fs::write(dir.join("preview-site.jpg"), "jpg").unwrap();
         let app = app(&dir);
 
         for page in ["/", "/bracket", "/match/12"] {
@@ -573,7 +573,7 @@ mod tests {
             assert!(body.contains("<div id=root>"), "{page}: {body}");
         }
         assert_eq!(
-            get_path(&app, "/preview.jpg").await,
+            get_path(&app, "/preview-site.jpg").await,
             (StatusCode::OK, "jpg".into())
         );
 

@@ -38,3 +38,13 @@ square). The tilt puts the trophy's weight up and to the left of its bounding bo
 centred by that box: the point 70% of the way from the box's centre to the matte's centroid
 (119.5, 127.8 in `mark.png`'s pixels) sits at the middle of the icon. The full centroid crowds
 the right handle against the edge.
+
+## Link previews
+
+`public/preview-site.jpg` (1200×630, the site's Open Graph image) and `public/preview-match.jpg`
+(600×600, a match link's thumbnail), served by `backend/src/preview.rs`, are composed from the files
+above and screenshotted in headless Chromium: the backdrop as `Backdrop.css` lays it out (its
+snowflakes still, slightly turned), with, for the site, the top bar's halo and trophy (`ICONS.trophy`)
+over `lettering/wordmark.svg` at 980px wide; for a match, the trophy alone at 360px with a soft frost
+glow. JPEG q86/q88. When the design assets change, re-render them under new names: Discord caches
+images by URL.

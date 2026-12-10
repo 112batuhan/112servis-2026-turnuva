@@ -46,20 +46,21 @@ struct Image {
     large: bool,
 }
 
-// The landing page's banner, across the site's preview.
+// The landing page's head, across the site's preview: the top bar's trophy in its halo over
+// the title wordmark, on the site's winter backdrop.
 const BANNER: Image = Image {
-    path: "/preview.jpg",
-    width: 1316,
-    height: 590,
-    alt: "Buzlu bir kupanın önünde 1, 1 ve 2 rakamlarından çizilmiş buz kristali",
+    path: "/preview-site.jpg",
+    width: 1200,
+    height: 630,
+    alt: "Karlı bir kış gecesinde kupa ve \"112'nin Son Kış Turnuvası\" yazısı",
     large: true,
 };
 
-// The banner's crest, as a match preview's thumbnail, so the text leads.
+// The trophy on the backdrop, as a match preview's thumbnail, so the text leads.
 const CREST: Image = Image {
-    path: "/preview-crest.jpg",
-    width: 640,
-    height: 580,
+    path: "/preview-match.jpg",
+    width: 600,
+    height: 600,
     alt: "112servis 2026 kupası",
     large: false,
 };
@@ -520,7 +521,7 @@ mod tests {
             r#"<meta property="og:title" content="W3: Sokak Kedileri vs Tatlı &lt;Krizi&gt;" />"#
         ));
         assert!(html.contains(
-            r#"<meta property="og:image" content="https://example.com/preview-crest.jpg" />"#
+            r#"<meta property="og:image" content="https://example.com/preview-match.jpg" />"#
         ));
         assert!(html.contains(r#"<meta name="twitter:card" content="summary" />"#));
         assert!(html.contains(&format!(
@@ -540,8 +541,9 @@ mod tests {
         // Any other page gets the site's preview, the banner across it.
         let html = pages.render(&pages.preview("/bracket").await);
         assert!(html.contains("<title>112servis 2026 Turnuva</title>"));
-        assert!(html
-            .contains(r#"<meta property="og:image" content="https://example.com/preview.jpg" />"#));
+        assert!(html.contains(
+            r#"<meta property="og:image" content="https://example.com/preview-site.jpg" />"#
+        ));
         assert!(html.contains(r#"<meta name="twitter:card" content="summary_large_image" />"#));
         assert!(!html.contains("og:url"));
     }
