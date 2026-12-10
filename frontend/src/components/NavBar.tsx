@@ -29,9 +29,9 @@ const pillLink = ({ isActive }: { isActive: boolean }) =>
   isActive ? "topbar-link is-active" : "topbar-link";
 
 /**
- * The public pages' top bar, as the designs draw it: the links split around the trophy, each
- * half over a long frost rule; under the left rule the tournament's phases, under the right one
- * the match on now (or next) and the player's way to their team; the account at the right end.
+ * The public pages' top bar, as the designs draw it: the links split around the trophy; under the
+ * left half's the tournament's phases, under the right half's the match on now (or next) and the
+ * player's way to their team; the account at the right end.
  * It scrolls away with the page: sticky table heads stick to the top of the window.
  */
 function PublicBar() {
@@ -80,7 +80,7 @@ function PublicBar() {
 
       <Link to="/" className="topbar-trophy" aria-label="112servis 2026, ana sayfa">
         <img className="topbar-halo" src={halo} alt="" />
-        <Icon name="trophy" size={64} className="topbar-trophy-mark" />
+        <Icon name="trophy" size={84} className="topbar-trophy-mark" />
       </Link>
 
       <div className="topbar-half is-right">

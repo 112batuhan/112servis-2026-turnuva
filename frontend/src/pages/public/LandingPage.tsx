@@ -72,20 +72,18 @@ export function LandingPage() {
       onClick={loginWithOsu}
       aria-label="Kayıt ol: osu! ile giriş yap"
     >
-      <img src={kayitOl} alt="" />
-      <span className="landing-signup-flakes" aria-hidden="true" />
+      <img src={kayitOl} alt="" width={356} height={88} />
     </button>
   ) : canPlay(user) && !myTeamId ? (
     <Link to="/team" className="landing-signup" aria-label="Kayıt ol: takımını kur">
-      <img src={kayitOl} alt="" />
-      <span className="landing-signup-flakes" aria-hidden="true" />
+      <img src={kayitOl} alt="" width={356} height={88} />
     </Link>
   ) : null;
 
   return (
     <div className="page landing">
       <h1 className="landing-wordmark">
-        <img src={wordmark} alt="112'nin Son Kış Turnuvası" width={600} height={164} />
+        <img src={wordmark} alt="112'nin Son Kış Turnuvası" width={585} height={159} />
         {/* The hand-drawn 112 is the hidden ARG page's door, with nothing to give it away. */}
         <Link to="/kupa" className="landing-door" aria-label="Kupa" />
       </h1>
@@ -103,7 +101,7 @@ export function LandingPage() {
           {signUp}
           {(!user || user.can_apply) && (
             <Link to="/apply" className="landing-staff" aria-label="Ekibe katıl">
-              <img src={staffKayit} alt="" />
+              <img src={staffKayit} alt="" width={213} height={64} />
             </Link>
           )}
           {SOCIALS.filter((s) => s.href).map((s) => (
