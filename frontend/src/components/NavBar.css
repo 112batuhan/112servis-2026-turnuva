@@ -131,9 +131,9 @@
   gap: 10px;
 }
 
-/* The bell with news is the designs' red pill. */
+/* The bell is the designs' red pill: filled with news, only its outline without. */
 .topbar-account .notif-bell .icon-btn {
-  width: 58px;
+  width: 44px;
   height: 32px;
   border: 0;
   border-radius: var(--radius-full);
@@ -145,6 +145,12 @@
   background: var(--pill-fade), var(--color-danger-fill);
   filter: brightness(1.12);
   color: var(--color-text);
+}
+
+.topbar-account .notif-bell.is-empty .icon-btn,
+.topbar-account .notif-bell.is-empty .icon-btn:hover:not(:disabled) {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--color-danger-fill);
 }
 
 /* The avatar sits in a pill-shaped frame, the designs' way of showing a player. */

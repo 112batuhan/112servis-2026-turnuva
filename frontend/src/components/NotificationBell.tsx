@@ -150,7 +150,7 @@ export function NotificationBell() {
 
   return (
     <div className="notif" ref={rootRef}>
-      <span className="notif-bell">
+      <span className={attention > 0 ? "notif-bell" : "notif-bell is-empty"}>
         <IconButton
           icon="bell"
           label={attention > 0 ? `Bildirimler (${attention})` : "Bildirimler"}

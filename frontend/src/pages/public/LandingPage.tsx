@@ -93,7 +93,7 @@ export function LandingPage() {
 
       <section className="landing-intro" aria-label="Turnuva">
         <span className="landing-intro-mark" aria-hidden="true">
-          <Icon name="sparkleOutline" size={44} />
+          <Icon name="ruleFlake" size={44} />
         </span>
         <p className="landing-intro-text">
           112'nin Son Kış Turnuvası Türkçe konuşabilen oyunculara yönelik bir osu! std turnuvasıdır.

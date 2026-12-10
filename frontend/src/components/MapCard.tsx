@@ -207,7 +207,7 @@ function MapInfo({ map, note, hr, onRecompute }: MapInfoProps) {
 function StarRating({ value }: { value: number }) {
   return (
     <>
-      <Icon name="star" size={12} className="map-stat-star" /> {value.toFixed(2)}
+      <Icon name="snowflake" size={12} className="map-stat-star" /> {value.toFixed(2)}
     </>
   );
 }

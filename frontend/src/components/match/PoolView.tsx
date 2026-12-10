@@ -134,7 +134,7 @@ export function PoolView({
                   {map.artist} - {map.title}
                 </span>
                 <span className="pool-pick-meta">
-                  <Icon name="star" size={11} className="pool-pick-star" />
+                  <Icon name="snowflake" size={12} className="pool-pick-star" />
                   {map.star_rating.toFixed(2)} · {formatLength(map.total_length)} ·{" "}
                   {Math.round(map.bpm)} BPM
                   {freemod && " · Freemod"} · [{map.version}]
