@@ -11,7 +11,7 @@ interface Props {
 /** Renders parsed osu! BBCode the way the forum lays it out, in the site's type. */
 export function BBCode({ nodes, headings }: Props) {
   const ids = headings.map((h) => h.id);
-  return <div className="bbcode">{renderList(nodes, { ids, inLink: false })}</div>;
+  return <div className="bbcode">{renderSections(nodes, { ids, inLink: false })}</div>;
 }
 
 interface Ctx {
@@ -35,14 +35,49 @@ const BLOCKS = new Set([
 ]);
 const isBlock = (node: BBNode | undefined) => node?.type === "tag" && BLOCKS.has(node.name);
 
+const isHeading = (node: BBNode) => node.type === "tag" && node.name === "heading";
+
 function renderList(nodes: BBNode[], ctx: Ctx): ReactNode[] {
-  return nodes.map((node, i) => {
-    if (node.type === "tag") return <Fragment key={i}>{renderTag(node, ctx)}</Fragment>;
-    let text = node.text;
-    if (isBlock(nodes[i - 1])) text = text.replace(/^\n/, "");
-    if (isBlock(nodes[i + 1])) text = text.replace(/\n$/, "");
-    return <Fragment key={i}>{renderText(text, ctx)}</Fragment>;
+  return nodes.map((_, i) => renderNode(nodes, i, ctx));
+}
+
+/** One node of a list, trimmed against its neighbours there. */
+function renderNode(nodes: BBNode[], i: number, ctx: Ctx): ReactNode {
+  const node = nodes[i];
+  if (node.type === "tag") return <Fragment key={i}>{renderTag(node, ctx)}</Fragment>;
+  let text = node.text;
+  if (isBlock(nodes[i - 1])) text = text.replace(/^\n/, "");
+  if (isBlock(nodes[i + 1])) text = text.replace(/\n$/, "");
+  return <Fragment key={i}>{renderText(text, ctx)}</Fragment>;
+}
+
+/** The top level: what follows each [heading], up to the next, goes in that section's body, so the
+    body can sit indented under its title; anything before the first heading stays as it is. */
+function renderSections(source: BBNode[], ctx: Ctx): ReactNode[] {
+  // A blank line typed after a [heading] would open its body with an empty line.
+  const nodes = source.map((node, i) =>
+    node.type === "text" && i > 0 && isHeading(source[i - 1])
+      ? { ...node, text: node.text.replace(/^\n+/, "\n") }
+      : node,
+  );
+  const out: ReactNode[] = [];
+  let body: ReactNode[] | null = null;
+  nodes.forEach((node, i) => {
+    if (isHeading(node)) {
+      out.push(renderNode(nodes, i, ctx));
+      body = [];
+      out.push(
+        <div key={`body-${i}`} className="bbcode-section">
+          {body}
+        </div>,
+      );
+    } else if (body) {
+      body.push(renderNode(nodes, i, ctx));
+    } else {
+      out.push(renderNode(nodes, i, ctx));
+    }
   });
+  return out;
 }
 
 const BARE_URL = /https?:\/\/[^\s[\]<>"]+[^\s[\]<>".,;:!?)]/g;

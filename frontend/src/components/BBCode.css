@@ -1,7 +1,10 @@
-/* osu! BBCode read in the designs' manner: a heading is a sub-section head (the snowflake, the
-   italic frost title and a thin frost rule), list items lead with the designers' sparkle or their
-   number in frost, and line breaks stay where the author put them. */
+/* osu! BBCode read in the designs' manner (Kurallar.svg): a heading is a sub-section head (the
+   designers' eight-armed snowflake, the italic frost title, a dot and a thin frost rule), every list
+   item, numbered or not, leads with their small four-armed flake, and line breaks stay where the
+   author put them. */
 .bbcode {
+  /* a section head's size; its body is indented by its snowflake and gap, see .bbcode-section */
+  --bbcode-heading-size: clamp(22px, 1.6vw, 28px);
   max-width: 84ch;
   font-size: clamp(16px, 1vw, 19px);
   line-height: 1.6;
@@ -27,11 +30,11 @@
   scroll-margin-top: var(--space-5);
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-4);
   margin: var(--space-7) 0 var(--space-4);
   color: var(--color-frost);
   font-family: var(--font-display);
-  font-size: clamp(22px, 1.6vw, 28px);
+  font-size: var(--bbcode-heading-size);
   font-style: italic;
   font-weight: 400;
   line-height: 1.1;
@@ -42,10 +45,10 @@
 .bbcode-heading::before {
   content: "";
   flex-shrink: 0;
-  width: 32px;
-  height: 32px;
+  width: 1.5em;
+  height: 1.5em;
   background: var(--color-frost);
-  mask: url("../assets/ornament.svg") center / contain no-repeat;
+  mask: url("../assets/flake.svg") center / contain no-repeat;
 }
 
 /* the dot and the thin rule that run on to the column's end */
@@ -63,6 +66,19 @@
 
 .bbcode > .bbcode-heading:first-child {
   margin-top: 0;
+}
+
+/* A section's text sits indented under its title, as in Kurallar.svg: each rule's flake lines up
+   under the title's first letter and the title's own snowflake hangs out to the left. */
+.bbcode-section {
+  padding-left: calc(1.5 * var(--bbcode-heading-size) + var(--space-4));
+}
+
+/* On a phone the width is worth more than the step; the heads alone mark the sections. */
+@media (max-width: 560px) {
+  .bbcode-section {
+    padding-left: 0;
+  }
 }
 
 .bbcode-centre {
@@ -96,41 +112,17 @@
   text-align: left;
 }
 
-ol.bbcode-list {
-  counter-reset: bbcode-item;
-}
-
-ol.bbcode-list > li {
-  counter-increment: bbcode-item;
-  padding-left: calc(var(--space-6) + var(--space-3));
-}
-
-/* The rule's number, set like every other figure on the site. */
-ol.bbcode-list > li::before {
-  content: counter(bbcode-item);
-  position: absolute;
-  top: var(--space-2);
-  left: 0;
-  width: var(--space-6);
-  font-family: var(--font-figure);
-  font-size: var(--text-lg);
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.6rem;
-  text-align: right;
-  color: var(--color-frost);
-}
-
-/* The designers' sparkle leads each item. */
-ul.bbcode-list > li::before {
+/* The designs lead every rule with the same small flake; a numbered list ([list=1]) keeps its <ol>
+   for screen readers but shows no numbers. */
+.bbcode-list > li::before {
   content: "";
   position: absolute;
   top: calc(var(--space-2) + 0.8em - 9px);
-  left: 2px;
+  left: 0;
   width: 18px;
   height: 18px;
   background: var(--color-frost);
-  mask: url("../assets/sparkle.svg") center / contain no-repeat;
+  mask: url("../assets/flake-bullet.svg") center / contain no-repeat;
 }
 
 /* A list inside a rule drops the rules and indents less. */
@@ -141,7 +133,9 @@ ul.bbcode-list > li::before {
 }
 
 .bbcode-list .bbcode-list > li::before {
-  top: var(--space-1);
+  top: calc(var(--space-1) + 0.8em - 7px);
+  width: 14px;
+  height: 14px;
 }
 
 /* ---- boxes ---- */

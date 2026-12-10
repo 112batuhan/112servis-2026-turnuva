@@ -7,9 +7,17 @@
   font-size: var(--text-base);
 }
 
-/* The text keeps its reading measure and sits in the middle of whatever room it has. */
+/* As in Kurallar.svg the text fills the page: it and its section rules run on to where the
+   header's rule ends, short of its dot and snowflake (the ornament, the header's gap and the
+   rule's 22px dot inset). */
 .rules-layout > .bbcode {
-  margin-inline: auto;
+  max-width: none;
+}
+
+@media (min-width: 901px) {
+  .rules-layout {
+    padding-right: calc(46px + var(--space-4) + 22px);
+  }
 }
 
 /* The contents run down the left beside the text. */
@@ -18,14 +26,6 @@
   grid-template-columns: 280px minmax(0, 1fr);
   gap: var(--space-6);
   align-items: start;
-}
-
-/* Wide enough for an empty column the contents' width on the right too: the text then sits in the
-   middle of the page, under the centre of the header's rule. */
-@media (min-width: 1280px) {
-  .rules-layout.has-toc {
-    grid-template-columns: 280px minmax(0, 1fr) 120px;
-  }
 }
 
 .rules-toc {
@@ -42,7 +42,8 @@
   list-style: none;
 }
 
-/* The designs' contents: italic frost Hecate, the section being read led by the sparkle. */
+/* The designs' contents: italic frost Hecate, the section being read led by the designers'
+   eight-armed snowflake, the one that leads each section head. */
 .rules-toc a {
   position: relative;
   display: block;
@@ -65,18 +66,18 @@
 
 .rules-toc a.is-current {
   opacity: 1;
-  transform: translateX(22px);
+  transform: translateX(30px);
 }
 
 .rules-toc a.is-current::before {
   content: "";
   position: absolute;
   top: 50%;
-  left: -24px;
-  width: 16px;
-  height: 16px;
+  left: -30px;
+  width: 22px;
+  height: 22px;
   background: var(--color-frost);
-  mask: url("../../assets/sparkle.svg") center / contain no-repeat;
+  mask: url("../../assets/flake.svg") center / contain no-repeat;
   transform: translateY(-50%);
 }
 
