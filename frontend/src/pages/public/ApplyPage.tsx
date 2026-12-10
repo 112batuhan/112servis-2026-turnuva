@@ -17,16 +17,12 @@ import { DiscordMark } from "../../components/DiscordMark";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { Icon } from "../../components/Icon";
 import { StatusChip, type ChipState } from "../../components/StatusChip";
-import { readString, writeString } from "../../lib/storage";
+import { initialLang, saveLang, type Lang } from "../../lib/applyLang";
 import { useAction } from "../../lib/useAction";
 import { usePageTitle } from "../../lib/usePageTitle";
 import { RELOAD_DELAY_MS, useLive } from "../../live/LiveContext";
 import "./ApplyPage.css";
 
-/** The site is Turkish; this page also speaks English, for applicants from abroad. */
-type Lang = "tr" | "en";
-
-const LANG_KEY = "apply-lang";
 const MESSAGE_MAX = 1000;
 
 /** The standings, as the columns of the role sheet. */
@@ -237,13 +233,6 @@ const STATUS_CHIP: Record<ApplicationStatus, ChipState> = {
   rejected: "due",
 };
 
-/** The language the page opens in: the last one picked here, else the browser's. */
-function initialLang(): Lang {
-  const saved = readString(LANG_KEY);
-  if (saved === "tr" || saved === "en") return saved;
-  return navigator.language.toLowerCase().startsWith("tr") ? "tr" : "en";
-}
-
 /**
  * Applying to join the staff, in Turkish or English: the roles open to applications as a ruled
  * sheet that shows who may hold each one (no team, playing, out) with the visitor's own column
@@ -303,7 +292,7 @@ export function ApplyPage() {
 
   function switchLang(next: Lang) {
     setLang(next);
-    writeString(LANG_KEY, next);
+    saveLang(next);
     setError(null);
   }
 

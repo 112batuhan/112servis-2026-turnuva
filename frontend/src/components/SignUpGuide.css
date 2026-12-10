@@ -1,0 +1,202 @@
+/* The sign-up guide: a panel on the night, its three steps strung on one frost route. */
+.signup-guide {
+  width: min(600px, calc(100vw - 2 * var(--space-4)));
+  max-width: none;
+  max-height: calc(100dvh - 2 * var(--space-4));
+  margin: auto;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: none;
+  color: var(--color-text);
+}
+
+.signup-guide[open] {
+  animation: signup-guide-in 420ms var(--ease-out) both;
+}
+
+.signup-guide::backdrop {
+  background: rgba(6, 19, 29, 0.74);
+  backdrop-filter: blur(3px);
+  animation: signup-guide-veil var(--duration-normal) ease both;
+}
+
+/* The page behind stays where it is while the guide is up. */
+html:has(.signup-guide[open]) {
+  overflow: hidden;
+}
+
+.signup-guide-panel {
+  position: relative;
+  max-height: calc(100dvh - 2 * var(--space-4));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-6) var(--space-6) var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--panel-fill), var(--color-surface);
+  box-shadow: var(--shadow-popover);
+}
+
+/* The section head, kept clear of the close button at its end, on one line at every width. */
+.signup-guide-head {
+  row-gap: 0;
+  margin: 0 52px var(--space-4) 0;
+}
+
+.signup-guide-head .section-head-title {
+  white-space: nowrap;
+}
+
+/* The flake settles as the guide opens: the one moment of motion here. */
+.signup-guide[open] .section-head-ornament {
+  animation: signup-guide-flake 900ms var(--ease-out) both;
+}
+
+.signup-guide-close {
+  position: absolute;
+  top: calc(var(--space-6) + 7px);
+  right: var(--space-5);
+}
+
+.signup-guide-lang {
+  display: flex;
+  gap: var(--space-1);
+  margin-bottom: var(--space-5);
+}
+
+/* The steps: a marker on the route, the step's title, and on the step to take, its button. */
+.signup-steps {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.signup-step {
+  --mark: 36px;
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--mark) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  min-height: var(--mark);
+  padding-bottom: var(--space-5);
+}
+
+.signup-step:last-child {
+  padding-bottom: 0;
+}
+
+/* The route down to the next marker: a round-ended rule, frost once the step is behind them. */
+.signup-step:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--mark) + 6px);
+  bottom: 6px;
+  left: calc(var(--mark) / 2 - 1.5px);
+  width: 3px;
+  border-radius: var(--radius-full);
+  background: var(--color-border-strong);
+}
+
+.signup-step.is-done:not(:last-child)::before {
+  background: var(--color-frost);
+}
+
+/* .pill sets a pill's height; the marker is a round, so it outranks it. */
+.pill.signup-step-mark {
+  width: var(--mark);
+  height: var(--mark);
+  padding: 0;
+  font-family: var(--font-figure);
+  font-size: var(--text-lg);
+  font-variant-numeric: tabular-nums;
+}
+
+.signup-step.is-current .signup-step-mark {
+  box-shadow: 0 0 10px rgba(199, 255, 249, 0.5);
+}
+
+.signup-step-title {
+  margin: 0;
+  color: var(--color-text);
+  font-family: var(--font-name);
+  font-size: var(--text-lg);
+  line-height: 1.15;
+}
+
+.signup-step.is-pending .signup-step-title {
+  color: var(--color-text-muted);
+}
+
+.signup-guide-action {
+  gap: var(--space-2);
+}
+
+.signup-guide-discord {
+  --pill: var(--color-discord);
+}
+
+.signup-step-warning {
+  grid-column: 2 / -1;
+  color: var(--color-warning);
+  font-size: var(--text-md);
+  line-height: 1.45;
+}
+
+@keyframes signup-guide-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.985);
+    filter: blur(4px);
+  }
+}
+
+@keyframes signup-guide-veil {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes signup-guide-flake {
+  from {
+    opacity: 0;
+    transform: rotate(-60deg) scale(0.7);
+  }
+}
+
+@media (max-width: 720px) {
+  .signup-guide-panel {
+    padding: var(--space-5) var(--space-4) var(--space-4);
+  }
+
+  .signup-guide-head {
+    margin-right: 48px;
+  }
+
+  /* small enough that the rule still shows between the title and the flake */
+  .signup-guide-head {
+    column-gap: var(--space-3);
+  }
+
+  .signup-guide-head .section-head-title {
+    font-size: clamp(24px, 7vw, 34px);
+  }
+
+  .signup-guide-close {
+    top: calc(var(--space-5) + 1px);
+    right: var(--space-3);
+  }
+
+  .signup-step {
+    --mark: 32px;
+    column-gap: var(--space-3);
+  }
+
+  /* the button under the title */
+  .signup-guide-action {
+    grid-column: 2 / -1;
+    justify-self: start;
+  }
+}

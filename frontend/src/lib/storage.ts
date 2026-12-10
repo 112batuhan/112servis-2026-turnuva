@@ -38,3 +38,30 @@ export function removeString(key: string) {
     // ignore
   }
 }
+
+// The same for sessionStorage: what one tab is in the middle of, which survives the OAuth round trips
+// (they navigate the same tab away and back) but not the tab.
+
+export function readSession(key: string): string | null {
+  try {
+    return sessionStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+export function writeSession(key: string, value: string) {
+  try {
+    sessionStorage.setItem(key, value);
+  } catch {
+    // ignore
+  }
+}
+
+export function removeSession(key: string) {
+  try {
+    sessionStorage.removeItem(key);
+  } catch {
+    // ignore
+  }
+}

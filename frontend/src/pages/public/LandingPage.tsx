@@ -1,6 +1,5 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { loginWithOsu } from "../../api/auth";
 import { errorMessage } from "../../api/client";
 import type { BracketMatch } from "../../api/types";
 import { useAuth } from "../../auth/AuthContext";
@@ -10,6 +9,7 @@ import { Icon } from "../../components/Icon";
 import { LocalTimeNote } from "../../components/LocalTimeNote";
 import { PhaseCalendar } from "../../components/PhaseCalendar";
 import { SectionHead } from "../../components/SectionHead";
+import { pendingGuide, SignUpGuide, type GuideKind } from "../../components/SignUpGuide";
 import { compareByTime, fixturePath, incomingSources, withPotentials } from "../../lib/bracket";
 import { useTournament } from "../../lib/useTournament";
 import wordmark from "../../assets/lettering/wordmark.svg";
@@ -38,6 +38,9 @@ export function LandingPage() {
   const teamsById = useMemo(() => new Map(bracket?.teams.map((t) => [t.id, t])), [bracket]);
   const sources = useMemo(() => incomingSources(matches), [matches]);
   const myTeamId = bracket?.my_team_id ?? null;
+  // Signed out, the sign-up buttons open the guide to signing up; it also opens again on its own
+  // when a visitor comes back from the osu! or Discord step of it.
+  const [guide, setGuide] = useState<GuideKind | null>(pendingGuide);
 
   // Potential matches are played too, if their teams get there: they're listed in their bracket match's place.
   const upcoming = withPotentials(matches)
@@ -63,14 +66,15 @@ export function LandingPage() {
     </li>
   );
 
-  // Signing up: a visitor signs in first; a player without a team goes to form one. Once they're in
-  // a team the button leads to it instead.
+  // Signing up: a visitor gets the guide (sign in, link Discord, form a team); a signed-in player
+  // without a team goes straight to forming one. Once they're in a team the button is gone.
   const signUp = !user ? (
     <button
       type="button"
       className="landing-signup"
-      onClick={loginWithOsu}
-      aria-label="Kayıt ol: osu! ile giriş yap"
+      onClick={() => setGuide("player")}
+      aria-haspopup="dialog"
+      aria-label="Kayıt ol"
     >
       <img src={kayitOl} alt="" width={356} height={88} />
     </button>
@@ -99,10 +103,22 @@ export function LandingPage() {
         </p>
         <div className="landing-actions">
           {signUp}
-          {(!user || user.can_apply) && (
-            <Link to="/apply" className="landing-staff" aria-label="Ekibe katıl">
+          {!user ? (
+            <button
+              type="button"
+              className="landing-staff"
+              onClick={() => setGuide("staff")}
+              aria-haspopup="dialog"
+              aria-label="Staff kayıt"
+            >
               <img src={staffKayit} alt="" width={213} height={64} />
-            </Link>
+            </button>
+          ) : (
+            user.can_apply && (
+              <Link to="/apply" className="landing-staff" aria-label="Ekibe katıl">
+                <img src={staffKayit} alt="" width={213} height={64} />
+              </Link>
+            )
           )}
           {SOCIALS.filter((s) => s.href).map((s) => (
             <a
@@ -119,6 +135,9 @@ export function LandingPage() {
           ))}
         </div>
       </section>
+
+      {/* Wait for the session, so a returning visitor's finished steps never flash as undone. */}
+      {guide && user !== undefined && <SignUpGuide kind={guide} onClose={() => setGuide(null)} />}
 
       {phases.some((p) => p.startsOn || p.endsOn) && (
         <section className="landing-section" aria-labelledby="landing-calendar">
