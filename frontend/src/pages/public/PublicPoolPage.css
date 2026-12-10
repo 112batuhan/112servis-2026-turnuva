@@ -12,25 +12,8 @@
   color: var(--color-frost);
 }
 
-/* The stages to pick from, centred over the title and its rule. */
-.pool-stage-nav {
-  justify-content: center;
-  margin-bottom: var(--space-1);
-}
-
-/* With room either side, it drops into the head's row to sit just over the rule (about 8 px clear
-   of the line), kept off the title and the ornament by its side padding. Over the head, so the
-   pills' lower part still takes the click. */
-@media (min-width: 1100px) {
-  .pool-stage-nav {
-    position: relative;
-    z-index: 1;
-    margin-bottom: -14px;
-    padding-inline: 22%;
-  }
-}
-
-/* The stages as pills under the rule: the open one green. Shared by the pages that pick a stage. */
+/* The stages as pills beside the title, before the rule (Stat.svg, Pickem.svg): the open one green.
+   Shared by the pages that pick a stage. */
 .stage-pills {
   display: flex;
   flex-wrap: wrap;
@@ -61,10 +44,34 @@
 }
 
 .pill.pool-category-pill {
+  position: relative;
+  isolation: isolate;
   min-width: 71px;
   gap: 2px;
+  background: none;
   font-size: var(--text-lg);
   font-weight: 400;
+}
+
+/* Over the designer's soft pill shadow (Mappool_ImgID34, about 9 px round it), so it reads over
+   any part of the night; the colour is laid on ::after above it, under the label. */
+.pill.pool-category-pill::before,
+.pill.pool-category-pill::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.pill.pool-category-pill::before {
+  inset: -9px;
+  background: url("../../assets/glow/map-mod.png") center / 100% 100% no-repeat;
+}
+
+.pill.pool-category-pill::after {
+  inset: 0;
+  border-radius: inherit;
+  background: var(--clear);
 }
 
 .pool-category-pill .num {

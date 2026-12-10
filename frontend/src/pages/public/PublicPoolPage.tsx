@@ -69,33 +69,37 @@ export function PublicPoolPage() {
 
   return (
     <div className="page pool-page">
-      {stages && stages.length > 1 && (
-        <nav className="stage-pills pool-stage-nav" aria-label="Stage">
-          {stages.map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              className={s.id === selectedId ? "pill pill-current" : "pill"}
-              aria-pressed={s.id === selectedId}
-              onClick={() => setSearchParams({ stage: s.id })}
-              onMouseEnter={() => poolCache.prefetch(s.id)}
-              onFocus={() => poolCache.prefetch(s.id)}
-              title={
-                s.id === currentId
-                  ? "Turnuva bu stage'de"
-                  : live.get(s.id)
-                    ? `${live.get(s.id)} maç oynanıyor`
-                    : undefined
-              }
-            >
-              {s.name}
-            </button>
-          ))}
-        </nav>
-      )}
       <SectionHead
         level="page"
-        title={detail?.name ?? "Mappool"}
+        title="Mappool"
+        lead={
+          // Shown even for one stage: the title no longer names it.
+          stages &&
+          stages.length > 0 && (
+            <nav className="stage-pills" aria-label="Stage">
+              {stages.map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  className={s.id === selectedId ? "pill pill-sm pill-current" : "pill pill-sm"}
+                  aria-pressed={s.id === selectedId}
+                  onClick={() => setSearchParams({ stage: s.id })}
+                  onMouseEnter={() => poolCache.prefetch(s.id)}
+                  onFocus={() => poolCache.prefetch(s.id)}
+                  title={
+                    s.id === currentId
+                      ? "Turnuva bu stage'de"
+                      : live.get(s.id)
+                        ? `${live.get(s.id)} maç oynanıyor`
+                        : undefined
+                  }
+                >
+                  {s.name}
+                </button>
+              ))}
+            </nav>
+          )
+        }
         underRule={
           detail?.best_of && (
             <span className="pool-page-bo">

@@ -111,7 +111,6 @@
   z-index: 1;
   aspect-ratio: 275 / 107;
   border-radius: var(--radius-full);
-  background: var(--color-surface-raised);
 }
 
 .map-capsule-cover::before {
@@ -132,6 +131,21 @@
   object-fit: cover;
 }
 
+/* The cover fades in from the left as the designer's cover layer does (Mappool_ImgID19's own
+   alpha: about 36% at its left edge rising evenly to full at its right), so the night and the
+   title capsule's start show through it. */
+.map-capsule-cover img {
+  mask-image: linear-gradient(
+    to right,
+    color-mix(in srgb, #000 var(--mask-weak), transparent),
+    #000
+  );
+}
+
+.map-capsule-cover-empty {
+  background: var(--color-surface-raised);
+}
+
 /* The slot over the cover's top edge and the star rating over its bottom edge, both centred on it
    and see-through in the category's colour. */
 .pill.map-capsule-label,
@@ -148,17 +162,54 @@
   font-size: var(--text-lg);
 }
 
+/* The slot and the star rating sit on the designer's soft pill shadow, as the category pills do
+   (Mappool_ImgID34, about 9 px round them): it paints nothing itself, ::before is the shadow and
+   ::after the fill, both under the label. (Absolutely placed already: no position here.) */
+.pill.map-capsule-label,
+.pill.map-capsule-stars {
+  isolation: isolate;
+}
+
+.pill.map-capsule-label::before,
+.pill.map-capsule-label::after,
+.pill.map-capsule-stars::before,
+.pill.map-capsule-stars::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.pill.map-capsule-label::before,
+.pill.map-capsule-stars::before {
+  inset: -9px;
+  background: url("../assets/glow/map-mod.png") center / 100% 100% no-repeat;
+}
+
+.pill.map-capsule-label::after,
+.pill.map-capsule-stars::after {
+  inset: 0;
+  border-radius: inherit;
+  background: var(--fill);
+}
+
+.pill.map-capsule-label {
+  --fill: var(--clear);
+  background: none;
+}
+
 .pill.map-capsule-stars {
   top: 100%;
   min-width: 84px;
-  padding: 0 10px 0 22px;
+  padding: 0 14px;
   /* its own mask: from the top right corner to the bottom left */
-  background: linear-gradient(
+  --fill: linear-gradient(
     to bottom left,
     color-mix(in srgb, var(--pill) 35%, transparent),
     color-mix(in srgb, var(--pill) 45%, transparent) 29%,
     color-mix(in srgb, var(--pill) 55%, transparent)
   );
+  background: none;
   font-size: 20px;
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
 }
@@ -556,6 +607,9 @@
 
 .pill.map-origin-tag.is-custom {
   --pill: var(--color-map-custom);
+  /* CUSTOM has no glow of its own in the design: it takes the designer's neutral pill shadow */
+  --shade: url("../assets/glow/map-tag.png");
+  --shade-inset: -7px -7px -7px -8px;
 }
 
 .pill.map-origin-tag.map-capsule-origin {

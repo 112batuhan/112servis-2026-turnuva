@@ -334,13 +334,17 @@ button.pill:active:not(:disabled) {
    ink carries the designs' soft shadow, which holds it over a cover. */
 .pill-clear {
   /* also read by parts that lay their fill on a pseudo-element (MapCapsule.css) */
-  --clear: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--pill, var(--color-pill)) var(--clear-weak), transparent),
-    color-mix(in srgb, var(--pill, var(--color-pill)) var(--clear-strong), transparent)
-  );
+  --clear:
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--pill, var(--color-pill)) var(--clear-weak), transparent),
+      color-mix(in srgb, var(--pill, var(--color-pill)) var(--clear-strong), transparent)
+    ),
+    color-mix(in srgb, var(--color-surface) var(--clear-ground), transparent);
   background: var(--clear);
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+  /* a soft shadow behind it, so it lifts off whatever it sits on */
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
 }
 
 /* A match code (W12 green, L7 red), as a pill everywhere a match is named. */

@@ -158,8 +158,11 @@
   /* The map pool's see-through pill (.pill-clear): the colour itself rising from --clear-weak at its
      start to --clear-strong at its end, so the night or the cover shows through (Mappool.svg's
      category, slot, origin and mod pills). */
-  --clear-weak: 14%;
-  --clear-strong: 56%;
+  --clear-weak: 30%;
+  --clear-strong: 72%;
+  /* the dark ground laid under its colour, so white ink holds over a bright cover or beam (the
+     design's 14% → 56% read too faint over real covers; the owner, 2026-12-10) */
+  --clear-ground: 30%;
   /* The ground the designs' pills sit on: between the slate night (≈ rgb 44 61 68) and a navy row
      (≈ rgb 9 33 50). Flat: no sheen, no drop shadow. */
   --color-pill-ground: #1c2c36;
