@@ -56,9 +56,12 @@
      text holds on it) */
   --color-pill: #858d90;
   --color-on-pill: #ffffff;
-  /* a pool map's origin tag: mapped for the tournament, or taken from the osu! catalogue as it is */
-  --color-map-custom: #b9d9cf;
-  --color-map-original: #d8c25a;
+  /* a pool map's origin tag: mapped for the tournament, or taken from the osu! catalogue as it is
+     (Mappool.svg's own fills, laid see-through as .pill-clear) */
+  --color-map-custom: #c7ffce;
+  --color-map-original: #ffdb38;
+  /* a mod that is off: a freemod map's NM view (its mod and star pills, Mappool.svg's second map) */
+  --color-mod-off: #d6dbe0;
   /* who runs and shows a match: the referee's whistle, the streamer's headset */
   --color-referee: #ff4c00;
   --color-streamer: #6a0087;
@@ -152,6 +155,11 @@
   --mask-mid: 63%;
   --mask-mid-at: 71%;
   --mask-weak: 35%;
+  /* The map pool's see-through pill (.pill-clear): the colour itself rising from --clear-weak at its
+     start to --clear-strong at its end, so the night or the cover shows through (Mappool.svg's
+     category, slot, origin and mod pills). */
+  --clear-weak: 14%;
+  --clear-strong: 56%;
   /* The ground the designs' pills sit on: between the slate night (≈ rgb 44 61 68) and a navy row
      (≈ rgb 9 33 50). Flat: no sheen, no drop shadow. */
   --color-pill-ground: #1c2c36;

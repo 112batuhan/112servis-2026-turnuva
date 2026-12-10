@@ -340,7 +340,7 @@
 }
 
 /* CUSTOM / ORIGINAL on the cover's left edge, as the designs set it. */
-.pool-stats-origin {
+.pill.map-origin-tag.pool-stats-origin {
   position: absolute;
   top: 50%;
   left: -10px;

@@ -1,8 +1,33 @@
+/* The stage's best-of just under the rule's start, as the design sets it: "Bo" in white, the count
+   in frost. */
 .pool-page-bo {
   color: var(--color-text);
   font-family: var(--font-display);
-  font-size: var(--text-lg);
+  font-size: 20px;
   font-style: italic;
+  line-height: 1;
+}
+
+.pool-page-bo-count {
+  color: var(--color-frost);
+}
+
+/* The stages to pick from, centred over the title and its rule. */
+.pool-stage-nav {
+  justify-content: center;
+  margin-bottom: var(--space-1);
+}
+
+/* With room either side, it drops into the head's row to sit just over the rule (about 8 px clear
+   of the line), kept off the title and the ornament by its side padding. Over the head, so the
+   pills' lower part still takes the click. */
+@media (min-width: 1100px) {
+  .pool-stage-nav {
+    position: relative;
+    z-index: 1;
+    margin-bottom: -14px;
+    padding-inline: 22%;
+  }
 }
 
 /* The stages as pills under the rule: the open one green. Shared by the pages that pick a stage. */
@@ -16,11 +41,13 @@
   font-weight: 400;
 }
 
+/* Mappool.svg's list: the categories as pills 8 px apart, starting where the title's rule starts
+   at 1920 px and moving left on narrower screens, so the maps keep their room. */
 .pool-categories {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  padding-left: clamp(0px, 10vw, 200px);
+  gap: var(--space-2);
+  padding-left: clamp(0px, 21vw - 200px, 204px);
 }
 
 .pool-category-toggle {
@@ -33,30 +60,40 @@
   color: var(--color-frost);
 }
 
-.pool-category-pill {
-  min-width: 70px;
+.pill.pool-category-pill {
+  min-width: 71px;
   gap: 2px;
   font-size: var(--text-lg);
   font-weight: 400;
+}
+
+.pool-category-pill .num {
+  font-weight: inherit;
 }
 
 .pool-category-caret {
   transition: transform var(--duration-normal) var(--ease-out);
 }
 
-.pool-category.is-open .pool-category-caret {
-  transform: rotate(180deg);
+/* Open it points down at its maps; closed, up (the owner's call, 2026-12-10: Mappool.svg draws
+   them the other way round). It turns by way of the right: halfway, it points right. */
+.pool-category:not(.is-open) .pool-category-caret {
+  transform: rotate(-180deg);
 }
 
-.pool-category-toggle:hover .pool-category-pill {
+.pool-category-toggle:hover .pill.pool-category-pill {
   filter: brightness(1.12);
 }
 
+/* An open category's maps, as the design sets them: the covers 85 px in from the pill (the origin
+   tags reach back under it), 41 px apart, the first slot tab just under the pill. A container, so
+   each map lays itself out by the room it has (MapCapsule.css). */
 .pool-category-maps {
+  container: map-list / inline-size;
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
-  padding: var(--space-6) 0 var(--space-4) clamp(0px, 3vw, 60px);
+  gap: 41px;
+  padding: 13px 0 10px 85px;
   animation: pool-open var(--duration-normal) var(--ease-out);
 }
 
@@ -69,6 +106,7 @@
 
 .pool-slot-empty {
   display: flex;
+  max-width: 1219px;
   align-items: center;
   gap: var(--space-3);
   min-height: 48px;
@@ -88,6 +126,13 @@
   }
 
   .pool-category-maps {
-    padding-left: 0;
+    padding-left: 52px;
+  }
+}
+
+@media (max-width: 600px) {
+  .pool-category-maps {
+    gap: var(--space-7);
+    padding: var(--space-6) 0 var(--space-4);
   }
 }

@@ -1,38 +1,123 @@
-/* A pool map in the designs' manner. Its columns are the same from map to map, so a category's
-   maps line up. */
+/* A pool map as Mappool.svg draws it, at the design's own sizes (1920 px wide): the cover
+   (275×107), the title capsule running 470 px past it, the details (305) and the note (189). Its
+   columns are the same from map to map, so a category's maps line up. */
 .map-capsule {
   --map-color: var(--color-pill);
+  /* The navy backdrops' fill: raised navy at the designs' mask, faint where it starts and full
+     where it ends (each part sets the direction). */
+  --navy-rise:
+    color-mix(in srgb, var(--color-surface-raised) var(--mask-weak), transparent),
+    color-mix(in srgb, var(--color-surface-raised) var(--mask-mid), transparent)
+      calc(100% - var(--mask-mid-at)),
+    color-mix(in srgb, var(--color-surface-raised) var(--mask-strong), transparent);
   position: relative;
   display: grid;
-  grid-template-columns: 250px minmax(220px, 1fr) minmax(250px, 300px) minmax(0, 220px);
+  grid-template-columns: 275px minmax(200px, 470px) 295px 179px;
   grid-template-areas: "cover title details note";
   align-items: center;
-  column-gap: var(--space-4);
-  min-height: 120px;
+  min-height: 107px;
   isolation: isolate;
 }
 
 .map-capsule.is-head {
   grid-template-columns: 220px minmax(200px, 1fr);
   grid-template-areas: "cover title";
-  min-height: 100px;
+  column-gap: var(--space-4);
+  min-height: 86px;
 }
 
-/* The cover in its pill frame, over the designers' soft shadow. */
+/* The designs' backdrops: each part over its own shadow layer (assets/glow/map-*.png, stretched
+   over the part as the design places it). The part paints nothing itself: ::before is the shadow,
+   ::after the fill, both under its content, so a shadow never darkens its own pill. */
+.map-capsule-title,
+.map-capsule-statline,
+.map-capsule-links,
+.map-capsule-fact,
+.pill.map-capsule-id,
+.pill.map-capsule-mods,
+.map-capsule-modswitch,
+.map-capsule-note-label,
+.map-capsule-note p,
+.pill.map-origin-tag {
+  --shade: none;
+  --shade-inset: 0;
+  --fill: none;
+  position: relative;
+  isolation: isolate;
+  background: none;
+}
+
+.map-capsule-title::before,
+.map-capsule-statline::before,
+.map-capsule-links::before,
+.map-capsule-fact::before,
+.pill.map-capsule-id::before,
+.pill.map-capsule-mods::before,
+.map-capsule-modswitch::before,
+.map-capsule-note-label::before,
+.map-capsule-note p::before,
+.pill.map-origin-tag::before,
+.map-capsule-title::after,
+.map-capsule-statline::after,
+.map-capsule-links::after,
+.map-capsule-fact::after,
+.pill.map-capsule-id::after,
+.pill.map-capsule-mods::after,
+.map-capsule-modswitch::after,
+.map-capsule-note-label::after,
+.map-capsule-note p::after,
+.pill.map-origin-tag::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.map-capsule-title::before,
+.map-capsule-statline::before,
+.map-capsule-links::before,
+.map-capsule-fact::before,
+.pill.map-capsule-id::before,
+.pill.map-capsule-mods::before,
+.map-capsule-modswitch::before,
+.map-capsule-note-label::before,
+.map-capsule-note p::before,
+.pill.map-origin-tag::before {
+  inset: var(--shade-inset);
+  border-radius: 0;
+  background: var(--shade) center / 100% 100% no-repeat;
+}
+
+.map-capsule-title::after,
+.map-capsule-statline::after,
+.map-capsule-links::after,
+.map-capsule-fact::after,
+.pill.map-capsule-id::after,
+.pill.map-capsule-mods::after,
+.map-capsule-modswitch::after,
+.map-capsule-note-label::after,
+.map-capsule-note p::after,
+.pill.map-origin-tag::after {
+  inset: 0;
+  background: var(--fill);
+}
+
+/* The cover in its pill frame, over the designers' soft shadow. It sits over the title capsule,
+   whose start runs under it. */
 .map-capsule-cover {
   grid-area: cover;
   position: relative;
   z-index: 1;
-  aspect-ratio: 285 / 110;
+  aspect-ratio: 275 / 107;
   border-radius: var(--radius-full);
   background: var(--color-surface-raised);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-surface) 70%, transparent);
 }
 
 .map-capsule-cover::before {
   content: "";
   position: absolute;
-  inset: -10% -6% -18%;
+  inset: -15% -5.8% -15% -6%;
   z-index: -1;
   background: url("../assets/glow/cover.png") center / 100% 100% no-repeat;
   pointer-events: none;
@@ -47,42 +132,74 @@
   object-fit: cover;
 }
 
-.map-capsule-label,
-.map-capsule-stars {
+/* The slot over the cover's top edge and the star rating over its bottom edge, both centred on it
+   and see-through in the category's colour. */
+.pill.map-capsule-label,
+.pill.map-capsule-stars {
   --pill: var(--map-color);
   position: absolute;
   left: 50%;
-  transform: translateX(-50%);
+  transform: translate(-50%, -50%);
 }
 
-.map-capsule-label {
-  top: -10px;
-  min-width: 64px;
-  font-size: var(--text-md);
-}
-
-.map-capsule-stars {
-  bottom: -10px;
-  gap: 6px;
-  min-width: 82px;
+.pill.map-capsule-label {
+  top: 0;
+  min-width: 71px;
   font-size: var(--text-lg);
 }
 
-/* The title runs out from under the cover on a navy capsule rounded at its far end. */
+.pill.map-capsule-stars {
+  top: 100%;
+  min-width: 84px;
+  padding: 0 10px 0 22px;
+  /* its own mask: from the top right corner to the bottom left */
+  background: linear-gradient(
+    to bottom left,
+    color-mix(in srgb, var(--pill) 35%, transparent),
+    color-mix(in srgb, var(--pill) 45%, transparent) 29%,
+    color-mix(in srgb, var(--pill) 55%, transparent)
+  );
+  font-size: 20px;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+}
+
+/* The sparkle on the star pill's start, half off it. */
+.map-capsule-stars-mark {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.45));
+}
+
+.map-capsule.is-mod-off .pill.map-capsule-stars {
+  --pill: var(--color-mod-off);
+}
+
+/* The title runs out from under the cover on a navy capsule that gathers strength toward its end. */
 .map-capsule-title {
+  --shade: url("../assets/glow/map-title.png");
+  --shade-inset: -12px -14px -12px -81px;
+  --fill: linear-gradient(to right, var(--navy-rise));
   grid-area: title;
   display: flex;
   flex-direction: column;
   justify-content: center;
   min-width: 0;
   min-height: 82px;
-  margin-left: calc(-1 * var(--space-4) - 40px);
-  padding: 8px 32px 8px calc(var(--space-4) + 48px);
-  border-radius: 0 var(--radius-full) var(--radius-full) 0;
-  background: color-mix(in srgb, var(--color-surface) 94%, transparent);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+  margin-left: -70px;
+  padding: 6px 41px 6px 77px;
+  border-radius: var(--radius-full);
   color: var(--color-text);
   text-decoration: none;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+}
+
+.map-capsule.is-head .map-capsule-title {
+  margin-left: calc(-1 * var(--space-4) - 40px);
+  padding-left: calc(var(--space-4) + 48px);
+  padding-right: 32px;
+  min-height: 72px;
 }
 
 .map-capsule-title:hover .map-capsule-name {
@@ -92,64 +209,144 @@
 
 .map-capsule-artist {
   font-family: var(--font-name);
-  font-size: var(--text-base);
+  font-size: var(--text-lg);
+  line-height: 1.2;
 }
 
 .map-capsule-name {
   overflow: hidden;
-  font-size: clamp(18px, 1.15vw, 22px);
-  line-height: 1.25;
+  font-size: clamp(18px, 1.17vw, 22.5px);
+  line-height: 1.3;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .map-capsule-version {
-  color: var(--color-text-muted);
   font-size: var(--text-xs);
+  line-height: 1.4;
 }
 
+/* The details: three lines 14 px apart, each on its own navy backdrop. */
 .map-capsule-details {
   grid-area: details;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 14px;
+  margin-left: -10px;
 }
 
-.map-capsule-line {
+/* The mod (or a freemod map's NM / HR switch) and CS, AR, OD on a bar filling downward. */
+.map-capsule-statline {
+  --shade: url("../assets/glow/map-stats.png");
+  --shade-inset: -10px -10px -10px -12px;
+  --fill: linear-gradient(to bottom, var(--navy-rise));
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-height: 26px;
+  gap: 12px;
+  height: 24px;
+  padding: 0 12px 0 2px;
+  border-radius: var(--radius-full);
 }
 
-.map-capsule-mods {
+.pill.map-capsule-mods {
   --pill: var(--map-color);
-  min-width: 52px;
+  --shade: url("../assets/glow/map-mod.png");
+  --shade-inset: -9px -9px -9px -9px;
+  --fill: var(--clear);
+  min-width: 61px;
+  height: 21px;
+  font-size: var(--text-base);
 }
 
-.map-capsule-line.is-hr {
-  color: var(--color-text-muted);
+/* A freemod map's switch: NM or HR, the one shown lit as the designs draw a mod on (the
+   category's colour) or off (grey). */
+.map-capsule-modswitch {
+  --shade: url("../assets/glow/map-mod.png");
+  --shade-inset: -9px -9px -9px -9px;
+  display: inline-flex;
+  flex-shrink: 0;
+  height: 21px;
+  border-radius: var(--radius-full);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+}
+
+.map-capsule-mod-option {
+  --pill: var(--color-mod-off);
+  display: inline-grid;
+  place-items: center;
+  min-width: 40px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: none;
+  color: var(--color-text-subtle);
+  font-family: var(--font-sans);
+  font-size: var(--text-md);
+  font-weight: 700;
+  line-height: 1;
+  transition:
+    color var(--duration-fast) ease,
+    background-color var(--duration-fast) ease;
+}
+
+.map-capsule-mod-option + .map-capsule-mod-option {
+  --pill: var(--map-color);
+}
+
+.map-capsule-mod-option:hover:not([aria-pressed="true"]) {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+.map-capsule-mod-option[aria-pressed="true"] {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--pill) var(--clear-weak), transparent),
+    color-mix(in srgb, var(--pill) var(--clear-strong), transparent)
+  );
+  color: var(--color-text);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
 }
 
 .map-capsule-stats {
   display: inline-flex;
-  flex-wrap: wrap;
-  gap: 4px 14px;
-  color: color-mix(in srgb, var(--map-color) 55%, var(--color-text));
-  font-size: var(--text-base);
-  font-weight: 700;
+  gap: 15px;
+  min-width: 0;
+  color: color-mix(in srgb, var(--map-color) 85%, var(--color-text));
+  font-size: var(--text-lg);
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.map-capsule.is-mod-off .map-capsule-stats {
+  color: var(--color-text);
+}
+
+/* Preview, id and download on a bar filling upward, set in from both ends. */
+.map-capsule-links {
+  --shade: url("../assets/glow/map-links.png");
+  --shade-inset: -12px -12px -12px -14px;
+  --fill: linear-gradient(to top, var(--navy-rise));
+  display: grid;
+  grid-template-columns: 46px 121px 40px;
+  align-items: center;
+  column-gap: 16px;
+  height: 30px;
+  margin: 0 25px 0 30px;
+  border-radius: var(--radius-full);
 }
 
 .map-capsule-icon {
   display: inline-grid;
   place-items: center;
+  justify-self: center;
   width: 32px;
-  height: 28px;
+  height: 26px;
   padding: 0;
   border: 0;
   border-radius: var(--radius-full);
   background: none;
-  color: var(--color-text);
+  color: var(--color-frost);
   transition:
     color var(--duration-fast) ease,
     background-color var(--duration-fast) ease;
@@ -158,132 +355,229 @@
 .map-capsule-icon:hover,
 .map-capsule-icon.is-playing {
   background: var(--color-hover);
-  color: var(--color-frost);
+  color: var(--color-text);
 }
 
-/* The id on the designs' light green pill. */
-.map-capsule-id {
-  --pill: color-mix(in srgb, var(--color-green) 70%, var(--color-current));
-  --pill-ink: var(--color-surface);
-  min-width: 120px;
+/* The id on the designs' mint pill, strongest at its start; a click copies it. */
+.pill.map-capsule-id {
+  --pill-ink: var(--color-surface-raised);
+  --shade: url("../assets/glow/map-tag.png");
+  --shade-inset: -8px -8px -8px -9px;
+  --fill: linear-gradient(to left, var(--mint-rise));
+  --mint-rise:
+    color-mix(in srgb, var(--color-green) var(--mask-weak), transparent),
+    color-mix(in srgb, var(--color-green) var(--mask-mid), transparent)
+      calc(100% - var(--mask-mid-at)),
+    color-mix(in srgb, var(--color-green) var(--mask-strong), transparent);
+  width: 121px;
+  height: 20px;
   text-shadow: none;
 }
 
+/* BPM, length and mapper, each on its own bar filling downward. */
+.map-capsule-facts {
+  display: flex;
+  gap: 7px;
+  height: 24px;
+}
+
 .map-capsule-fact {
+  --fill: linear-gradient(to bottom, var(--navy-rise));
+  --shade-inset: -10px -10px -10px -10px;
   display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
+  padding: 0 10px;
+  border-radius: var(--radius-full);
   font-size: var(--text-md);
+}
+
+.map-capsule-fact.is-bpm {
+  --shade: url("../assets/glow/map-bpm.png");
+  width: 71px;
+}
+
+.map-capsule-fact.is-length {
+  --shade: url("../assets/glow/map-length.png");
+  width: 74px;
+}
+
+.map-capsule-fact.is-mapper {
+  --shade: url("../assets/glow/map-mapper.png");
+  flex: 1 1 auto;
+  flex-shrink: 1;
+  justify-content: center;
+  min-width: 0;
+  padding: 0 14px;
 }
 
 .map-capsule-mapper {
-  max-width: 150px;
   overflow: hidden;
-  font-weight: 400;
+  font-size: 15px;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
+/* The note: its label over the line, both on navy strongest at their start. (The design starts it
+   10 px into the details' column; it starts at its own, so a note of several lines clears the
+   mapper.) */
 .map-capsule-note {
   grid-area: note;
+  align-self: start;
   display: flex;
   flex-direction: column;
-  align-items: stretch;
-  gap: 4px;
+  align-items: center;
+  gap: 16px;
   min-width: 0;
+  padding-top: 2px;
 }
 
 .map-capsule-note-label {
-  align-self: center;
-  padding: 0 18px;
+  --shade: url("../assets/glow/map-tag.png");
+  --shade-inset: -8px -8px -8px -9px;
+  --fill: linear-gradient(to left, var(--navy-rise));
+  display: grid;
+  place-items: center;
+  width: 121px;
+  height: 20px;
   border-radius: var(--radius-full);
-  background: var(--color-surface);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
 }
 
 .map-capsule-note p {
-  padding: 6px 14px;
-  border-radius: var(--radius-full);
-  background: color-mix(in srgb, var(--color-surface) 80%, transparent);
-  font-size: var(--text-md);
+  --shade: url("../assets/glow/map-note.png");
+  --shade-inset: -12px -12px -12px -13px;
+  --fill: linear-gradient(to left, var(--navy-rise));
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+  min-height: 30px;
+  padding: 4px 16px;
+  border-radius: 15px;
+  font-size: var(--text-base);
+  line-height: 1.35;
   text-align: center;
   overflow-wrap: anywhere;
 }
 
-/* Narrower: the details go under the title, the note under them. */
-@media (max-width: 1280px) {
-  .map-capsule {
-    grid-template-columns: 220px minmax(0, 1fr);
+/* A list of maps (the pool page) is a container: below the design's row the details and the
+   note go under the title, and on a phone everything stacks. */
+@container map-list (width < 1060px) {
+  .map-capsule.is-pool {
+    grid-template-columns: 275px 30px minmax(0, 1fr);
     grid-template-areas:
-      "cover title"
-      "details details"
-      "note note";
-    row-gap: var(--space-4);
+      "cover title title"
+      "details details note";
+    row-gap: var(--space-6);
   }
 
-  .map-capsule-details {
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: 8px 20px;
-    padding-left: var(--space-2);
+  .map-capsule.is-pool .map-capsule-details {
+    margin-left: 0;
   }
 
-  .map-capsule-note {
-    align-items: flex-start;
+  .map-capsule.is-pool .map-capsule-note {
+    justify-self: start;
+    width: min(189px, 100%);
+    margin-left: var(--space-4);
   }
 }
 
-@media (max-width: 600px) {
-  .map-capsule,
-  .map-capsule.is-head {
-    grid-template-columns: 1fr;
+@container map-list (width < 560px) {
+  .map-capsule.is-pool {
+    grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
       "cover"
       "title"
       "details"
       "note";
+    justify-items: center;
+    row-gap: var(--space-4);
   }
 
-  .map-capsule-cover {
+  .map-capsule.is-pool .map-capsule-cover {
+    width: min(275px, 100%);
+  }
+
+  .map-capsule.is-pool .map-capsule-title {
+    justify-self: stretch;
+    margin: 6px 0 0;
+    padding: 10px 24px;
+    border-radius: var(--radius-xl);
+    text-align: center;
+  }
+
+  .map-capsule.is-pool .map-capsule-details {
+    width: min(305px, 100%);
+  }
+
+  .map-capsule.is-pool .map-capsule-stats {
+    gap: 10px;
+    font-size: var(--text-base);
+  }
+
+  .map-capsule.is-pool .map-capsule-note {
+    width: min(305px, 100%);
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .map-capsule.is-head {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "cover"
+      "title";
+  }
+
+  .map-capsule.is-head .map-capsule-cover {
     width: min(285px, 100%);
     justify-self: center;
   }
 
-  .map-capsule-title {
+  .map-capsule.is-head .map-capsule-title {
     margin: -6px 0 0;
     padding: 10px 20px;
     border-radius: var(--radius-xl);
   }
 }
 
-.map-capsule-hr-sr {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-}
-
-/* CUSTOM / ORIGINAL on the cover's left edge, as the designs set it. */
-.map-origin-tag {
+/* CUSTOM / ORIGINAL, centred on the cover's left edge: see-through mint or yellow, white ink.
+   ORIGINAL carries its own yellow glow as the design draws it. */
+.pill.map-origin-tag {
   --pill: var(--color-map-original);
-  --pill-ink: var(--color-surface);
-  text-shadow: none;
-  letter-spacing: 0.02em;
+  --fill: var(--clear);
 }
 
-.map-origin-tag.is-custom {
+.pill.map-origin-tag.is-original {
+  --shade: url("../assets/glow/map-original.png");
+  --shade-inset: -7px;
+}
+
+.pill.map-origin-tag.is-custom {
   --pill: var(--color-map-custom);
 }
 
-.map-capsule-origin {
+.pill.map-origin-tag.map-capsule-origin {
+  height: 24px;
+  min-width: 98px;
+  padding: 0 6px;
+  font-size: var(--text-lg);
   position: absolute;
   top: 50%;
-  left: -14px;
+  left: -50px;
   z-index: 1;
-  transform: translate(-30%, -50%);
+  transform: translateY(-50%);
+}
+
+@container map-list (width < 560px) {
+  .pill.map-origin-tag.map-capsule-origin {
+    left: 8px;
+  }
 }
 
 @media (max-width: 600px) {
-  .map-capsule-origin {
+  .map-capsule.is-head .pill.map-origin-tag.map-capsule-origin {
     left: 8px;
-    transform: translateY(-50%);
   }
 }

@@ -10,6 +10,8 @@ interface Props {
   lead?: ReactNode;
   /** Under the rule, from where it starts (stage pills, a line of facts). */
   below?: ReactNode;
+  /** Tucked just under the start of the rule's line, as the designs set a stage's "Bo9". */
+  underRule?: ReactNode;
   /** At the rule's right end, under the ornament's line (a page's own buttons). */
   aside?: ReactNode;
   className?: string;
@@ -26,6 +28,7 @@ export function SectionHead({
   id,
   lead,
   below,
+  underRule,
   aside,
   className,
 }: Props) {
@@ -38,6 +41,7 @@ export function SectionHead({
       </Heading>
       {lead && <div className="section-head-lead">{lead}</div>}
       <span className="section-head-rule" aria-hidden="true" />
+      {underRule && <div className="section-head-under">{underRule}</div>}
       {level !== "sub" && <span className="section-head-ornament" aria-hidden="true" />}
       {(below || aside) && (
         <div className="section-head-below">

@@ -329,6 +329,20 @@ button.pill:active:not(:disabled) {
   --pill: color-mix(in srgb, var(--color-frost) 42%, var(--color-pill));
 }
 
+/* The map pool's see-through pill: --pill itself, faint at the start and stronger toward the end,
+   with no ground under it, so the night or a cover shows through (Mappool.svg's masks). Its white
+   ink carries the designs' soft shadow, which holds it over a cover. */
+.pill-clear {
+  /* also read by parts that lay their fill on a pseudo-element (MapCapsule.css) */
+  --clear: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--pill, var(--color-pill)) var(--clear-weak), transparent),
+    color-mix(in srgb, var(--pill, var(--color-pill)) var(--clear-strong), transparent)
+  );
+  background: var(--clear);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+}
+
 /* A match code (W12 green, L7 red), as a pill everywhere a match is named. */
 .pill-code {
   --pill: var(--color-code-winners);

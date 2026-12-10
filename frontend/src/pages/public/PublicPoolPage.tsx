@@ -69,37 +69,39 @@ export function PublicPoolPage() {
 
   return (
     <div className="page pool-page">
+      {stages && stages.length > 1 && (
+        <nav className="stage-pills pool-stage-nav" aria-label="Stage">
+          {stages.map((s) => (
+            <button
+              key={s.id}
+              type="button"
+              className={s.id === selectedId ? "pill pill-current" : "pill"}
+              aria-pressed={s.id === selectedId}
+              onClick={() => setSearchParams({ stage: s.id })}
+              onMouseEnter={() => poolCache.prefetch(s.id)}
+              onFocus={() => poolCache.prefetch(s.id)}
+              title={
+                s.id === currentId
+                  ? "Turnuva bu stage'de"
+                  : live.get(s.id)
+                    ? `${live.get(s.id)} maç oynanıyor`
+                    : undefined
+              }
+            >
+              {s.name}
+            </button>
+          ))}
+        </nav>
+      )}
       <SectionHead
         level="page"
         title={detail?.name ?? "Mappool"}
-        below={
-          <>
-            {detail?.best_of && <span className="pool-page-bo">Bo{detail.best_of}</span>}
-            {stages && stages.length > 1 && (
-              <nav className="stage-pills" aria-label="Stage">
-                {stages.map((s) => (
-                  <button
-                    key={s.id}
-                    type="button"
-                    className={s.id === selectedId ? "pill pill-sm pill-current" : "pill pill-sm"}
-                    aria-pressed={s.id === selectedId}
-                    onClick={() => setSearchParams({ stage: s.id })}
-                    onMouseEnter={() => poolCache.prefetch(s.id)}
-                    onFocus={() => poolCache.prefetch(s.id)}
-                    title={
-                      s.id === currentId
-                        ? "Turnuva bu stage'de"
-                        : live.get(s.id)
-                          ? `${live.get(s.id)} maç oynanıyor`
-                          : undefined
-                    }
-                  >
-                    {s.name}
-                  </button>
-                ))}
-              </nav>
-            )}
-          </>
+        underRule={
+          detail?.best_of && (
+            <span className="pool-page-bo">
+              Bo<span className="pool-page-bo-count">{detail.best_of}</span>
+            </span>
+          )
         }
         aside={
           detail?.pack_url && (
@@ -172,7 +174,7 @@ function PublicCategory({ category, detail, expanded, onToggle }: PublicCategory
         aria-controls={bodyId}
         onClick={onToggle}
       >
-        <span className="pill pool-category-pill" style={style}>
+        <span className="pill pill-clear pool-category-pill" style={style}>
           {slots.length > 1 && <span className="num">{slots.length}</span>}
           {category.abbreviation}
         </span>
@@ -195,7 +197,7 @@ function PublicCategory({ category, detail, expanded, onToggle }: PublicCategory
               />
             ) : (
               <div key={slot.id} className="pool-slot-empty" style={style}>
-                <span className="pill pill-sm">{label}</span>
+                <span className="pill pill-sm pill-clear">{label}</span>
                 Daha sonra açıklanacak
               </div>
             );
