@@ -44,7 +44,7 @@ const STAFF: Record<Lang, typeof PLAYER> = {
     ...PLAYER,
     title: "Staff kayıt",
     finish: "Başvurunu yaz",
-    finishAction: "Başvuru sayfasına git",
+    finishAction: "Başvuru sayfası",
     language: "Dil",
   },
   en: {
@@ -56,7 +56,7 @@ const STAFF: Record<Lang, typeof PLAYER> = {
     discordAction: "Link",
     discordRelink: "Link again",
     finish: "Write your application",
-    finishAction: "Go to the application page",
+    finishAction: "Application page",
     cannotPlay: "",
     done: "done",
     language: "Language",

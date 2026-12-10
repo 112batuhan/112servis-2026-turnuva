@@ -180,7 +180,8 @@ html:has(.signup-guide[open]) {
     column-gap: var(--space-3);
   }
 
-  .signup-guide-head .section-head-title {
+  /* past SectionHead's own size for a section title */
+  .signup-guide .signup-guide-head.section-head .section-head-title {
     font-size: clamp(24px, 7vw, 34px);
   }
 
