@@ -110,3 +110,111 @@
     display: none;
   }
 }
+
+/* ---- Başa dön ---- */
+/* The contents' last line, without words: the designers' bold arrow turned upward, centred under
+   the list. "Başa dön" is its name for screen readers and its tooltip. Out of sight (and out of the tab order) until the visitor is
+   well down the page; it then rises in. */
+.rules-top {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: var(--space-5) auto 0;
+  padding: var(--space-2);
+  border: 0;
+  background: none;
+  color: var(--color-frost);
+  cursor: pointer;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity var(--duration-normal) var(--ease-out),
+    transform var(--duration-normal) var(--ease-out),
+    visibility 0s linear var(--duration-normal);
+}
+
+.rules-top.is-shown {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity var(--duration-normal) var(--ease-out),
+    transform var(--duration-normal) var(--ease-out),
+    visibility 0s;
+}
+
+.rules-top-arrow {
+  opacity: 0.78;
+  transition:
+    opacity var(--duration-fast) ease,
+    transform var(--duration-normal) var(--ease-out);
+}
+
+.rules-top-arrow {
+  flex-shrink: 0;
+  transform: rotate(-90deg);
+}
+
+.rules-top:hover .rules-top-arrow {
+  opacity: 1;
+  transform: translateY(-3px) rotate(-90deg);
+}
+
+.rules-top-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.page-header > h1[tabindex="-1"]:focus {
+  outline: none;
+}
+
+/* Without the sticky column (a narrow screen, or rules with no headings) it floats in the corner
+   as a disc: deep navy with a frost ring and the arrow. */
+.rules-top.is-floating {
+  position: fixed;
+  right: var(--space-4);
+  bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
+  z-index: 20;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  margin: 0;
+  padding: 0;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--color-surface) 86%, transparent);
+  backdrop-filter: blur(6px);
+  box-shadow:
+    inset 0 0 0 1.5px var(--color-border-strong),
+    0 8px 20px rgba(0, 0, 0, 0.35);
+}
+
+.rules-top.is-floating .rules-top-arrow {
+  opacity: 1;
+}
+
+/* room under the last lines, so the disc never sits on them at the page's end */
+@media (max-width: 900px) {
+  .rules-layout {
+    padding-bottom: var(--space-7);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rules-top,
+  .rules-top.is-shown,
+  .rules-top:hover .rules-top-arrow {
+    transform: none;
+  }
+
+  .rules-top .rules-top-arrow,
+  .rules-top:hover .rules-top-arrow {
+    transform: rotate(-90deg);
+  }
+}

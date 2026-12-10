@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { errorMessage } from "../../api/client";
 import { fetchRules } from "../../api/rules";
 import type { Rules } from "../../api/types";
 import { BBCode } from "../../components/BBCode";
 import { ErrorAlert } from "../../components/ErrorAlert";
+import { Icon } from "../../components/Icon";
 import { type BBHeading, headingsOf, parseBBCode } from "../../lib/bbcode";
 import { formatDate } from "../../lib/format";
 import { usePageTitle } from "../../lib/usePageTitle";
@@ -23,11 +24,14 @@ export function RulesPage() {
   const nodes = useMemo(() => (rules ? parseBBCode(rules.bbcode) : []), [rules]);
   const headings = useMemo(() => headingsOf(nodes), [nodes]);
   const { current, pin } = useCurrentHeading(headings);
+  const title = useRef<HTMLHeadingElement>(null);
 
   return (
     <div className="page">
       <div className="page-header">
-        <h1>Kurallar</h1>
+        <h1 ref={title} tabIndex={-1}>
+          Kurallar
+        </h1>
         {rules && (
           <div className="page-header-aside rules-updated">
             Son güncelleme: <span className="num">{formatDate(rules.updated_at)}</span>
@@ -56,12 +60,86 @@ export function RulesPage() {
                   </li>
                 ))}
               </ol>
+              <BackToTop title={title} inContents />
             </nav>
           )}
+          {headings.length === 0 && <BackToTop title={title} inContents={false} />}
           <BBCode nodes={nodes} headings={headings} />
         </div>
       )}
     </div>
+  );
+}
+
+/** Where the contents stop being a sticky column (the same width as in RulesPage.css). */
+const NARROW = "(max-width: 900px)";
+
+function useMatchMedia(query: string): boolean {
+  const [matches, setMatches] = useState(() => window.matchMedia(query).matches);
+  useEffect(() => {
+    const list = window.matchMedia(query);
+    const update = () => setMatches(list.matches);
+    update();
+    list.addEventListener("change", update);
+    return () => list.removeEventListener("change", update);
+  }, [query]);
+  return matches;
+}
+
+/** How far down the page the visitor has to be before the way back up shows. */
+const BACK_TO_TOP_AFTER = 600;
+
+/**
+ * "Başa dön": the designers' arrow turned upward, wordless (the words are its accessible name and
+ * tooltip): the last line of the sticky contents on a wide screen, a frost-ringed disc floating in
+ * the corner on a narrow one (see RulesPage.css). It shows once the visitor is well down the page, and takes the
+ * keyboard's focus up with it, to the page's title.
+ */
+function BackToTop({
+  title,
+  inContents,
+}: {
+  title: RefObject<HTMLHeadingElement | null>;
+  /** In the sticky contents, which a narrow screen moves to the top of the page (RulesPage.css). */
+  inContents: boolean;
+}) {
+  const [shown, setShown] = useState(false);
+  const narrow = useMatchMedia(NARROW);
+  const floating = !inContents || narrow;
+
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      setShown(window.scrollY > BACK_TO_TOP_AFTER);
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+    };
+  }, []);
+
+  const toTop = () => {
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: still ? "auto" : "smooth" });
+    title.current?.focus({ preventScroll: true });
+  };
+
+  return (
+    <button
+      type="button"
+      className={`rules-top ${shown ? "is-shown" : ""} ${floating ? "is-floating" : ""}`}
+      onClick={toTop}
+      title="Başa dön"
+    >
+      <Icon name="arrowBold" size={24} className="rules-top-arrow" />
+      <span className="rules-top-label">Başa dön</span>
+    </button>
   );
 }
 
