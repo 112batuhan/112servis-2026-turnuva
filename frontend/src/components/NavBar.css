@@ -58,6 +58,14 @@
   display: none;
 }
 
+/* The tabs gather around the trophy: the left half's end at it, the right half's start from it,
+   and the phases under the left rule with them. `safe` falls back to the start when they overflow,
+   so the first one can still be scrolled to. */
+.topbar-half.is-left > .topbar-links,
+.topbar-half.is-left > .phase-strip {
+  justify-content: safe flex-end;
+}
+
 .topbar-link {
   display: inline-flex;
   flex-shrink: 0;
@@ -78,8 +86,7 @@
 }
 
 .topbar-link.is-active {
-  background: var(--gloss), color-mix(in srgb, var(--color-frost) 42%, var(--color-pill));
-  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
+  background: var(--pill-fade), color-mix(in srgb, var(--color-frost) 42%, var(--color-pill));
 }
 
 /* The trophy over the designs' halo, which hangs from the window's top edge. */
@@ -138,12 +145,12 @@
   height: 32px;
   border: 0;
   border-radius: var(--radius-full);
-  background: var(--gloss), var(--color-danger-fill);
+  background: var(--pill-fade), var(--color-danger-fill);
   color: var(--color-text);
 }
 
 .topbar-account .notif-bell .icon-btn:hover:not(:disabled) {
-  background: var(--gloss), var(--color-danger-fill);
+  background: var(--pill-fade), var(--color-danger-fill);
   filter: brightness(1.12);
   color: var(--color-text);
 }
@@ -254,6 +261,12 @@
       "trophy right"
       "left left";
     row-gap: var(--space-2);
+  }
+
+  /* With the trophy at the top left there is nothing to gather around. */
+  .topbar-half.is-left > .topbar-links,
+  .topbar-half.is-left > .phase-strip {
+    justify-content: flex-start;
   }
 
   .topbar-trophy {
@@ -489,7 +502,7 @@
 /* The current tab: the designs' frosted glass pill. */
 .nav-link.is-active {
   color: var(--color-text);
-  background: var(--gloss), color-mix(in srgb, var(--color-frost) 42%, var(--color-pill));
+  background: var(--pill-fade), color-mix(in srgb, var(--color-frost) 42%, var(--color-pill));
   border-radius: var(--radius-full);
 }
 

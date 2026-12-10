@@ -260,7 +260,7 @@
   inset: 6px 2px;
   z-index: -1;
   border-radius: var(--radius-full);
-  background: var(--gloss), color-mix(in srgb, var(--color-frost) 38%, var(--color-pill));
+  background: var(--pill-fade), color-mix(in srgb, var(--color-frost) 38%, var(--color-pill));
 }
 
 .stats-table tbody tr {

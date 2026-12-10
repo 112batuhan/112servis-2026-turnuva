@@ -2,42 +2,91 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: var(--space-6) clamp(var(--space-6), 7vw, 136px);
+  --month-gap: clamp(var(--space-6), 7vw, 136px);
+  gap: var(--space-6) var(--month-gap);
 }
 
+/* A month is as wide as its card, so the months stay evenly spaced; a wider legend centres past
+   the card on both sides (a flex item wider than its column overflows evenly), at most half a gap
+   each way, so it never reaches the next month. */
 .phase-month {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: var(--space-4);
+  width: 270px;
   margin: 0;
 }
 
-/* The month's card: frost glass with the designers' soft shadow, its name on a navy tab. */
+/* The month's card, as the designs mask it: frost from 85% to 39% opacity over the night, so the
+   backdrop shows through its far side. The fade's direction turns from month to month as theirs
+   does (toward the right, the bottom right, the bottom left). Flat, no sheen and no drop. Its
+   insides are the designs' at their 270px width: a 226px grid of 32px squares. */
 .phase-month-card {
+  --card-fade: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--color-frost) 85%, transparent),
+    color-mix(in srgb, var(--color-frost) 39%, transparent)
+  );
   position: relative;
   width: 270px;
-  padding: 18px 14px 14px;
-  border-radius: 22px;
+  padding: 17px 22px 9px;
+  border-radius: 26px;
+  background: var(--card-fade);
+}
+
+.phase-month:nth-child(3n + 2) .phase-month-card {
+  --card-fade: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--color-frost) 39%, transparent),
+    color-mix(in srgb, var(--color-frost) 85%, transparent)
+  );
+}
+
+.phase-month:nth-child(3n) .phase-month-card {
+  --card-fade: linear-gradient(
+    225deg,
+    color-mix(in srgb, var(--color-frost) 39%, transparent),
+    color-mix(in srgb, var(--color-frost) 85%, transparent)
+  );
+}
+
+/* Everything the calendar draws in the designs' mask, see-through: its --tint at the mask's
+   opacities (--mask-* in tokens.css), strong to weak along --tint-dir, over --tint-ground. Each
+   part below sets only those three. Scoped under the list for the legend so it outranks the
+   global .pill, which loads after this file. */
+.phase-month-name,
+.phase-weekday,
+.phase-band,
+.phase-legend .phase-legend-pill {
   background:
-    linear-gradient(170deg, rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0.05) 60%),
-    color-mix(in srgb, var(--color-frost) 72%, var(--color-surface-raised));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.5),
-    0 12px 28px rgba(0, 0, 0, 0.35);
+    linear-gradient(
+      var(--tint-dir, 90deg),
+      color-mix(in srgb, var(--tint) var(--mask-strong), transparent),
+      color-mix(in srgb, var(--tint) var(--mask-mid), transparent) var(--mask-mid-at),
+      color-mix(in srgb, var(--tint) var(--mask-weak), transparent)
+    ),
+    var(--tint-ground, transparent);
+}
+
+/* The month name and the weekday names: navy pills, the card showing through toward the right. */
+.phase-month-name,
+.phase-weekday {
+  --tint: var(--color-surface-raised);
+  color: var(--color-text);
+  text-align: center;
 }
 
 .phase-month-name {
   position: absolute;
-  top: -12px;
+  top: -11px;
   left: 50%;
   min-width: 110px;
-  padding: 1px 14px;
+  height: 22px;
+  padding: 0 14px;
   border-radius: var(--radius-full);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font-size: var(--text-lg);
-  text-align: center;
+  font-size: 20.7px;
+  line-height: 22px;
   transform: translateX(-50%);
 }
 
@@ -51,93 +100,141 @@
   transform: translateY(-50%) rotate(180deg);
 }
 
-.phase-month-grid {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
 .phase-week {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  border-bottom: 2px solid color-mix(in srgb, var(--color-surface) 35%, transparent);
-  padding-bottom: 2px;
 }
 
-.phase-week:last-child {
-  border-bottom: 0;
-}
-
+/* Each weekday pill spans its whole column, edge to edge with the next, as drawn. */
 .phase-week.is-head {
-  gap: 2px;
-  border: 0;
+  margin-bottom: -2px;
 }
 
 .phase-weekday {
-  padding: 1px 0;
+  height: 13px;
   border-radius: var(--radius-full);
-  background: color-mix(in srgb, var(--color-surface) 80%, transparent);
-  color: var(--color-text);
-  font-size: 11px;
-  text-align: center;
+  font-size: 12.9px;
+  line-height: 13px;
 }
 
-/* A day: the designs' Hecate figure in the card's navy ink, a band of its phase's colour behind. */
+/* The weeks: square cells, the grid lines underneath, then each run's band, then the figures. */
+.phase-weeks {
+  position: relative;
+  isolation: isolate;
+}
+
+.phase-weeks .phase-week {
+  grid-template-rows: 1fr;
+  aspect-ratio: 7 / 1;
+}
+
+.phase-weeks .phase-week > * {
+  grid-row: 1;
+}
+
+/* A run of one phase's days: one band, rounded at both ends, 22 of the row's 32px. Its colour is
+   the phase's own fill under the designs' mask, so the grid lines show through; the fade runs
+   bottom to top, then top to bottom on the next week, as the designs alternate it. */
+.phase-band {
+  --tint: var(--band);
+  --tint-dir: to top;
+  align-self: center;
+  height: 68.4%;
+  border-radius: var(--radius-full);
+}
+
+.phase-week.is-alt .phase-band {
+  --tint-dir: to bottom;
+}
+
+/* A day: the designs' Hecate figure in the card's navy ink, over its band. */
 .phase-day {
+  position: relative;
   display: grid;
   place-items: center;
-  height: 28px;
   color: var(--on-phase);
   font-family: var(--font-display);
   font-size: 23px;
   line-height: 1;
-  border-right: 2px solid color-mix(in srgb, var(--color-surface) 35%, transparent);
 }
 
-.phase-day:last-child {
-  border-right: 0;
-}
-
-.phase-day.has-phase {
-  border-right-color: transparent;
-}
-
-.phase-day.is-run-start {
-  border-top-left-radius: var(--radius-full);
-  border-bottom-left-radius: var(--radius-full);
-}
-
-.phase-day.is-run-end {
-  border-top-right-radius: var(--radius-full);
-  border-bottom-right-radius: var(--radius-full);
-}
-
-.phase-day.is-today {
-  box-shadow: inset 0 0 0 2px var(--color-text);
+/* Today: a white ring the band's height over the day, the band running on unbroken beneath it. */
+.phase-day.is-today::after {
+  content: "";
+  position: absolute;
+  inset: 15.8% 1px;
   border-radius: var(--radius-full);
-  color: var(--color-surface);
+  box-shadow: inset 0 0 0 2px var(--color-text);
+}
+
+/* The designs' grid: 3.75px navy rules at 20%, round-ended, between every column (from the first
+   week's bands to the last's) and between every week (across the whole grid), under the bands. */
+.phase-lines {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  grid-template-rows: repeat(var(--weeks), 1fr);
+  pointer-events: none;
+}
+
+.phase-lines > i {
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--on-phase) 20%, transparent);
+}
+
+.phase-lines > .is-col {
+  grid-row: 1 / -1;
+  justify-self: end;
+  width: 3.75px;
+  margin: 4px 0 6px;
+  translate: 50% 0;
+}
+
+.phase-lines > .is-row {
+  grid-column: 1 / -1;
+  align-self: end;
+  height: 3.75px;
+  margin: 0 -1.9px;
+  translate: 0 50%;
 }
 
 .phase-legend {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 6px;
-  max-width: 420px;
+  flex-shrink: 0;
+  gap: 8px;
+  width: max-content;
+  max-width: min(480px, calc(270px + var(--month-gap)), calc(100vw - 32px));
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.phase-legend-pill {
+/* A stage under its month, as the designs draw it: the stage's colour over the pills' slate
+   ground in the designs' mask, fading into one bottom corner, every stage at the same strength,
+   finished or not. The corner alternates, as in the designs, so it draws its own fade rather than
+   the shared --pill-fade. Their size too: 19px Arial on a 27px pill beside the 270px month card,
+   fixed like the card so the two keep the designs' proportion at any width. */
+.phase-legend .phase-legend-pill {
+  --tint: var(--pill);
+  --tint-dir: 160deg;
+  --tint-ground: var(--color-pill-ground);
+  height: 1.42em;
+  padding: 0 0.55em;
+  color: var(--color-text);
+  font-size: 19px;
   font-weight: 400;
 }
 
-.phase-legend-pill[data-state="done"] {
-  opacity: 0.75;
+.phase-legend .phase-legend-pill:nth-child(even) {
+  --tint-dir: 200deg;
 }
 
 @media (max-width: 560px) {
+  .phase-month,
   .phase-month-card {
     width: min(270px, calc(100vw - 80px));
   }

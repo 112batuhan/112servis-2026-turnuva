@@ -3,7 +3,7 @@
 
    PALETTE: taken from the designers' page designs (design/publicpagedesigns/*.svg, 2026-12-09): a
    winter night over the tournament's lacivert, the designers' light beams and snowfall behind it
-   (components/Backdrop), frost-cyan titles and rules, and glossy pills that carry state. Each colour
+   (components/Backdrop), frost-cyan titles and rules, and flat pills that carry state. Each colour
    is named for the job it does:
    - surfaces/text: the night and its ink; rows and panels are deep navy capsules
    - frost: titles, section rules and their snowflake; never a fill for actions
@@ -119,16 +119,17 @@
   --color-draft-opponent: var(--color-red);
 
   /* the tournament's phases on the landing calendar, in play order (lib/schedule.ts): registration,
-     screening, the qualifier, then each bracket stage */
-  --phase-1: #e7b3f5;
-  --phase-2: #9fe3d9;
-  --phase-3: #b4ecb0;
+     screening, the qualifier, then each bracket stage. The designs' own fills (Ana Sayfa), on the
+     days' bands and on the pills under each month alike; both fade them so the ground shows. */
+  --phase-1: #f3c7ff;
+  --phase-2: #c7fff9;
+  --phase-3: #c7ffce;
   --phase-4: #6fb51f;
-  --phase-5: #1f8fe8;
-  --phase-6: #ead23a;
-  --phase-7: #ff6a1f;
-  --phase-8: #e3133f;
-  --phase-9: #d618f0;
+  --phase-5: #0095ff;
+  --phase-6: #ffdb38;
+  --phase-7: #ff4c00;
+  --phase-8: #ff0037;
+  --phase-9: #ea00ff;
   --phase-10: #8f9ff7;
   --on-phase: #0c1e2b;
 
@@ -139,12 +140,33 @@
   --color-scrim: rgba(6, 14, 22, 0.74);
   --color-scrim-control: rgba(6, 14, 22, 0.74);
 
-  /* a glossy pill's light: a white sheen over its top half */
-  --gloss: linear-gradient(
+  /* The designs' mask, the one fade setting the site follows: what they draw fades from
+     --mask-strong opacity where it starts, through --mask-mid at --mask-mid-at, to --mask-weak at
+     its end. Change it here and every pill, band and tab follows. Two ways to lay it:
+     - see-through (the calendar): the colour itself at those opacities, so whatever is behind
+       shows, e.g. color-mix(in srgb, var(--x) var(--mask-strong), transparent);
+     - --pill-fade (every other pill): a solid colour under the pill ground at the opposite
+       amounts, which darkens it toward the end just as the mask would over that ground, so a pill
+       reads the same over any page. Laid as `background: var(--pill-fade), colour`. */
+  --mask-strong: 90%;
+  --mask-mid: 63%;
+  --mask-mid-at: 71%;
+  --mask-weak: 35%;
+  /* The ground the designs' pills sit on: between the slate night (≈ rgb 44 61 68) and a navy row
+     (≈ rgb 9 33 50). Flat: no sheen, no drop shadow. */
+  --color-pill-ground: #1c2c36;
+  --pill-fade: linear-gradient(
+    100deg,
+    color-mix(in srgb, var(--color-pill-ground) calc(100% - var(--mask-strong)), transparent),
+    color-mix(in srgb, var(--color-pill-ground) calc(100% - var(--mask-mid)), transparent)
+      var(--mask-mid-at),
+    color-mix(in srgb, var(--color-pill-ground) calc(100% - var(--mask-weak)), transparent)
+  );
+  /* The match page's panels (pool, chat, map clock): raised navy fading down into the night. */
+  --panel-fill: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.34),
-    rgba(255, 255, 255, 0.06) 52%,
-    rgba(0, 0, 0, 0.06)
+    color-mix(in srgb, var(--color-surface-raised) 88%, transparent),
+    color-mix(in srgb, var(--color-surface) 70%, transparent)
   );
   /* the glow of lit things: the live dot, the current stage */
   --glow: 0 0 10px rgba(199, 255, 249, 0.5);

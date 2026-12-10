@@ -135,6 +135,9 @@ export function LandingPage() {
       {loaded && (
         <>
           <section className="landing-section" aria-labelledby="landing-upcoming">
+            {upcoming.length > 0 && (
+              <LocalTimeNote subject="saatler" className="landing-time-note" />
+            )}
             <SectionHead
               id="landing-upcoming"
               title="Sıradaki Maçlar"
@@ -154,9 +157,6 @@ export function LandingPage() {
                     ? "Bracket maçları henüz açıklanmadı."
                     : "Planlanmış maç kalmadı."}
                 </p>
-              )}
-              {upcoming.length > 0 && (
-                <LocalTimeNote subject="saatler" className="landing-time-note" />
               )}
             </div>
           </section>

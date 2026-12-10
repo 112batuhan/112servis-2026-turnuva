@@ -1,6 +1,6 @@
 ---
 name: 112servis 2026
-description: 112'nin Son Kış Turnuvası. A winter night lit by the trophy, where every fact is a glossy pill.
+description: 112'nin Son Kış Turnuvası. A winter night lit by the trophy, where every fact is a pill.
 colors:
   bg: "#181f24"
   surface-sunken: "#06131d"
@@ -40,16 +40,17 @@ colors:
   state-due: "#ff7575"
   admin-surface: "#121a33"
   admin-border: "#3b4470"
-  phase-1: "#e7b3f5"
-  phase-2: "#9fe3d9"
-  phase-3: "#b4ecb0"
+  phase-1: "#f3c7ff"
+  phase-2: "#c7fff9"
+  phase-3: "#c7ffce"
   phase-4: "#6fb51f"
-  phase-5: "#1f8fe8"
-  phase-6: "#ead23a"
-  phase-7: "#ff6a1f"
-  phase-8: "#e3133f"
-  phase-9: "#d618f0"
+  phase-5: "#0095ff"
+  phase-6: "#ffdb38"
+  phase-7: "#ff4c00"
+  phase-8: "#ff0037"
+  phase-9: "#ea00ff"
   phase-10: "#8f9ff7"
+  pill-ground: "#1c2c36"
   on-phase: "#0c1e2b"
 typography:
   display:
@@ -193,7 +194,7 @@ components:
 
 **Creative North Star: "The Trophy's Winter Night"**
 
-The tournament is a glassy, frost-cyan control strip laid over a dark snowfall. Behind every page hangs the designers' own night (a navy-black grain, a violet beam from the top left, a teal one from the top right, a mist beam, a navy fall-off and four blurred snowflakes that drift a few pixels over forty seconds), fixed and decorative. The trophy sits at the top centre on its halo; the bar splits around it. Everything in front of the night is either frost ink (titles and their long rules) or a capsule: a glossy pill that carries a fact, or a deep-navy row that carries a match, a map, a lobby or a team.
+The tournament is a glassy, frost-cyan control strip laid over a dark snowfall. Behind every page hangs the designers' own night (a navy-black grain, a violet beam from the top left, a teal one from the top right, a mist beam, a navy fall-off and four blurred snowflakes that drift a few pixels over forty seconds), fixed and decorative. The trophy sits at the top centre on its halo; the bar splits around it. Everything in front of the night is either frost ink (titles and their long rules) or a capsule: a flat pill that carries a fact, or a deep-navy row that carries a match, a map, a lobby or a team.
 
 State is colour on a pill, never a grey label row. Green is what is happening now, grey is what isn't, blue is the one primary action, magenta leads into osu!, red is live, decline and news. Sections open the same way everywhere: an italic Hecate title in frost, a dot, a long rounded frost rule, a dot and a snowflake. The public pages follow the designers' page mockups; the admin and referee pages keep their own dense layouts but wear the same skin through the shared tokens, so a staff page is a panel on the same night rather than a separate product. The overlay pages (pages/overlay) are a separate broadcast world and outside this system.
 
@@ -202,7 +203,7 @@ The site is Turkish. The wordmark, "KAYIT OL" and "Staff Kayıt" lettering are p
 **Key Characteristics:**
 - A fixed winter-night backdrop built from the designers' layers at their 1920×1440 coordinates.
 - Frost-cyan italic Hecate titles on long round-ended rules that end in a snowflake.
-- Glossy rounded pills for every state, code, id, tab and action.
+- Flat rounded pills, fading toward their right end, for every state, code, id, tab and action.
 - Deep-navy capsule rows with the designers' soft glow shadows, columns aligned row to row.
 - Bold Arial for everything that is not a title; Arial Narrow tabular figures for numbers.
 
@@ -223,7 +224,7 @@ A night palette: navy grounds, one frost ink for structure, and saturated pill c
 
 ### Tertiary
 - **Mint Side** (team-blue) and **Lilac Side** (team-red): the two sides of every head-to-head on the public site, team 1 green and team 2 purple. The token names keep osu!'s sides; the referee page re-binds them to **osu! Blue** (osu-blue) and **osu! Red** (osu-red) through `.osu-team-colors`, so a referee never has to translate.
-- **Phase Ten** (phase-1 to phase-10): the tournament's phases in play order on the landing calendar (registration, screening, qualifier, then each bracket stage), set under navy **On-Phase** ink.
+- **Phase Ten** (phase-1 to phase-10): the tournament's phases in play order on the landing calendar (registration, screening, qualifier, then each bracket stage), set under navy **On-Phase** ink: the designs' own fills (#f3c7ff, #c7fff9, #c7ffce, #6fb51f, #0095ff, #ffdb38, #ff4c00, #ff0037, #ea00ff, #8f9ff7), the same on the days' bands and on the pills under each month; both fade them so the ground shows through.
 
 ### Neutral
 - **Lacivert Night** (bg): the ground under the backdrop, the grain's mean.
@@ -278,23 +279,26 @@ Capsule lists are size containers: a match row rearranges by its own width (staf
 
 ## Elevation & Depth
 
-Depth is atmospheric, not structural. The backdrop gives the scene its depth; in front of it, capsules float on the designers' soft, wide, dark glows (raster glow images under rows and covers, or long low-opacity blurs) and pills carry a gloss: a white sheen over their top half with a faint dark inner edge. There are no hard edges of shadow and no layered card stacks.
+Depth is atmospheric, not structural. The backdrop gives the scene its depth; in front of it, capsules float on the designers' soft, wide, dark glows (raster glow images under rows and covers, or long low-opacity blurs) and pills stay flat: no sheen and no drop shadow, only the designs' fade of their colour toward the right end. There are no hard edges of shadow and no layered card stacks.
 
 ### Shadow Vocabulary
-- **Pill gloss** (`background: var(--gloss), var(--pill)` with `box-shadow: inset 0 -1px 0 rgba(0,0,0,0.18), 0 2px 6px rgba(0,0,0,0.28)`): every pill, the active top-bar link, the red bell.
+- **The mask** (`--mask-strong` 90%, `--mask-mid` 63% at `--mask-mid-at` 71%, `--mask-weak` 35%, in tokens.css): the designs' one fade, from where a thing starts to where it ends. It is the single setting every fade below follows; change it there, never per component.
+- **Pill fade** (`background: var(--pill-fade), var(--pill)`, no box-shadow): the mask laid as darkening, the pill ground (`--color-pill-ground` #1c2c36, the slate between the designs' night and their navy rows) at the mask's opposite amounts (0.1 → 0.37 at 71% → 0.65, at 100deg) over a solid colour, so a pill reads the same over any ground. Every pill, the active top-bar link, the red bell, the code pills.
+- **See-through mask** (the calendar): the colour itself at the mask's opacities, so the card or the grid lines show through: the month and weekday tabs, the day bands, and the stage pills under each month (over the pill ground, alternating corners). One rule in PhaseCalendar.css; each part sets only `--tint`, `--tint-dir` and `--tint-ground`.
+- **Panel fill** (`--panel-fill`): raised navy at 88% fading down to the capsule navy at 70%, the match page's pool, chat and map clock panels.
 - **Capsule glow** (assets/glow/row.png and cover.png under the element, about 85% opacity): match rows and map covers.
-- **Capsule lift** (`box-shadow: 0 8px 20px rgba(0,0,0,0.3)` to `0 12px 28px rgba(0,0,0,0.35)`): map titles, lobby bodies, calendar month cards.
+- **Capsule lift** (`box-shadow: 0 8px 20px rgba(0,0,0,0.3)` to `0 12px 28px rgba(0,0,0,0.35)`): map titles, lobby bodies.
 - **Card** (`box-shadow: 0 12px 32px rgba(0,0,0,0.35)`): centred single cards.
 - **Popover** (`box-shadow: 0 12px 32px rgba(0,0,0,0.55)`): menus and popovers.
 - **Live glow** (`box-shadow: 0 0 8px rgba(255,0,55,0.75)`): the breathing live dot.
 - **Frost glow** (`box-shadow: 0 0 10px rgba(199,255,249,0.5)`): lit things such as the current stage.
 
 ### Named Rules
-**The Glass Not Paper Rule.** Raised things are glossy glass or navy capsules floating on soft glows. Depth never comes from offset, hard-edged shadows.
+**The Glass Not Paper Rule.** Raised things are frost glass, flat fading pills or navy capsules floating on soft glows. Depth never comes from offset, hard-edged shadows.
 
 ## Shapes
 
-Round everywhere a thing is a fact: pills, rows, map covers and avatars are full capsules (999px), avatar and cover frames included. Panels and big columns take a generous 28px radius, calendar month cards 22px, classic buttons and inputs a modest 8px (6px and 12px for small and medium cards). Rules are round-ended: the section rule is 3.75px frost with a 2px-radius dot at each end, ending in the snowflake ornament (assets/ornament.svg, 46px, 34px on phones); the sub-section rule is half as thick with the ornament leading. The designers' sparkle (assets/sparkle.svg) leads list items and the current section in the rules' contents. A capsule that continues from a pill (a map's title running out from under its cover, a lobby's body from its letter) is rounded only at its far end.
+Round everywhere a thing is a fact: pills, rows, map covers and avatars are full capsules (999px), avatar and cover frames included. Panels and big columns take a generous 28px radius, calendar month cards 26px, classic buttons and inputs a modest 8px (6px and 12px for small and medium cards). Rules are round-ended: the section rule is 3.75px frost with a 2px-radius dot at each end, ending in the snowflake ornament (assets/ornament.svg, 46px, 34px on phones); the sub-section rule is half as thick with the ornament leading. The designers' sparkle (assets/sparkle.svg) leads list items and the current section in the rules' contents. A capsule that continues from a pill (a map's title running out from under its cover, a lobby's body from its letter) is rounded only at its far end.
 
 ## Components
 
@@ -307,7 +311,7 @@ Round everywhere a thing is a fact: pills, rows, map covers and avatars are full
 - **Public-page actions are pills:** on the public pages the call to action is a pill (login, "Davet et", MP), not a rectangle button.
 
 ### Pills (signature)
-The glossy capsule that carries state everywhere: 24px tall (20px small, 32px large), bold 14px white text with a faint shadow, gloss over the role colour, brightening 12% on hover and pressing down 1px. Variants: current (green), primary (blue), osu (magenta), danger (red), navy (raised navy with a hairline, no text shadow), frost (frost with navy ink) and glass (frost mixed into grey, for the active link and selected tab). Match codes are pills in the figure face: winners green, losers red.
+The flat capsule that carries state everywhere: 24px tall (20px small, 32px large), bold 14px white text with no shadow, the role colour fading toward its right end, no drop shadow, brightening 12% on hover and pressing down 1px. Variants: current (green), primary (blue), osu (magenta), danger (red), navy (raised navy with a hairline), frost (frost with navy ink) and glass (frost mixed into grey, for the active link and selected tab). Match codes are pills in the figure face: winners green, losers red.
 
 ### Section Head (signature)
 The italic frost title, a lead slot for counts and switches, the dot-rule-dot frost rule and the snowflake ornament, with a "below" row for stage pills. `.page-header` is the same title rule for pages that need nothing more. Narrow screens drop the lead under the title and keep the rule.
@@ -325,7 +329,7 @@ The banner in a rounded frame on a fixed 390×150 frame scaled by `--plate` (1 i
 The lobby's letter on a large pill (green upcoming, grey done, red live) with the day on a navy tab above and the time below, joined to a navy body that lists the teams on a two-row grid ruled by frost hairlines.
 
 ### Phase Calendar
-Three month cards of frost glass (22px radius, inner highlight, soft drop), each month name on a navy tab over the top edge and the year vertical at the side; Hecate day figures in navy ink on bands of their phase's colour, rounded at each run's ends; today ringed in white. A legend of phase pills follows each month.
+Three month cards as the designs mask them: frost fading from 85% to 39% opacity, so the night shows through the far side, the fade turning from month to month (toward the right, the bottom right, the bottom left); flat, 26px radius, no sheen and no drop. The month name sits on a navy (raised navy) tab over the top edge and the weekday names on navy pills spanning their whole columns, both with the pill mask (0.9 → 0.63 at 71% → 0.35, left to right); the year runs vertical at the side. Inside, the designs' 226px grid of square cells: 3.75px round-ended navy rules at 20% between every column and every week, under each run of a phase's days, which is one band (22 of the row's 32px, rounded at both ends) in the phase's fill fading 0.9 → 0.35 vertically, bottom-up then top-down on alternate weeks, so the rules show through. Hecate day figures in navy ink sit over the bands; today is a white ring over its day, the band running on unbroken beneath it. A legend of phase pills follows each month: each stage in the same fill over the pill ground, fading from 0.9 to 0.35 into one bottom corner (alternating corners, as in the designs' masks), flat like every pill, in regular white Arial at the designs' size beside the month card (19px, fixed like the 270px card, on a 1.42em pill with 0.55em sides, 8px apart); finished or not, every stage at the same strength. Each month is as wide as its card; a wider legend centres past it, at most half a gap each way.
 
 ### Cards / Containers
 - **Panel:** deep navy at 88% over the night, 1px frost hairline, 28px radius, 24px padding. On phones an admin page's panel opens up into the page gutter.
@@ -345,7 +349,7 @@ Three month cards of frost glass (22px radius, inner highlight, soft drop), each
 ### Do:
 - **Do** take every colour, size and timing from `styles/tokens.css` by its role name; restyling happens there.
 - **Do** open every page and section with the italic frost title, the round-ended 3.75px frost rule and the snowflake (`.page-header` or `<SectionHead>`).
-- **Do** carry state on a glossy pill whose `--pill` is a role token: green now, grey inactive, blue primary, magenta osu!, red live or decline.
+- **Do** carry state on a flat pill whose `--pill` is a role token: green now, grey inactive, blue primary, magenta osu!, red live or decline.
 - **Do** show matches as match capsules, codes as code pills (winners green, losers red) and room ids as magenta pills.
 - **Do** frame avatars and covers in pill shapes, and set names in the bold name face.
 - **Do** write head-to-head colours against the team-blue and team-red tokens so the referee page's osu! colours apply.
@@ -357,6 +361,6 @@ Three month cards of frost glass (22px radius, inner highlight, soft drop), each
 - **Don't** use frost as the fill of an action button.
 - **Don't** set anything but titles in Hecate italic, or titles in anything else.
 - **Don't** add small uppercase tracked labels (eyebrows or kickers) above titles; the section head is the only lead-in.
-- **Don't** use hard, offset, solid shadows; depth is gloss and soft glow.
+- **Don't** use hard, offset, solid shadows; depth is the backdrop and soft glow; pills stay flat.
 - **Don't** use the referee page's osu! blue and red for teams on the public site, or the public mint and lilac on the referee page.
 - **Don't** apply this system to the broadcast overlay pages; they are their own world.

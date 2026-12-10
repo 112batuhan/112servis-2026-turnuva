@@ -248,7 +248,7 @@
   background: none;
 }
 
-/* The designs' glossy pill: a rounded capsule of colour with a sheen over its top half. It carries
+/* The designs' pill: a flat capsule of colour fading toward its right end (--pill-fade). It carries
    state everywhere on the public pages: a stage, a tab, a match code, a room's id. The colour comes
    from --pill (a role token) and the text is white unless the variant says otherwise. */
 .pill {
@@ -263,10 +263,7 @@
   border-radius: var(--radius-full);
   /* --pill and --pill-ink are left unset here, so whichever rule sets them wins, whatever order the
      stylesheets load in */
-  background: var(--gloss), var(--pill, var(--color-pill));
-  box-shadow:
-    inset 0 -1px 0 rgba(0, 0, 0, 0.18),
-    0 2px 6px rgba(0, 0, 0, 0.28);
+  background: var(--pill-fade), var(--pill, var(--color-pill));
   color: var(--pill-ink, var(--color-on-pill));
   font-family: var(--font-sans);
   font-size: var(--text-md);
@@ -274,7 +271,6 @@
   line-height: 1;
   white-space: nowrap;
   text-decoration: none;
-  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
   transition:
     filter var(--duration-fast) ease,
     transform var(--duration-fast) var(--ease-out);
@@ -317,7 +313,6 @@ button.pill:active:not(:disabled) {
 .pill-navy {
   --pill: var(--color-surface-raised);
   box-shadow: inset 0 0 0 1px var(--color-border);
-  text-shadow: none;
 }
 
 .pill-danger {
@@ -327,7 +322,6 @@ button.pill:active:not(:disabled) {
 .pill-frost {
   --pill: var(--color-frost);
   --pill-ink: var(--color-surface);
-  text-shadow: none;
 }
 
 /* The top bar's active link and the selected tab: a frosted pill, the designs' green-grey glass. */

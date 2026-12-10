@@ -472,46 +472,46 @@
       "phase-1": {
         "role": "tertiary",
         "displayName": "Phase 1",
-        "canonical": "oklch(83.5% 0.106 319.0)",
+        "canonical": "oklch(88.5% 0.089 318.9)",
         "tonalRamp": [
-          "oklch(15% 0.106 319.0)",
-          "oklch(26% 0.106 319.0)",
-          "oklch(37% 0.106 319.0)",
-          "oklch(48% 0.106 319.0)",
-          "oklch(59% 0.106 319.0)",
-          "oklch(70% 0.106 319.0)",
-          "oklch(82% 0.106 319.0)",
-          "oklch(95% 0.106 319.0)"
+          "oklch(15% 0.089 318.9)",
+          "oklch(26% 0.089 318.9)",
+          "oklch(37% 0.089 318.9)",
+          "oklch(48% 0.089 318.9)",
+          "oklch(59% 0.089 318.9)",
+          "oklch(70% 0.089 318.9)",
+          "oklch(82% 0.089 318.9)",
+          "oklch(95% 0.089 318.9)"
         ]
       },
       "phase-2": {
         "role": "tertiary",
         "displayName": "Phase 2",
-        "canonical": "oklch(86.8% 0.070 184.6)",
+        "canonical": "oklch(96.0% 0.057 188.1)",
         "tonalRamp": [
-          "oklch(15% 0.070 184.6)",
-          "oklch(26% 0.070 184.6)",
-          "oklch(37% 0.070 184.6)",
-          "oklch(48% 0.070 184.6)",
-          "oklch(59% 0.070 184.6)",
-          "oklch(70% 0.070 184.6)",
-          "oklch(82% 0.070 184.6)",
-          "oklch(95% 0.070 184.6)"
+          "oklch(15% 0.057 188.1)",
+          "oklch(26% 0.057 188.1)",
+          "oklch(37% 0.057 188.1)",
+          "oklch(48% 0.057 188.1)",
+          "oklch(59% 0.057 188.1)",
+          "oklch(70% 0.057 188.1)",
+          "oklch(82% 0.057 188.1)",
+          "oklch(95% 0.057 188.1)"
         ]
       },
       "phase-3": {
         "role": "tertiary",
         "displayName": "Phase 3",
-        "canonical": "oklch(88.9% 0.099 143.0)",
+        "canonical": "oklch(94.9% 0.087 148.2)",
         "tonalRamp": [
-          "oklch(15% 0.099 143.0)",
-          "oklch(26% 0.099 143.0)",
-          "oklch(37% 0.099 143.0)",
-          "oklch(48% 0.099 143.0)",
-          "oklch(59% 0.099 143.0)",
-          "oklch(70% 0.099 143.0)",
-          "oklch(82% 0.099 143.0)",
-          "oklch(95% 0.099 143.0)"
+          "oklch(15% 0.087 148.2)",
+          "oklch(26% 0.087 148.2)",
+          "oklch(37% 0.087 148.2)",
+          "oklch(48% 0.087 148.2)",
+          "oklch(59% 0.087 148.2)",
+          "oklch(70% 0.087 148.2)",
+          "oklch(82% 0.087 148.2)",
+          "oklch(95% 0.087 148.2)"
         ]
       },
       "phase-4": {
@@ -532,76 +532,76 @@
       "phase-5": {
         "role": "tertiary",
         "displayName": "Phase 5",
-        "canonical": "oklch(63.6% 0.163 248.8)",
+        "canonical": "oklch(66.0% 0.188 250.2)",
         "tonalRamp": [
-          "oklch(15% 0.163 248.8)",
-          "oklch(26% 0.163 248.8)",
-          "oklch(37% 0.163 248.8)",
-          "oklch(48% 0.163 248.8)",
-          "oklch(59% 0.163 248.8)",
-          "oklch(70% 0.163 248.8)",
-          "oklch(82% 0.163 248.8)",
-          "oklch(95% 0.163 248.8)"
+          "oklch(15% 0.188 250.2)",
+          "oklch(26% 0.188 250.2)",
+          "oklch(37% 0.188 250.2)",
+          "oklch(48% 0.188 250.2)",
+          "oklch(59% 0.188 250.2)",
+          "oklch(70% 0.188 250.2)",
+          "oklch(82% 0.188 250.2)",
+          "oklch(95% 0.188 250.2)"
         ]
       },
       "phase-6": {
         "role": "tertiary",
         "displayName": "Phase 6",
-        "canonical": "oklch(85.9% 0.162 99.8)",
+        "canonical": "oklch(89.6% 0.170 95.7)",
         "tonalRamp": [
-          "oklch(15% 0.162 99.8)",
-          "oklch(26% 0.162 99.8)",
-          "oklch(37% 0.162 99.8)",
-          "oklch(48% 0.162 99.8)",
-          "oklch(59% 0.162 99.8)",
-          "oklch(70% 0.162 99.8)",
-          "oklch(82% 0.162 99.8)",
-          "oklch(95% 0.162 99.8)"
+          "oklch(15% 0.170 95.7)",
+          "oklch(26% 0.170 95.7)",
+          "oklch(37% 0.170 95.7)",
+          "oklch(48% 0.170 95.7)",
+          "oklch(59% 0.170 95.7)",
+          "oklch(70% 0.170 95.7)",
+          "oklch(82% 0.170 95.7)",
+          "oklch(95% 0.170 95.7)"
         ]
       },
       "phase-7": {
         "role": "tertiary",
         "displayName": "Phase 7",
-        "canonical": "oklch(70.2% 0.198 42.5)",
+        "canonical": "oklch(66.7% 0.224 36.8)",
         "tonalRamp": [
-          "oklch(15% 0.198 42.5)",
-          "oklch(26% 0.198 42.5)",
-          "oklch(37% 0.198 42.5)",
-          "oklch(48% 0.198 42.5)",
-          "oklch(59% 0.198 42.5)",
-          "oklch(70% 0.198 42.5)",
-          "oklch(82% 0.198 42.5)",
-          "oklch(95% 0.198 42.5)"
+          "oklch(15% 0.224 36.8)",
+          "oklch(26% 0.224 36.8)",
+          "oklch(37% 0.224 36.8)",
+          "oklch(48% 0.224 36.8)",
+          "oklch(59% 0.224 36.8)",
+          "oklch(70% 0.224 36.8)",
+          "oklch(82% 0.224 36.8)",
+          "oklch(95% 0.224 36.8)"
         ]
       },
       "phase-8": {
         "role": "tertiary",
         "displayName": "Phase 8",
-        "canonical": "oklch(58.4% 0.228 19.7)",
+        "canonical": "oklch(63.1% 0.255 22.8)",
         "tonalRamp": [
-          "oklch(15% 0.228 19.7)",
-          "oklch(26% 0.228 19.7)",
-          "oklch(37% 0.228 19.7)",
-          "oklch(48% 0.228 19.7)",
-          "oklch(59% 0.228 19.7)",
-          "oklch(70% 0.228 19.7)",
-          "oklch(82% 0.228 19.7)",
-          "oklch(95% 0.228 19.7)"
+          "oklch(15% 0.255 22.8)",
+          "oklch(26% 0.255 22.8)",
+          "oklch(37% 0.255 22.8)",
+          "oklch(48% 0.255 22.8)",
+          "oklch(59% 0.255 22.8)",
+          "oklch(70% 0.255 22.8)",
+          "oklch(82% 0.255 22.8)",
+          "oklch(95% 0.255 22.8)"
         ]
       },
       "phase-9": {
         "role": "tertiary",
         "displayName": "Phase 9",
-        "canonical": "oklch(63.6% 0.293 322.0)",
+        "canonical": "oklch(67.0% 0.316 323.7)",
         "tonalRamp": [
-          "oklch(15% 0.293 322.0)",
-          "oklch(26% 0.293 322.0)",
-          "oklch(37% 0.293 322.0)",
-          "oklch(48% 0.293 322.0)",
-          "oklch(59% 0.293 322.0)",
-          "oklch(70% 0.293 322.0)",
-          "oklch(82% 0.293 322.0)",
-          "oklch(95% 0.293 322.0)"
+          "oklch(15% 0.316 323.7)",
+          "oklch(26% 0.316 323.7)",
+          "oklch(37% 0.316 323.7)",
+          "oklch(48% 0.316 323.7)",
+          "oklch(59% 0.316 323.7)",
+          "oklch(70% 0.316 323.7)",
+          "oklch(82% 0.316 323.7)",
+          "oklch(95% 0.316 323.7)"
         ]
       },
       "phase-10": {
@@ -702,9 +702,9 @@
     },
     "shadows": [
       {
-        "name": "pill-gloss",
-        "value": "inset 0 -1px 0 rgba(0,0,0,0.18), 0 2px 6px rgba(0,0,0,0.28) over background linear-gradient(180deg, rgba(255,255,255,0.34), rgba(255,255,255,0.06) 52%, rgba(0,0,0,0.06))",
-        "purpose": "Every pill, the active top-bar link, the red bell."
+        "name": "pill-fade",
+        "value": "no shadow; background linear-gradient(100deg, rgba(28,44,54,0.1), rgba(28,44,54,0.37) 71%, rgba(28,44,54,0.65)) over the pill's colour",
+        "purpose": "Every pill, the active top-bar link, the red bell: the designs' 0.9 → 0.35 opacity mask over the slate pill ground (#1c2c36), flat."
       },
       {
         "name": "capsule-glow",
@@ -798,12 +798,12 @@
   },
   "components": [
     {
-      "name": "Glossy Pill",
+      "name": "Pill",
       "kind": "chip",
       "refersTo": "pill",
       "description": "The capsule that carries every state, code, id and public action; its colour is a role.",
-      "html": "<div style=\"display:flex;gap:8px;flex-wrap:wrap;padding:16px;background:#081b2b\"><a class=\"ds-pill\" style=\"--pill:#6fb51f\" href=\"#\">Quarterfinals</a><a class=\"ds-pill\" href=\"#\">Semifinals</a><a class=\"ds-pill\" style=\"--pill:#0095ff\" href=\"#\">MP</a><a class=\"ds-pill\" style=\"--pill:#ea00ff\" href=\"#\">112234028</a><a class=\"ds-pill\" style=\"--pill:#ff0037\" href=\"#\">Reddet</a><span class=\"ds-pill\" style=\"--pill:#c7fff9;--pill-ink:#081b2b;text-shadow:none\">Bo9</span></div>",
-      "css": ".ds-pill { display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 24px; padding: 0 10px; border: 0; border-radius: 999px; background: var(--gloss, linear-gradient(180deg, rgba(255,255,255,0.34), rgba(255,255,255,0.06) 52%, rgba(0,0,0,0.06))), var(--pill, var(--color-pill, #858d90)); box-shadow: inset 0 -1px 0 rgba(0,0,0,0.18), 0 2px 6px rgba(0,0,0,0.28); color: var(--pill-ink, #fff); font-family: var(--font-sans, Arial, sans-serif); font-size: 14px; font-weight: 700; line-height: 1; white-space: nowrap; text-decoration: none; text-shadow: 0 1px 1px rgba(0,0,0,0.25); cursor: pointer; transition: filter 150ms ease, transform 150ms cubic-bezier(0.2,0.8,0.2,1); } .ds-pill:hover { filter: brightness(1.12); } .ds-pill:active { transform: translateY(1px); } .ds-pill:focus-visible { outline: 2px solid #c7fff9; outline-offset: 2px; } "
+      "html": "<div style=\"display:flex;gap:8px;flex-wrap:wrap;padding:16px;background:#081b2b\"><a class=\"ds-pill\" style=\"--pill:#6fb51f\" href=\"#\">Quarterfinals</a><a class=\"ds-pill\" href=\"#\">Semifinals</a><a class=\"ds-pill\" style=\"--pill:#0095ff\" href=\"#\">MP</a><a class=\"ds-pill\" style=\"--pill:#ea00ff\" href=\"#\">112234028</a><a class=\"ds-pill\" style=\"--pill:#ff0037\" href=\"#\">Reddet</a><span class=\"ds-pill\" style=\"--pill:#c7fff9;--pill-ink:#081b2b\">Bo9</span></div>",
+      "css": ".ds-pill { display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 24px; padding: 0 10px; border: 0; border-radius: 999px; background: var(--pill-fade, linear-gradient(100deg, rgba(28,44,54,0.1), rgba(28,44,54,0.37) 71%, rgba(28,44,54,0.65))), var(--pill, var(--color-pill, #858d90)); color: var(--pill-ink, #fff); font-family: var(--font-sans, Arial, sans-serif); font-size: 14px; font-weight: 700; line-height: 1; white-space: nowrap; text-decoration: none; cursor: pointer; transition: filter 150ms ease, transform 150ms cubic-bezier(0.2,0.8,0.2,1); } .ds-pill:hover { filter: brightness(1.12); } .ds-pill:active { transform: translateY(1px); } .ds-pill:focus-visible { outline: 2px solid #c7fff9; outline-offset: 2px; } "
     },
     {
       "name": "Match Code Pill",
@@ -811,7 +811,7 @@
       "refersTo": "pill-code-winners",
       "description": "A match's code in the figure face: winners green, losers red.",
       "html": "<div style=\"display:flex;gap:8px;padding:16px;background:#081b2b\"><span class=\"ds-pill ds-code\">W28</span><span class=\"ds-pill ds-code ds-losers\">L7</span></div>",
-      "css": ".ds-pill { display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 24px; padding: 0 10px; border: 0; border-radius: 999px; background: var(--gloss, linear-gradient(180deg, rgba(255,255,255,0.34), rgba(255,255,255,0.06) 52%, rgba(0,0,0,0.06))), var(--pill, var(--color-pill, #858d90)); box-shadow: inset 0 -1px 0 rgba(0,0,0,0.18), 0 2px 6px rgba(0,0,0,0.28); color: var(--pill-ink, #fff); font-family: var(--font-sans, Arial, sans-serif); font-size: 14px; font-weight: 700; line-height: 1; white-space: nowrap; text-decoration: none; text-shadow: 0 1px 1px rgba(0,0,0,0.25); cursor: pointer; transition: filter 150ms ease, transform 150ms cubic-bezier(0.2,0.8,0.2,1); } .ds-pill:hover { filter: brightness(1.12); } .ds-pill:active { transform: translateY(1px); } .ds-pill:focus-visible { outline: 2px solid #c7fff9; outline-offset: 2px; } .ds-code { --pill: #6fb51f; min-width: 2.6em; font-family: var(--font-figure, 'Arial Narrow', Arial, sans-serif); font-variant-numeric: tabular-nums; } .ds-losers { --pill: #e0244b; }"
+      "css": ".ds-pill { display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 24px; padding: 0 10px; border: 0; border-radius: 999px; background: var(--pill-fade, linear-gradient(100deg, rgba(28,44,54,0.1), rgba(28,44,54,0.37) 71%, rgba(28,44,54,0.65))), var(--pill, var(--color-pill, #858d90)); color: var(--pill-ink, #fff); font-family: var(--font-sans, Arial, sans-serif); font-size: 14px; font-weight: 700; line-height: 1; white-space: nowrap; text-decoration: none; cursor: pointer; transition: filter 150ms ease, transform 150ms cubic-bezier(0.2,0.8,0.2,1); } .ds-pill:hover { filter: brightness(1.12); } .ds-pill:active { transform: translateY(1px); } .ds-pill:focus-visible { outline: 2px solid #c7fff9; outline-offset: 2px; } .ds-code { --pill: #6fb51f; min-width: 2.6em; font-family: var(--font-figure, 'Arial Narrow', Arial, sans-serif); font-variant-numeric: tabular-nums; } .ds-losers { --pill: #e0244b; }"
     },
     {
       "name": "Primary Button",
@@ -851,7 +851,7 @@
       "refersTo": "fixture-row",
       "description": "The deep-navy row that names a match: code, time, teams around the score, stage, MP, room id, live dot.",
       "html": "<div style=\"padding:16px;background:#181f24\"><div class=\"ds-fixture\"><span class=\"ds-pill ds-code\">W28</span><span class=\"ds-when\">9 Ara 19:00</span><span class=\"ds-versus\"><span class=\"ds-t1\">Hamur Tatlıları</span><b class=\"ds-score\">1 <span class=\"ds-vs\">×</span> 1</b><span class=\"ds-t2\">Sarma Dolma</span></span><span class=\"ds-stage\">Quarterfinals</span><span class=\"ds-pill\" style=\"--pill:#0095ff\">MP</span><span class=\"ds-pill\" style=\"--pill:#ea00ff\">112234028</span><span class=\"ds-pill\" style=\"--pill:#ff0037;padding:0 8px\"><span class=\"ds-dot\"></span></span></div></div>",
-      "css": ".ds-pill { display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 24px; padding: 0 10px; border: 0; border-radius: 999px; background: var(--gloss, linear-gradient(180deg, rgba(255,255,255,0.34), rgba(255,255,255,0.06) 52%, rgba(0,0,0,0.06))), var(--pill, var(--color-pill, #858d90)); box-shadow: inset 0 -1px 0 rgba(0,0,0,0.18), 0 2px 6px rgba(0,0,0,0.28); color: var(--pill-ink, #fff); font-family: var(--font-sans, Arial, sans-serif); font-size: 14px; font-weight: 700; line-height: 1; white-space: nowrap; text-decoration: none; text-shadow: 0 1px 1px rgba(0,0,0,0.25); cursor: pointer; transition: filter 150ms ease, transform 150ms cubic-bezier(0.2,0.8,0.2,1); } .ds-pill:hover { filter: brightness(1.12); } .ds-pill:active { transform: translateY(1px); } .ds-pill:focus-visible { outline: 2px solid #c7fff9; outline-offset: 2px; } .ds-code { --pill: #6fb51f; min-width: 2.6em; font-family: var(--font-figure, 'Arial Narrow', Arial, sans-serif); } .ds-fixture { display: flex; align-items: center; gap: 16px; min-height: 34px; padding: 4px 6px 4px 4px; border-radius: 999px; background: linear-gradient(90deg, #081b2b 0%, rgba(8,27,43,0.92) 70%, rgba(8,27,43,0.35) 100%); box-shadow: 0 10px 24px rgba(0,0,0,0.35); color: #fff; font-family: var(--font-sans, Arial, sans-serif); font-size: 14px; } .ds-fixture:hover { box-shadow: 0 0 0 2px #c7fff9; } .ds-when { white-space: nowrap; } .ds-versus { flex: 1; display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: center; } .ds-t1 { color: #c7ffce; text-align: right; font-weight: 700; font-size: 15.5px; } .ds-t2 { color: #f3c7ff; font-weight: 700; font-size: 15.5px; } .ds-score { font-family: var(--font-figure, 'Arial Narrow', Arial, sans-serif); font-variant-numeric: tabular-nums; } .ds-vs { color: #ff0037; } .ds-stage { font-weight: 700; white-space: nowrap; } .ds-dot { width: 9px; height: 9px; border-radius: 50%; background: #fff; box-shadow: 0 0 8px rgba(255,0,55,0.75); animation: ds-breathe 1.8s ease-in-out infinite; } @keyframes ds-breathe { 50% { opacity: 0.55; } }"
+      "css": ".ds-pill { display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 24px; padding: 0 10px; border: 0; border-radius: 999px; background: var(--pill-fade, linear-gradient(100deg, rgba(28,44,54,0.1), rgba(28,44,54,0.37) 71%, rgba(28,44,54,0.65))), var(--pill, var(--color-pill, #858d90)); color: var(--pill-ink, #fff); font-family: var(--font-sans, Arial, sans-serif); font-size: 14px; font-weight: 700; line-height: 1; white-space: nowrap; text-decoration: none; cursor: pointer; transition: filter 150ms ease, transform 150ms cubic-bezier(0.2,0.8,0.2,1); } .ds-pill:hover { filter: brightness(1.12); } .ds-pill:active { transform: translateY(1px); } .ds-pill:focus-visible { outline: 2px solid #c7fff9; outline-offset: 2px; } .ds-code { --pill: #6fb51f; min-width: 2.6em; font-family: var(--font-figure, 'Arial Narrow', Arial, sans-serif); } .ds-fixture { display: flex; align-items: center; gap: 16px; min-height: 34px; padding: 4px 6px 4px 4px; border-radius: 999px; background: linear-gradient(90deg, #081b2b 0%, rgba(8,27,43,0.92) 70%, rgba(8,27,43,0.35) 100%); box-shadow: 0 10px 24px rgba(0,0,0,0.35); color: #fff; font-family: var(--font-sans, Arial, sans-serif); font-size: 14px; } .ds-fixture:hover { box-shadow: 0 0 0 2px #c7fff9; } .ds-when { white-space: nowrap; } .ds-versus { flex: 1; display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: center; } .ds-t1 { color: #c7ffce; text-align: right; font-weight: 700; font-size: 15.5px; } .ds-t2 { color: #f3c7ff; font-weight: 700; font-size: 15.5px; } .ds-score { font-family: var(--font-figure, 'Arial Narrow', Arial, sans-serif); font-variant-numeric: tabular-nums; } .ds-vs { color: #ff0037; } .ds-stage { font-weight: 700; white-space: nowrap; } .ds-dot { width: 9px; height: 9px; border-radius: 50%; background: #fff; box-shadow: 0 0 8px rgba(255,0,55,0.75); animation: ds-breathe 1.8s ease-in-out infinite; } @keyframes ds-breathe { 50% { opacity: 0.55; } }"
     },
     {
       "name": "Public Top Bar",
@@ -859,7 +859,7 @@
       "refersTo": "topbar-link",
       "description": "Bold white links in capsules over a long frost rule; the active link is the frost-glass pill.",
       "html": "<nav class=\"ds-nav\"><div class=\"ds-nav-links\"><a class=\"ds-nav-link is-active\" href=\"#\">Ana Sayfa</a><a class=\"ds-nav-link\" href=\"#\">Kurallar</a><a class=\"ds-nav-link\" href=\"#\">Mappool</a><a class=\"ds-nav-link\" href=\"#\">Maçlar</a></div></nav>",
-      "css": ".ds-nav { padding: 12px 16px 16px; background: #181f24; } .ds-nav-links { display: flex; gap: 2px; padding-bottom: 12px; position: relative; } .ds-nav-links::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3.75px; border-radius: 999px; background: #c7fff9; } .ds-nav-link { display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border-radius: 999px; color: #fff; font-family: var(--font-sans, Arial, sans-serif); font-size: 18px; font-weight: 700; text-decoration: none; transition: background-color 150ms ease; } .ds-nav-link:hover { background: rgba(199,255,249,0.07); } .ds-nav-link.is-active { background: linear-gradient(180deg, rgba(255,255,255,0.34), rgba(255,255,255,0.06) 52%, rgba(0,0,0,0.06)), color-mix(in srgb, #c7fff9 42%, #858d90); text-shadow: 0 1px 1px rgba(0,0,0,0.25); } .ds-nav-link:focus-visible { outline: 2px solid #c7fff9; outline-offset: 2px; }"
+      "css": ".ds-nav { padding: 12px 16px 16px; background: #181f24; } .ds-nav-links { display: flex; gap: 2px; padding-bottom: 12px; position: relative; } .ds-nav-links::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3.75px; border-radius: 999px; background: #c7fff9; } .ds-nav-link { display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border-radius: 999px; color: #fff; font-family: var(--font-sans, Arial, sans-serif); font-size: 18px; font-weight: 700; text-decoration: none; transition: background-color 150ms ease; } .ds-nav-link:hover { background: rgba(199,255,249,0.07); } .ds-nav-link.is-active { background: linear-gradient(180deg, rgba(255,255,255,0.34), rgba(255,255,255,0.06) 52%, rgba(0,0,0,0.06)), color-mix(in srgb, #c7fff9 42%, #858d90); } .ds-nav-link:focus-visible { outline: 2px solid #c7fff9; outline-offset: 2px; }"
     },
     {
       "name": "Panel",
@@ -872,11 +872,11 @@
   ],
   "narrative": {
     "northStar": "The Trophy's Winter Night",
-    "overview": "**Creative North Star: \"The Trophy's Winter Night\"**\n\nThe tournament is a glassy, frost-cyan control strip laid over a dark snowfall. Behind every page hangs the designers' own night (a navy-black grain, a violet beam from the top left, a teal one from the top right, a mist beam, a navy fall-off and four blurred snowflakes that drift a few pixels over forty seconds), fixed and decorative. The trophy sits at the top centre on its halo; the bar splits around it. Everything in front of the night is either frost ink (titles and their long rules) or a capsule: a glossy pill that carries a fact, or a deep-navy row that carries a match, a map, a lobby or a team.\n\nState is colour on a pill, never a grey label row. Green is what is happening now, grey is what isn't, blue is the one primary action, magenta leads into osu!, red is live, decline and news. Sections open the same way everywhere: an italic Hecate title in frost, a dot, a long rounded frost rule, a dot and a snowflake. The public pages follow the designers' page mockups; the admin and referee pages keep their own dense layouts but wear the same skin through the shared tokens, so a staff page is a panel on the same night rather than a separate product. The overlay pages (pages/overlay) are a separate broadcast world and outside this system.\n\nThe site is Turkish. The wordmark, \"KAYIT OL\" and \"Staff Kayıt\" lettering are placeholders (assets/lettering/) until the designers' outlined SVG exports replace them under the same names; treat them as artwork slots, not type to imitate.",
+    "overview": "**Creative North Star: \"The Trophy's Winter Night\"**\n\nThe tournament is a glassy, frost-cyan control strip laid over a dark snowfall. Behind every page hangs the designers' own night (a navy-black grain, a violet beam from the top left, a teal one from the top right, a mist beam, a navy fall-off and four blurred snowflakes that drift a few pixels over forty seconds), fixed and decorative. The trophy sits at the top centre on its halo; the bar splits around it. Everything in front of the night is either frost ink (titles and their long rules) or a capsule: a flat pill that carries a fact, or a deep-navy row that carries a match, a map, a lobby or a team.\n\nState is colour on a pill, never a grey label row. Green is what is happening now, grey is what isn't, blue is the one primary action, magenta leads into osu!, red is live, decline and news. Sections open the same way everywhere: an italic Hecate title in frost, a dot, a long rounded frost rule, a dot and a snowflake. The public pages follow the designers' page mockups; the admin and referee pages keep their own dense layouts but wear the same skin through the shared tokens, so a staff page is a panel on the same night rather than a separate product. The overlay pages (pages/overlay) are a separate broadcast world and outside this system.\n\nThe site is Turkish. The wordmark, \"KAYIT OL\" and \"Staff Kayıt\" lettering are placeholders (assets/lettering/) until the designers' outlined SVG exports replace them under the same names; treat them as artwork slots, not type to imitate.",
     "keyCharacteristics": [
       "A fixed winter-night backdrop built from the designers' layers at their 1920×1440 coordinates.",
       "Frost-cyan italic Hecate titles on long round-ended rules that end in a snowflake.",
-      "Glossy rounded pills for every state, code, id, tab and action.",
+      "Flat rounded pills, fading toward their right end, for every state, code, id, tab and action.",
       "Deep-navy capsule rows with the designers' soft glow shadows, columns aligned row to row.",
       "Bold Arial for everything that is not a title; Arial Narrow tabular figures for numbers."
     ],
@@ -913,14 +913,14 @@
       },
       {
         "name": "The Glass Not Paper Rule",
-        "body": "Raised things are glossy glass or navy capsules floating on soft glows. Depth never comes from offset, hard-edged shadows.",
+        "body": "Raised things are frost glass, flat fading pills or navy capsules floating on soft glows. Depth never comes from offset, hard-edged shadows.",
         "section": "elevation"
       }
     ],
     "dos": [
       "**Do** take every colour, size and timing from `styles/tokens.css` by its role name; restyling happens there.",
       "**Do** open every page and section with the italic frost title, the round-ended 3.75px frost rule and the snowflake (`.page-header` or `<SectionHead>`).",
-      "**Do** carry state on a glossy pill whose `--pill` is a role token: green now, grey inactive, blue primary, magenta osu!, red live or decline.",
+      "**Do** carry state on a flat pill whose `--pill` is a role token: green now, grey inactive, blue primary, magenta osu!, red live or decline.",
       "**Do** show matches as match capsules, codes as code pills (winners green, losers red) and room ids as magenta pills.",
       "**Do** frame avatars and covers in pill shapes, and set names in the bold name face.",
       "**Do** write head-to-head colours against the team-blue and team-red tokens so the referee page's osu! colours apply.",
@@ -932,9 +932,10 @@
       "**Don't** use frost as the fill of an action button.",
       "**Don't** set anything but titles in Hecate italic, or titles in anything else.",
       "**Don't** add small uppercase tracked labels (eyebrows or kickers) above titles; the section head is the only lead-in.",
-      "**Don't** use hard, offset, solid shadows; depth is gloss and soft glow.",
+      "**Don't** use hard, offset, solid shadows; depth is the backdrop and soft glow; pills stay flat.",
       "**Don't** use the referee page's osu! blue and red for teams on the public site, or the public mint and lilac on the referee page.",
       "**Don't** apply this system to the broadcast overlay pages; they are their own world."
     ]
-  }
+  },
+  "overview": null
 }

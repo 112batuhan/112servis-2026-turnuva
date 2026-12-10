@@ -1,5 +1,5 @@
 /* A pool map's label on its category's colour: the colour as a rule under the figure. */
-/* A map's slot (NM1) as the designs' glossy pill in its category's colour. */
+/* A map's slot (NM1) as the designs' pill in its category's colour. */
 .stat-map-label {
   display: inline-flex;
   align-items: center;
@@ -8,13 +8,12 @@
   height: 22px;
   padding: 0 9px;
   border-radius: var(--radius-full);
-  background: var(--gloss), var(--category, var(--color-pill));
+  background: var(--pill-fade), var(--category, var(--color-pill));
   color: var(--color-text);
   font-family: var(--font-figure);
   font-size: var(--text-md);
   font-weight: 700;
   line-height: 1;
-  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.3);
   white-space: nowrap;
 }
 

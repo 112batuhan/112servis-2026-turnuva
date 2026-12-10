@@ -49,7 +49,7 @@
   height: 22px;
   padding: 0 10px;
   border-radius: var(--radius-full);
-  background: var(--gloss), var(--color-code-winners);
+  background: var(--pill-fade), var(--color-code-winners);
   color: var(--color-on-code);
   font-family: var(--font-figure);
   font-size: var(--text-md);
@@ -57,7 +57,7 @@
 }
 
 .reschedule-code.is-losers {
-  background: var(--gloss), var(--color-code-losers);
+  background: var(--pill-fade), var(--color-code-losers);
 }
 
 .reschedule-opponent {

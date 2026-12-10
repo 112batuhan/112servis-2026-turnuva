@@ -50,3 +50,39 @@
 .match-ticker-vs {
   color: var(--color-live);
 }
+
+/* One match's code, teams, score and links; with several live it slides in on each turn. */
+.match-ticker-slide {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.match-ticker-slide.is-cycling {
+  animation: match-ticker-in var(--duration-normal) var(--ease-out);
+}
+
+@keyframes match-ticker-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+/* Which of the live matches is showing; a click steps to the next. */
+.match-ticker-count {
+  flex-shrink: 0;
+  height: 20px;
+  padding: 0 7px;
+  border: 1px solid var(--color-live);
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-live);
+  font-size: var(--text-xs);
+  cursor: pointer;
+}
+
+.match-ticker-count:hover {
+  background: var(--color-surface);
+}

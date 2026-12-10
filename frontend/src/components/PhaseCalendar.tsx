@@ -17,10 +17,24 @@ function weeksOf(month: Date): (Date | null)[][] {
   return weeks;
 }
 
+/** A week's runs of days in one phase, by column, each drawn as one band behind its days. */
+function runsOf(phases: Phase[], week: (Date | null)[]) {
+  const runs: { phase: Phase; from: number; to: number }[] = [];
+  week.forEach((day, i) => {
+    const phase = day ? phaseOn(phases, dayKey(day)) : undefined;
+    const last = runs[runs.length - 1];
+    if (!phase) return;
+    if (last && last.phase.key === phase.key && last.to === i - 1) last.to = i;
+    else runs.push({ phase, from: i, to: i });
+  });
+  return runs;
+}
+
 /**
  * The tournament's calendar, as the designs draw it: a frosted card per month, each phase's days
  * banded in its colour, the year written up the side of a year's first month, and under each
- * month the phases that start in it as pills of the same colours. Today is ringed.
+ * month the phases that start in it as pills of the same colours. Grid lines run under the
+ * see-through bands, as in the designs; today is ringed over its band without breaking it.
  */
 export function PhaseCalendar({ phases }: { phases: Phase[] }) {
   const months = calendarMonths(phases);
@@ -34,6 +48,7 @@ export function PhaseCalendar({ phases }: { phases: Phase[] }) {
         const showYear = mi === 0 || month.getMonth() === 0;
         const monthKey = dayKey(month).slice(0, 7);
         const starting = phases.filter((p) => p.startsOn?.startsWith(monthKey));
+        const weeks = weeksOf(month);
         return (
           <figure key={monthKey} className="phase-month">
             <div className="phase-month-card">
@@ -58,41 +73,63 @@ export function PhaseCalendar({ phases }: { phases: Phase[] }) {
                     </span>
                   ))}
                 </div>
-                {weeksOf(month).map((week, wi) => (
-                  <div key={wi} className="phase-week" role="row">
-                    {week.map((day, di) => {
-                      if (!day)
-                        return <span key={di} className="phase-day is-blank" role="gridcell" />;
-                      const key = dayKey(day);
-                      const phase = phaseOn(phases, key);
-                      const prev = week[di - 1];
-                      const next = week[di + 1];
-                      const same = (d: Date | null | undefined) =>
-                        !!d && !!phase && phaseOn(phases, dayKey(d))?.key === phase.key;
-                      const classes = [
-                        "phase-day",
-                        phase && "has-phase",
-                        phase && !same(prev) && "is-run-start",
-                        phase && !same(next) && "is-run-end",
-                        key === today && "is-today",
-                      ]
-                        .filter(Boolean)
-                        .join(" ");
-                      return (
+                <div
+                  className="phase-weeks"
+                  role="rowgroup"
+                  style={{ "--weeks": weeks.length } as React.CSSProperties}
+                >
+                  {weeks.map((week, wi) => (
+                    <div key={wi} className={`phase-week${wi % 2 ? " is-alt" : ""}`} role="row">
+                      {runsOf(phases, week).map((run) => (
                         <span
-                          key={di}
-                          className={classes}
-                          role="gridcell"
-                          style={phase ? { background: phase.color } : undefined}
-                          title={phase?.name}
-                          aria-label={`${day.getDate()} ${name}${phase ? `, ${phase.name}` : ""}${key === today ? ", bugün" : ""}`}
-                        >
-                          {day.getDate()}
-                        </span>
-                      );
-                    })}
-                  </div>
-                ))}
+                          key={`band-${run.from}`}
+                          className="phase-band"
+                          aria-hidden="true"
+                          style={
+                            {
+                              gridColumn: `${run.from + 1} / ${run.to + 2}`,
+                              "--band": run.phase.color,
+                            } as React.CSSProperties
+                          }
+                        />
+                      ))}
+                      {week.map((day, di) => {
+                        const style = { gridColumn: di + 1 };
+                        if (!day)
+                          return (
+                            <span
+                              key={di}
+                              className="phase-day is-blank"
+                              role="gridcell"
+                              style={style}
+                            />
+                          );
+                        const key = dayKey(day);
+                        const phase = phaseOn(phases, key);
+                        return (
+                          <span
+                            key={di}
+                            className={`phase-day${key === today ? " is-today" : ""}`}
+                            role="gridcell"
+                            style={style}
+                            title={phase?.name}
+                            aria-label={`${day.getDate()} ${name}${phase ? `, ${phase.name}` : ""}${key === today ? ", bugün" : ""}`}
+                          >
+                            {day.getDate()}
+                          </span>
+                        );
+                      })}
+                    </div>
+                  ))}
+                  <span className="phase-lines" aria-hidden="true">
+                    {[1, 2, 3, 4, 5, 6].map((c) => (
+                      <i key={`c${c}`} className="is-col" style={{ gridColumn: c }} />
+                    ))}
+                    {weeks.slice(1).map((_, r) => (
+                      <i key={`r${r}`} className="is-row" style={{ gridRow: r + 1 }} />
+                    ))}
+                  </span>
+                </div>
               </div>
             </div>
             {starting.length > 0 && (

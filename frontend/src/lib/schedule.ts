@@ -12,7 +12,8 @@ export interface Phase {
   startsOn: string | null;
   endsOn: string | null;
   state: StageState;
-  /** Its colour on the calendar, `var(--phase-N)`. */
+  /** Its colour on the calendar's days and its pill, `var(--phase-N)`: the designs' full fill,
+   *  which the band's and the pill's fades let the ground through. */
   color: string;
   /** The stage, for the phases that are one. */
   stage?: PublicStage;
@@ -72,7 +73,10 @@ export function buildPhases(
       stage,
     });
   }
-  return phases.map((p, i) => ({ ...p, color: `var(--phase-${(i % PHASE_COLORS) + 1})` }));
+  return phases.map((p, i) => {
+    const n = (i % PHASE_COLORS) + 1;
+    return { ...p, color: `var(--phase-${n})` };
+  });
 }
 
 /** The phase whose days hold `day` ("YYYY-MM-DD"); the later one when two overlap. */

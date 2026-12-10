@@ -4,11 +4,7 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--color-surface-raised) 88%, transparent),
-    color-mix(in srgb, var(--color-surface) 70%, transparent)
-  );
+  background: var(--panel-fill);
   border: 0;
   border-radius: var(--radius-xl);
   box-shadow: 0 14px 34px rgba(0, 0, 0, 0.32);

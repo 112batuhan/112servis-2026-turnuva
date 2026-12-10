@@ -37,7 +37,7 @@
   height: 17px;
   padding: 0 7px;
   border-radius: var(--radius-full);
-  background: var(--gloss), var(--color-code-winners);
+  background: var(--pill-fade), var(--color-code-winners);
   color: var(--color-on-code);
   font-family: var(--font-figure);
   font-size: var(--text-xs);
@@ -45,7 +45,7 @@
 }
 
 .bm-card-code.is-losers {
-  background: var(--gloss), var(--color-code-losers);
+  background: var(--pill-fade), var(--color-code-losers);
 }
 
 /* The stage, short, after the code: a muted figure ruled off from it, so the code stays the card's name. */
@@ -131,7 +131,7 @@
   font-style: italic;
 }
 
-/* Pushed to the right edge, each score is a small glossy pill: the winner's green, the other grey. */
+/* Pushed to the right edge, each score is a small pill: the winner's green, the other grey. */
 .bm-card-score {
   display: flex;
   align-items: center;
@@ -148,7 +148,7 @@
 }
 
 .bm-card-score:not(:empty) {
-  background: var(--gloss), var(--color-pill);
+  background: var(--pill-fade), var(--color-pill);
   color: var(--color-text);
 }
 
@@ -158,7 +158,7 @@
 }
 
 .bm-card-team.is-winner .bm-card-score {
-  background: var(--gloss), var(--color-current);
+  background: var(--pill-fade), var(--color-current);
 }
 
 .bm-card-team.is-loser .bm-card-name {

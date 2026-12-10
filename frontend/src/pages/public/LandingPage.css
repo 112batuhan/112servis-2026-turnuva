@@ -201,8 +201,9 @@
   color: var(--color-text-muted);
 }
 
+/* Over the upcoming matches' head, above its rule. */
 .landing-time-note {
-  margin-top: var(--space-3);
+  margin-bottom: var(--space-3);
 }
 
 @media (max-width: 1400px) {
