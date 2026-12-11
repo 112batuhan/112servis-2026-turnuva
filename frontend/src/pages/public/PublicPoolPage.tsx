@@ -178,7 +178,7 @@ function PublicCategory({ category, detail, expanded, onToggle }: PublicCategory
         aria-controls={bodyId}
         onClick={onToggle}
       >
-        <span className="pill pill-clear pool-category-pill" style={style}>
+        <span className="pill pool-category-pill" style={style}>
           {slots.length > 1 && <span className="num">{slots.length}</span>}
           {category.abbreviation}
         </span>
@@ -201,7 +201,7 @@ function PublicCategory({ category, detail, expanded, onToggle }: PublicCategory
               />
             ) : (
               <div key={slot.id} className="pool-slot-empty" style={style}>
-                <span className="pill pill-sm pill-clear">{label}</span>
+                <span className="pill pill-sm">{label}</span>
                 Daha sonra açıklanacak
               </div>
             );

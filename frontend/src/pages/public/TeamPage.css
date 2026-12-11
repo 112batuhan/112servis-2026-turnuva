@@ -138,8 +138,6 @@
 
 .my-team-upload {
   --pill: var(--color-purple);
-  --pill-ink: var(--color-surface);
-  text-shadow: none;
 }
 
 .my-team-hint {

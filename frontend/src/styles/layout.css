@@ -35,13 +35,8 @@
   min-width: 80px;
   height: 6px;
   /* the dot before the rule, the rule, the dot after it */
-  background:
-    radial-gradient(circle, var(--color-frost) 2px, transparent 2.6px) left center / 6px 6px
-      no-repeat,
-    radial-gradient(circle, var(--color-frost) 2px, transparent 2.6px) right center / 6px 6px
-      no-repeat,
-    linear-gradient(var(--color-frost), var(--color-frost)) center / calc(100% - 44px) 3.75px
-      no-repeat;
+  background: var(--color-frost);
+  mask: var(--title-rule);
 }
 
 .page-header::before {

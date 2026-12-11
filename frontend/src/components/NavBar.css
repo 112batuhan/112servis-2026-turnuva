@@ -76,8 +76,11 @@
   background: var(--color-hover);
 }
 
+/* The current page: the glass pill, see-through like every pill. */
 .topbar-link.is-active {
-  background: var(--pill-fade), color-mix(in srgb, var(--color-frost) 42%, var(--color-pill));
+  --pill: color-mix(in srgb, var(--color-frost) 42%, var(--color-pill));
+  background: var(--clear);
+  text-shadow: var(--clear-ink-shadow);
 }
 
 /* The trophy over the designs' halo, which hangs from the window's top edge, both at the designs'
@@ -103,6 +106,12 @@
   transform: translateX(-50%);
   pointer-events: none;
   opacity: 0.9;
+  /* The same filter list as when lit, so the glow interpolates rather than snapping. */
+  filter: brightness(1) saturate(1) drop-shadow(0 0 0 rgba(199, 255, 249, 0))
+    drop-shadow(0 0 0 rgba(199, 255, 249, 0));
+  transition:
+    opacity var(--duration-normal) var(--ease-out),
+    filter var(--duration-normal) var(--ease-out);
 }
 
 .topbar-trophy-mark {
@@ -113,8 +122,17 @@
   transition: transform var(--duration-normal) var(--ease-out);
 }
 
-.topbar-trophy:hover .topbar-trophy-mark {
+/* Pointing at the trophy (or tabbing to it) tips it towards you and lights its halo: the halo
+   brightens, its crystal linework with it, and blooms out in the frost glow along its own soft
+   edge. */
+.topbar-trophy:is(:hover, :focus-visible) .topbar-trophy-mark {
   transform: translateY(-2px) rotate(-4deg);
+}
+
+.topbar-trophy:is(:hover, :focus-visible) .topbar-halo {
+  opacity: 1;
+  filter: brightness(1.15) saturate(1.25) drop-shadow(0 0 6px rgba(199, 255, 249, 0.35))
+    drop-shadow(0 0 22px rgba(199, 255, 249, 0.3));
 }
 
 .topbar-row {
@@ -137,12 +155,13 @@
   height: 32px;
   border: 0;
   border-radius: var(--radius-full);
-  background: var(--pill-fade), var(--color-danger-fill);
+  --pill: var(--color-danger-fill);
+  background: var(--clear);
   color: var(--color-text);
 }
 
 .topbar-account .notif-bell .icon-btn:hover:not(:disabled) {
-  background: var(--pill-fade), var(--color-danger-fill);
+  background: var(--clear);
   filter: brightness(1.12);
   color: var(--color-text);
 }
@@ -495,8 +514,10 @@
 
 /* The current tab: the designs' frosted glass pill. */
 .nav-link.is-active {
+  --pill: color-mix(in srgb, var(--color-frost) 42%, var(--color-pill));
   color: var(--color-text);
-  background: var(--pill-fade), color-mix(in srgb, var(--color-frost) 42%, var(--color-pill));
+  background: var(--clear);
+  text-shadow: var(--clear-ink-shadow);
   border-radius: var(--radius-full);
 }
 

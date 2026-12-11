@@ -8,8 +8,10 @@
   height: 22px;
   padding: 0 9px;
   border-radius: var(--radius-full);
-  background: var(--pill-fade), var(--category, var(--color-pill));
+  --pill: var(--category, var(--color-pill));
+  background: var(--clear);
   color: var(--color-text);
+  text-shadow: var(--clear-ink-shadow);
   font-family: var(--font-figure);
   font-size: var(--text-md);
   font-weight: 700;

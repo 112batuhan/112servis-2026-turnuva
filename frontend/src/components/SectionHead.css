@@ -52,21 +52,12 @@
 .section-head-rule {
   grid-area: rule;
   height: 6px;
-  background:
-    radial-gradient(circle, var(--color-frost) 2px, transparent 2.6px) left center / 6px 6px
-      no-repeat,
-    radial-gradient(circle, var(--color-frost) 2px, transparent 2.6px) right center / 6px 6px
-      no-repeat,
-    linear-gradient(var(--color-frost), var(--color-frost)) center / calc(100% - 44px) 3.75px
-      no-repeat;
+  background: var(--color-frost);
+  mask: var(--title-rule);
 }
 
 .section-head.is-sub .section-head-rule {
-  background:
-    radial-gradient(circle, var(--color-frost) 1.4px, transparent 2px) left center / 6px 6px
-      no-repeat,
-    linear-gradient(var(--color-frost), var(--color-frost)) right center / calc(100% - 22px) 1.875px
-      no-repeat;
+  mask: var(--title-rule-thin);
 }
 
 /* In the rule's own cell, at the foot of the row: just under the line, from where the line starts

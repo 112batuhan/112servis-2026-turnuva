@@ -207,7 +207,8 @@
   width: 29px;
   height: var(--badge-h);
   border-radius: var(--radius-full);
-  background: var(--pill-fade), var(--badge, var(--color-pill));
+  --pill: var(--badge, var(--color-pill));
+  background: var(--clear);
   color: var(--color-text);
   transform: translateX(-50%);
 }

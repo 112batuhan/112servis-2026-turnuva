@@ -33,7 +33,9 @@
   justify-self: start;
   padding: 2px 12px;
   border-radius: var(--radius-full);
-  background: var(--pill-fade), color-mix(in srgb, var(--color-frost) 38%, var(--color-pill));
+  --pill: color-mix(in srgb, var(--color-frost) 38%, var(--color-pill));
+  background: var(--clear);
+  text-shadow: var(--clear-ink-shadow);
   white-space: nowrap;
 }
 

@@ -21,7 +21,9 @@
 /* The month's card, as the designs mask it: frost from 85% to 39% opacity over the night, so the
    backdrop shows through its far side. The fade's direction turns from month to month as theirs
    does (toward the right, the bottom right, the bottom left). Flat, no sheen and no drop. Its
-   insides are the designs' at their 270px width: a 226px grid of 32px squares. */
+   insides are the designs' at their 270px width: a grid of 32px squares, 224px wide (the designs'
+   226px, trimmed to whole pixels per column so every grid line lands the same way on the screen's
+   pixels and they all draw alike). */
 .phase-month-card {
   --card-fade: linear-gradient(
     90deg,
@@ -30,7 +32,7 @@
   );
   position: relative;
   width: 270px;
-  padding: 17px 22px 9px;
+  padding: 17px 23px 9px;
   border-radius: 26px;
   background: var(--card-fade);
 }
@@ -53,12 +55,10 @@
 
 /* Everything the calendar draws in the designs' mask, see-through: its --tint at the mask's
    opacities (--mask-* in tokens.css), strong to weak along --tint-dir, over --tint-ground. Each
-   part below sets only those three. Scoped under the list for the legend so it outranks the
-   global .pill, which loads after this file. */
+   part below sets only those three. */
 .phase-month-name,
 .phase-weekday,
-.phase-band,
-.phase-legend .phase-legend-pill {
+.phase-band {
   background:
     linear-gradient(
       var(--tint-dir, 90deg),
@@ -167,8 +167,12 @@
   box-shadow: inset 0 0 0 2px var(--color-text);
 }
 
-/* The designs' grid: 3.75px navy rules at 20%, round-ended, between every column (from the first
-   week's bands to the last's) and between every week (across the whole grid), under the bands. */
+/* The designs' grid: navy rules at 20%, round-ended, between every column (from the first week's
+   bands to the last's) and between every week (across the whole grid), under the bands. The
+   designs' 3.75px is drawn as 4px, centred on the cell edge by a whole-pixel margin rather than a
+   translate: a fractional width snaps to 3, 4 or 5 device pixels depending on where it falls, so
+   the rules came out unevenly thick. The rules are solid and the 20% is on the layer as a whole,
+   so where two cross the overlap is the same tone, not a darker knot. */
 .phase-lines {
   position: absolute;
   inset: 0;
@@ -176,28 +180,27 @@
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   grid-template-rows: repeat(var(--weeks), 1fr);
+  opacity: 0.2;
   pointer-events: none;
 }
 
 .phase-lines > i {
   border-radius: var(--radius-full);
-  background: color-mix(in srgb, var(--on-phase) 20%, transparent);
+  background: var(--on-phase);
 }
 
 .phase-lines > .is-col {
   grid-row: 1 / -1;
   justify-self: end;
-  width: 3.75px;
-  margin: 4px 0 6px;
-  translate: 50% 0;
+  width: 4px;
+  margin: 4px -2px 6px 0;
 }
 
 .phase-lines > .is-row {
   grid-column: 1 / -1;
   align-self: end;
-  height: 3.75px;
-  margin: 0 -1.9px;
-  translate: 0 50%;
+  height: 4px;
+  margin: 0 -2px -2px;
 }
 
 .phase-legend {
@@ -213,15 +216,11 @@
   list-style: none;
 }
 
-/* A stage under its month, as the designs draw it: the stage's colour over the pills' slate
-   ground in the designs' mask, fading into one bottom corner, every stage at the same strength,
-   finished or not. The corner alternates, as in the designs, so it draws its own fade rather than
-   the shared --pill-fade. Their size too: 19px Arial on a 27px pill beside the 270px month card,
-   fixed like the card so the two keep the designs' proportion at any width. */
+/* A stage under its month: the site's see-through pill in the stage's colour, every stage at the
+   same strength, finished or not. The designs' size: 19px Arial on a 27px pill beside the 270px
+   month card, fixed like the card so the two keep the designs' proportion at any width. Scoped
+   under the list so it outranks the global .pill, which loads after this file. */
 .phase-legend .phase-legend-pill {
-  --tint: var(--pill);
-  --tint-dir: 160deg;
-  --tint-ground: var(--color-pill-ground);
   height: 1.42em;
   padding: 0 0.55em;
   color: var(--color-text);
@@ -229,13 +228,20 @@
   font-weight: 400;
 }
 
+/* every other one fades the other way, as the designs alternate them */
 .phase-legend .phase-legend-pill:nth-child(even) {
-  --tint-dir: 200deg;
+  --clear-dir: 280deg;
 }
 
+/* On a phone the card shrinks with the screen, its grid still a whole number of pixels per column
+   (a multiple of 7 wide, past the card's 46px of sides) so the rules stay even. */
 @media (max-width: 560px) {
   .phase-month,
   .phase-month-card {
     width: min(270px, calc(100vw - 80px));
+  }
+
+  .phase-month-card {
+    width: calc(round(down, min(224px, 100vw - 126px), 7px) + 46px);
   }
 }

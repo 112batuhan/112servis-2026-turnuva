@@ -37,10 +37,8 @@
 
 .view-cycler-current {
   --pill: color-mix(in srgb, var(--color-green) 70%, var(--color-pill));
-  --pill-ink: var(--color-surface);
   min-width: 84px;
   font-weight: 400;
-  text-shadow: none;
 }
 
 .view-cycler-arrow {

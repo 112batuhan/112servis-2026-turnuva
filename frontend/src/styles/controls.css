@@ -248,9 +248,27 @@
   background: none;
 }
 
-/* The designs' pill: a flat capsule of colour fading toward its right end (--pill-fade). It carries
-   state everywhere on the public pages: a stage, a tab, a match code, a room's id. The colour comes
-   from --pill (a role token) and the text is white unless the variant says otherwise. */
+/* The designs' see-through pill fill: --pill itself in the designs' mask (--mask-* in tokens.css),
+   strongest at its start and fading toward its end, with nothing under it, so the night or a cover
+   shows through, as every pill in the page designs is drawn. Declared
+   on every element so each one reads its own --pill; anything drawn as a pill lays it with
+   `--pill: colour; background: var(--clear)`, and parts that put their fill on a pseudo-element
+   (MapCapsule.css, PublicPoolPage.css) read it from there. */
+*,
+::before,
+::after {
+  --clear: linear-gradient(
+    var(--clear-dir),
+    color-mix(in srgb, var(--pill, var(--color-pill)) var(--mask-strong), transparent),
+    color-mix(in srgb, var(--pill, var(--color-pill)) var(--mask-mid), transparent)
+      var(--mask-mid-at),
+    color-mix(in srgb, var(--pill, var(--color-pill)) var(--mask-weak), transparent)
+  );
+}
+
+/* The designs' pill: a flat, see-through capsule of colour (--clear), no drop shadow, white ink on a
+   soft dark text shadow so it holds over a light colour or a cover. It carries state everywhere: a
+   stage, a tab, a match code, a room's id. The colour comes from --pill (a role token). */
 .pill {
   display: inline-flex;
   flex-shrink: 0;
@@ -263,8 +281,9 @@
   border-radius: var(--radius-full);
   /* --pill and --pill-ink are left unset here, so whichever rule sets them wins, whatever order the
      stylesheets load in */
-  background: var(--pill-fade), var(--pill, var(--color-pill));
+  background: var(--clear);
   color: var(--pill-ink, var(--color-on-pill));
+  text-shadow: var(--clear-ink-shadow);
   font-family: var(--font-sans);
   font-size: var(--text-md);
   font-weight: 700;
@@ -321,30 +340,11 @@ button.pill:active:not(:disabled) {
 
 .pill-frost {
   --pill: var(--color-frost);
-  --pill-ink: var(--color-surface);
 }
 
 /* The top bar's active link and the selected tab: a frosted pill, the designs' green-grey glass. */
 .pill-glass {
   --pill: color-mix(in srgb, var(--color-frost) 42%, var(--color-pill));
-}
-
-/* The map pool's see-through pill: --pill itself, faint at the start and stronger toward the end,
-   with no ground under it, so the night or a cover shows through (Mappool.svg's masks). Its white
-   ink carries the designs' soft shadow, which holds it over a cover. */
-.pill-clear {
-  /* also read by parts that lay their fill on a pseudo-element (MapCapsule.css) */
-  --clear:
-    linear-gradient(
-      90deg,
-      color-mix(in srgb, var(--pill, var(--color-pill)) var(--clear-weak), transparent),
-      color-mix(in srgb, var(--pill, var(--color-pill)) var(--clear-strong), transparent)
-    ),
-    color-mix(in srgb, var(--color-surface) var(--clear-ground), transparent);
-  background: var(--clear);
-  /* a soft shadow behind it, so it lifts off whatever it sits on */
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
 }
 
 /* A match code (W12 green, L7 red), as a pill everywhere a match is named. */

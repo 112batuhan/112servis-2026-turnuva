@@ -57,11 +57,8 @@
   flex: 1 1 40px;
   min-width: 40px;
   height: 6px;
-  background:
-    radial-gradient(circle, var(--color-frost) 1.4px, transparent 2px) left center / 6px 6px
-      no-repeat,
-    linear-gradient(var(--color-frost), var(--color-frost)) right center / calc(100% - 22px) 1.875px
-      no-repeat;
+  background: var(--color-frost);
+  mask: var(--title-rule-thin);
 }
 
 .bbcode > .bbcode-heading:first-child {

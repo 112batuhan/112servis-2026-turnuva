@@ -52,7 +52,7 @@ export function MapCapsule({ map, label, color, showHr, variant = "pool", childr
         ) : (
           <span className="map-capsule-cover-empty" />
         )}
-        <span className="pill pill-clear map-capsule-label">{label}</span>
+        <span className="pill map-capsule-label">{label}</span>
         <MapOrigin origin={map.origin} className="map-capsule-origin" />
         <span className="pill map-capsule-stars" title={hr ? "Yıldız (HR ile)" : "Yıldız"}>
           <Icon name="snowflake" size={20} className="map-capsule-stars-mark" />
@@ -98,7 +98,7 @@ export function MapCapsule({ map, label, color, showHr, variant = "pool", childr
                   </button>
                 </div>
               ) : (
-                <span className="pill pill-clear map-capsule-mods">{mods ? `+${mods}` : "NM"}</span>
+                <span className="pill map-capsule-mods">{mods ? `+${mods}` : "NM"}</span>
               )}
               <span className="map-capsule-stats num" aria-live={hasHr ? "polite" : undefined}>
                 <span>CS:{decimal(stats.cs)}</span>
@@ -211,7 +211,7 @@ export function MapOrigin({
   const custom = origin === "custom";
   return (
     <span
-      className={["pill pill-sm pill-clear map-origin-tag", `is-${origin}`, className]
+      className={["pill pill-sm map-origin-tag", `is-${origin}`, className]
         .filter(Boolean)
         .join(" ")}
       title={custom ? "Turnuva için yapılmış map" : "Turnuva için yapılmış özgün şarkı"}

@@ -57,7 +57,7 @@
   --color-pill: #858d90;
   --color-on-pill: #ffffff;
   /* a pool map's origin tag: mapped for the tournament, or taken from the osu! catalogue as it is
-     (Mappool.svg's own fills, laid see-through as .pill-clear) */
+     (Mappool.svg's own fills, laid see-through like every pill) */
   --color-map-custom: #c7ffce;
   --color-map-original: #ffdb38;
   /* a mod that is off: a freemod map's NM view (its mod and star pills, Mappool.svg's second map) */
@@ -145,34 +145,20 @@
 
   /* The designs' mask, the one fade setting the site follows: what they draw fades from
      --mask-strong opacity where it starts, through --mask-mid at --mask-mid-at, to --mask-weak at
-     its end. Change it here and every pill, band and tab follows. Two ways to lay it:
-     - see-through (the calendar): the colour itself at those opacities, so whatever is behind
-       shows, e.g. color-mix(in srgb, var(--x) var(--mask-strong), transparent);
-     - --pill-fade (every other pill): a solid colour under the pill ground at the opposite
-       amounts, which darkens it toward the end just as the mask would over that ground, so a pill
-       reads the same over any page. Laid as `background: var(--pill-fade), colour`. */
+     its end. Change it here and every band, tab and capsule laid in it follows: the colour itself
+     at those opacities, so whatever is behind shows, e.g.
+     color-mix(in srgb, var(--x) var(--mask-strong), transparent). */
   --mask-strong: 90%;
   --mask-mid: 63%;
   --mask-mid-at: 71%;
   --mask-weak: 35%;
-  /* The map pool's see-through pill (.pill-clear): the colour itself rising from --clear-weak at its
-     start to --clear-strong at its end, so the night or the cover shows through (Mappool.svg's
-     category, slot, origin and mod pills). */
-  --clear-weak: 30%;
-  --clear-strong: 72%;
-  /* the dark ground laid under its colour, so white ink holds over a bright cover or beam (the
-     design's 14% → 56% read too faint over real covers; the owner, 2026-12-10) */
-  --clear-ground: 30%;
-  /* The ground the designs' pills sit on: between the slate night (≈ rgb 44 61 68) and a navy row
-     (≈ rgb 9 33 50). Flat: no sheen, no drop shadow. */
-  --color-pill-ground: #1c2c36;
-  --pill-fade: linear-gradient(
-    100deg,
-    color-mix(in srgb, var(--color-pill-ground) calc(100% - var(--mask-strong)), transparent),
-    color-mix(in srgb, var(--color-pill-ground) calc(100% - var(--mask-mid)), transparent)
-      var(--mask-mid-at),
-    color-mix(in srgb, var(--color-pill-ground) calc(100% - var(--mask-weak)), transparent)
-  );
+  /* Every pill on the site is see-through, as the page designs draw them (owner, 2026-12-11): its
+     --pill colour itself in the mask above, strong at its start and fading toward its end, so the
+     night or a cover shows through. The fill is --clear (controls.css), declared on every element so
+     each reads its own --pill; --clear-dir is the way it fades (the designs' slight tilt). */
+  --clear-dir: 100deg;
+  /* the soft shadow under a pill's white ink */
+  --clear-ink-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
   /* The match page's panels (pool, chat, map clock): raised navy fading down into the night. */
   --panel-fill: linear-gradient(
     180deg,
@@ -186,6 +172,21 @@
   /* rules: a section opens on a long frost rule (SectionHead); rows part on hairlines */
   --rule-heavy: 3.75px solid var(--color-frost);
   --rule: 1px solid var(--color-border);
+  /* The title rule's parts (dot · rule · dot), laid as mask layers over a frost ground so they
+     come out round and smooth at any size: a circle, and the rule as a capsule whose ends are
+     half its thickness round, one shape per weight (heavy 3.75px, thin 1.875px). */
+  --rule-dot: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='50%25' cy='50%25' r='50%25'/%3E%3C/svg%3E");
+  --rule-line-heavy: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='100%25' height='100%25' rx='1.875' ry='1.875'/%3E%3C/svg%3E");
+  --rule-line-thin: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='100%25' height='100%25' rx='0.9375' ry='0.9375'/%3E%3C/svg%3E");
+  /* a page or section head: dot, a long heavy rule held 22px in, dot */
+  --title-rule:
+    var(--rule-dot) left center / 5px 5px no-repeat,
+    var(--rule-dot) right center / 5px 5px no-repeat,
+    var(--rule-line-heavy) center / calc(100% - 44px) 3.75px no-repeat;
+  /* a sub-section head: a small dot, then a thin rule to the end */
+  --title-rule-thin:
+    var(--rule-dot) left 1px center / 3.5px 3.5px no-repeat,
+    var(--rule-line-thin) right center / calc(100% - 22px) 1.875px no-repeat;
 
   /* type (faces in fonts.css), by role, not by size
      display: Hecate Display. Its italic sets every title (page and section heads, panel titles);

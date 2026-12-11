@@ -350,13 +350,9 @@
 }
 
 .map-capsule-mod-option[aria-pressed="true"] {
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--pill) var(--clear-weak), transparent),
-    color-mix(in srgb, var(--pill) var(--clear-strong), transparent)
-  );
+  background: var(--clear);
   color: var(--color-text);
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+  text-shadow: var(--clear-ink-shadow);
 }
 
 .map-capsule-stats {

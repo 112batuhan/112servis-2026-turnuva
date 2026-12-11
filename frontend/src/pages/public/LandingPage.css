@@ -62,11 +62,10 @@
   content: "";
   width: 72px;
   height: 6px;
-  background:
-    radial-gradient(circle, var(--color-frost) 2px, transparent 2.6px) left center / 6px 6px
-      no-repeat,
-    linear-gradient(var(--color-frost), var(--color-frost)) right center / 56px 3.75px no-repeat;
-  border-radius: var(--radius-full);
+  background: var(--color-frost);
+  mask:
+    var(--rule-dot) left center / 5px 5px no-repeat,
+    var(--rule-line-heavy) right center / 56px 3.75px no-repeat;
 }
 
 .landing-intro-text {
