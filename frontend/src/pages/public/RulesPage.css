@@ -1,10 +1,21 @@
+/* The date sits just under the rule, from where it starts, as the Teams and Qualifier pages set
+   their notes. A phone's rule is too short to hold it: it takes its own line under the head. */
 .rules-updated {
   color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  white-space: nowrap;
 }
 
 .rules-updated .num {
   color: var(--color-text);
-  font-size: var(--text-base);
+}
+
+@media (max-width: 720px) {
+  .rules-head .section-head-under {
+    grid-area: below;
+    padding-left: 0;
+    margin-bottom: 0;
+  }
 }
 
 /* As in Kurallar.svg the text fills the page: it and its section rules run on to where the
@@ -171,7 +182,7 @@
   white-space: nowrap;
 }
 
-.page-header > h1[tabindex="-1"]:focus {
+.rules-head .section-head-title:focus {
   outline: none;
 }
 

@@ -1,60 +1,53 @@
-.qualifiers-summary {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3) var(--space-5);
-  margin-bottom: var(--space-5);
+/* Qual.svg hangs the lobbies just under the title's rule, two to a row, their ends flush with the
+   rule's end; the time zone note sits under the rule's line, so they clear it by a little more. */
+.qualifiers-page .section-head {
+  margin-bottom: var(--space-4);
 }
 
-/* The viewer's own signup stands out as theirs; otherwise it's a plain line of text. */
-.qualifiers-summary.is-mine {
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-md);
-  background: var(--color-primary-soft);
+.qualifiers-lobbies {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, min(var(--lobby-w), 100%));
+  justify-content: end;
+  gap: var(--space-6) 84.25px;
+  /* the ornament, its gap and the rule's 22px inset: the rule ends here */
+  padding-right: calc(46px + var(--space-4) + 22px);
 }
 
-.qualifiers-summary p {
-  flex: 1 1 320px;
-}
-
-.qualifiers-countdown {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-}
-
-.qualifiers-countdown-label {
+.qualifiers-hint {
+  margin-bottom: var(--space-4);
   color: var(--color-text-muted);
-  font-size: var(--text-sm);
 }
 
-.qualifiers-countdown-time {
-  font-family: var(--font-figure);
-  font-size: var(--text-2xl);
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.1;
-}
-
-.qualifiers-summary p {
-  font-size: var(--text-md);
-}
-
-/* Public cards have no staff controls, so they fit three across (two on mid-size
-   screens) instead of the admin page's two. */
-.qualifiers-page .lobby-grid {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-@media (max-width: 1300px) {
-  .qualifiers-page .lobby-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+/* One to a row: from the page's start. */
+@media (max-width: 1560px) {
+  .qualifiers-lobbies {
+    justify-content: start;
+    padding-right: 0;
   }
 }
 
-@media (max-width: 960px) {
-  .qualifiers-page .lobby-grid {
+/* A phone's rule is too short to hold the note: it takes its own line under the head. */
+@media (max-width: 720px) {
+  .qualifiers-page .section-head-under {
+    grid-area: below;
+    padding-left: 0;
+    margin-bottom: 0;
+  }
+}
+
+/* The title is long: on a phone the rule takes its own line under it, as .page-header wraps. */
+@media (max-width: 560px) {
+  .qualifiers-page .section-head {
+    grid-template-columns: minmax(40px, 1fr) auto;
+    grid-template-areas:
+      "title title"
+      "rule ornament"
+      "lead lead"
+      "below below";
+  }
+
+  .qualifiers-lobbies {
     grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--space-5);
   }
 }

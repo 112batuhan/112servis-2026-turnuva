@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { errorMessage } from "../../api/client";
 import { useAction } from "../../lib/useAction";
@@ -6,12 +6,11 @@ import { fetchPublicQualifiers, joinLobby, leaveLobby } from "../../api/matches"
 import type { Lobby, PublicQualifiers } from "../../api/types";
 import { useAuth } from "../../auth/AuthContext";
 import { canPlay } from "../../auth/roles";
-import { Countdown } from "../../components/Countdown";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { LocalTimeNote } from "../../components/LocalTimeNote";
 import { Icon } from "../../components/Icon";
 import { LobbyCapsule } from "../../components/LobbyCapsule";
-import { formatMatchTime } from "../../lib/format";
+import { SectionHead } from "../../components/SectionHead";
 import { usePageTitle } from "../../lib/usePageTitle";
 import "./QualifiersPage.css";
 
@@ -47,8 +46,8 @@ export function QualifiersPage() {
           title="Lobiden ayrıl"
           onClick={() => run(leaveLobby)}
         >
-          <Icon name="checkBold" size={20} className="lobby-join-check" />
-          <Icon name="close" size={20} className="lobby-join-leave" />
+          <Icon name="checkBold" size={26} className="lobby-join-check" />
+          <Icon name="close" size={22} className="lobby-join-leave" />
         </button>
       ) : (
         <span
@@ -56,7 +55,7 @@ export function QualifiersPage() {
           aria-label="Takımın bu lobide"
           title="Takımın bu lobide"
         >
-          <Icon name="checkBold" size={20} />
+          <Icon name="checkBold" size={26} />
         </span>
       );
     }
@@ -71,58 +70,34 @@ export function QualifiersPage() {
         title={full ? "Bu lobi dolu" : myLobby ? "Bu lobiye geç" : "Bu lobiye katıl"}
         onClick={() => run(() => joinLobby(lobby.id))}
       >
-        <Icon name="plus" size={22} />
+        <Icon name="plusBold" size={24} className="lobby-join-plus" />
       </button>
     );
   }
 
   return (
     <div className="page qualifiers-page">
-      <div className="page-header">
-        <h1>Qualifier Lobileri</h1>
-        {data?.pool_stage_id && (
-          <div className="page-header-aside">
-            <Link to={`/mappool?stage=${data.pool_stage_id}`} className="btn btn-secondary btn-sm">
-              Mappool
-            </Link>
-          </div>
-        )}
-        {lobbies && lobbies.length > 0 && <LocalTimeNote subject="lobi saatleri" />}
-      </div>
+      <SectionHead
+        level="page"
+        title="Qualifier Lobileri"
+        underRule={
+          lobbies && lobbies.length > 0 ? <LocalTimeNote subject="lobi saatleri" /> : undefined
+        }
+      />
       <ErrorAlert message={error} onDismiss={() => setError(null)} />
       {!data && !error && <p className="status">Yükleniyor…</p>}
-
-      {data && (myTeamId || canPlay(user)) && (
-        <section className={myLobby ? "qualifiers-summary is-mine" : "qualifiers-summary"}>
-          {myLobby ? (
-            <>
-              <p>
-                Takımın <strong>Lobi {myLobby.name}</strong> için kayıtlı:{" "}
-                {formatMatchTime(myLobby.starts_at)}.{" "}
-                {myLobby.open
-                  ? "Lobi başlayana kadar sen veya takım arkadaşın başka bir lobiye geçebilirsiniz."
-                  : "Lobi başladığı için artık değiştirilemez."}
-              </p>
-              {myLobby.open && (
-                <div className="qualifiers-countdown">
-                  <span className="qualifiers-countdown-label">Başlamasına</span>
-                  <Countdown to={myLobby.starts_at} className="qualifiers-countdown-time" />
-                </div>
-              )}
-            </>
-          ) : myTeamId ? (
-            <p>Takımın henüz bir lobiye kayıtlı değil. Aşağıdan size uyan bir lobi seçin.</p>
-          ) : (
-            <p>
-              Lobi seçmek için önce bir <Link to="/team">takım kur</Link>.
-            </p>
-          )}
-        </section>
+      {data && !myTeamId && canPlay(user) && (
+        <p className="qualifiers-hint">
+          Lobi seçmek için önce bir <Link to="/team">takım kur</Link>.
+        </p>
       )}
 
       {lobbies?.length === 0 && <p className="status">Henüz eleme lobisi açılmadı.</p>}
       {lobbies && lobbies.length > 0 && (
-        <div className="lobby-capsule-grid-wrap">
+        <div
+          className="lobby-capsule-list qualifiers-lobbies"
+          style={{ "--cols": Math.ceil((data!.capacity + 1) / 2) } as CSSProperties}
+        >
           {lobbies.map((lobby) => (
             <LobbyCapsule
               key={lobby.id}

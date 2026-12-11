@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 import "./SectionHead.css";
 
 interface Props {
@@ -15,6 +15,8 @@ interface Props {
   /** At the rule's right end, under the ornament's line (a page's own buttons). */
   aside?: ReactNode;
   className?: string;
+  /** The title, made a focus target (a page's "back to top" takes the keyboard's focus to it). */
+  titleRef?: Ref<HTMLHeadingElement>;
 }
 
 /**
@@ -31,12 +33,18 @@ export function SectionHead({
   underRule,
   aside,
   className,
+  titleRef,
 }: Props) {
   const Heading = level === "page" ? "h1" : "h2";
   return (
     <header className={["section-head", `is-${level}`, className].filter(Boolean).join(" ")}>
       {level === "sub" && <span className="section-head-ornament" aria-hidden="true" />}
-      <Heading id={id} className="section-head-title">
+      <Heading
+        ref={titleRef}
+        id={id}
+        className="section-head-title"
+        tabIndex={titleRef ? -1 : undefined}
+      >
         {title}
       </Heading>
       {lead && <div className="section-head-lead">{lead}</div>}

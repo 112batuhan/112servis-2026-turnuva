@@ -5,6 +5,7 @@ import type { Rules } from "../../api/types";
 import { BBCode } from "../../components/BBCode";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { Icon } from "../../components/Icon";
+import { SectionHead } from "../../components/SectionHead";
 import { type BBHeading, headingsOf, parseBBCode } from "../../lib/bbcode";
 import { formatDate } from "../../lib/format";
 import { usePageTitle } from "../../lib/usePageTitle";
@@ -28,16 +29,19 @@ export function RulesPage() {
 
   return (
     <div className="page">
-      <div className="page-header">
-        <h1 ref={title} tabIndex={-1}>
-          Kurallar
-        </h1>
-        {rules && (
-          <div className="page-header-aside rules-updated">
-            Son güncelleme: <span className="num">{formatDate(rules.updated_at)}</span>
-          </div>
-        )}
-      </div>
+      <SectionHead
+        level="page"
+        className="rules-head"
+        title="Kurallar"
+        titleRef={title}
+        underRule={
+          rules && (
+            <span className="rules-updated">
+              Son güncelleme: <span className="num">{formatDate(rules.updated_at)}</span>
+            </span>
+          )
+        }
+      />
       <ErrorAlert message={error} onDismiss={() => setError(null)} />
       {!rules && !error && <p className="status">Yükleniyor…</p>}
       {rules && !rules.bbcode.trim() && <p className="status">Kurallar henüz yazılmadı.</p>}

@@ -326,6 +326,15 @@ const ICONS = {
       />
     </g>
   ),
+  // Qual.svg's join "+": Arial Bold's own glyph as the design embeds it (FontID0, 37.08px), 1:1 at
+  // 24px, centred in the box.
+  plusBold: (
+    <path
+      fill="currentColor"
+      stroke="none"
+      d="M9.682 2.712h4.636v6.917h6.971v4.746h-6.971v6.917h-4.636v-6.917h-6.971v-4.746h6.971z"
+    />
+  ),
   arrowBold: (
     <g transform="translate(-3564.451 -42.637) scale(1.93407)">
       <path

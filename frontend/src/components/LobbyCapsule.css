@@ -1,92 +1,136 @@
+/* A qualifier lobby at Qual.svg's own sizes, in its pixels from the letter pill's left edge and the
+   day tab's top. --cols (set by LobbyCapsule) is the number of team columns; LobbyCapsule.tsx draws
+   the rules with the same figures. Every part lays the designers' own shadow under it
+   (assets/glow/lobby*.png, with the design's overhang) on ::before and its see-through fill on
+   ::after, so a shadow never darkens its own fill. */
+.lobby-capsule,
+.lobby-capsule-list {
+  --lobby-col: 121.25px;
+  --lobby-body-w: calc(128.06px + var(--cols, 4) * var(--lobby-col));
+  --lobby-w: calc(165.97px + var(--cols, 4) * var(--lobby-col));
+}
+
 .lobby-capsule {
+  container: lobby / inline-size;
+  width: 100%;
+  max-width: var(--lobby-w);
+}
+
+.lobby-capsule-frame {
   position: relative;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  max-width: 760px;
+  width: var(--lobby-w);
+  height: 102.18px;
   isolation: isolate;
 }
 
-/* The lobby's letter on its pill, the day on a navy tab above it and the time on one below. */
-.lobby-capsule-head {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  margin-right: -20px;
+.lobby-capsule-body,
+.lobby-capsule-tab,
+.pill.lobby-capsule-name,
+.lobby-capsule-action .pill.lobby-join {
+  --shade: none;
+  --shade-inset: 0;
+  --fill: var(--clear);
+  position: absolute;
+  isolation: isolate;
+  background: none;
 }
 
-.lobby-capsule-name {
-  --pill: var(--color-current);
-  min-width: 72px;
-  height: 36px;
-  font-size: 24px;
+.lobby-capsule-body::before,
+.lobby-capsule-tab::before,
+.lobby-capsule-name::before,
+.lobby-capsule-action .lobby-join::before,
+.lobby-capsule-body::after,
+.lobby-capsule-tab::after,
+.lobby-capsule-name::after,
+.lobby-capsule-action .lobby-join::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
 }
 
-.lobby-capsule.is-done .lobby-capsule-name {
-  --pill: var(--color-pill);
+.lobby-capsule-body::before,
+.lobby-capsule-tab::before,
+.lobby-capsule-name::before,
+.lobby-capsule-action .lobby-join::before {
+  inset: var(--shade-inset);
+  background: var(--shade) center / 100% 100% no-repeat;
 }
 
-.lobby-capsule.is-live .lobby-capsule-name {
-  --pill: var(--color-live);
+.lobby-capsule-body::after,
+.lobby-capsule-tab::after,
+.lobby-capsule-name::after,
+.lobby-capsule-action .lobby-join::after {
+  inset: 0;
+  border-radius: inherit;
+  background: var(--fill);
 }
 
-.lobby-capsule-tab {
-  padding: 1px 12px;
-  border-radius: var(--radius-full);
-  background: var(--color-surface);
-  font-size: var(--text-sm);
-}
-
+/* The navy capsule, fading in from the left (0.35 under the letter to 0.9 at its end). */
 .lobby-capsule-body {
-  display: flex;
-  align-items: stretch;
-  min-width: 0;
-  padding-left: 22px;
-  border-radius: 0 var(--radius-xl) var(--radius-xl) 0;
-  background: color-mix(in srgb, var(--color-surface) 94%, transparent);
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+  --pill: var(--color-surface-raised);
+  --clear-dir: 270deg;
+  --shade: url("../assets/glow/lobby.png");
+  --shade-inset: -12.36px -12.77px -12.37px -12.77px;
+  z-index: 1;
+  top: 9.75px;
+  left: 35.37px;
+  width: var(--lobby-body-w);
+  height: 82.39px;
+  border-radius: var(--radius-full);
 }
 
-/* The teams on a two-row grid ruled by frost hairlines. */
+.lobby-capsule-rules {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  stroke: var(--color-frost);
+  stroke-opacity: 0.5;
+  stroke-width: 1.875;
+  stroke-linecap: round;
+}
+
+/* The teams on two rows of the rules' columns; the first row's names sit 2px lower, as drawn. */
 .lobby-capsule-grid {
-  flex: 1 1 auto;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 68.4px;
   display: grid;
-  grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
-  grid-auto-rows: 38px;
+  grid-template-columns: repeat(var(--cols, 4), var(--lobby-col));
+  grid-template-rows: 1fr 1fr;
   margin: 0;
-  padding: 0;
+  padding: 2px 0 0;
   list-style: none;
-  min-width: 0;
 }
 
 .lobby-capsule-cell {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   min-width: 0;
-  padding: 0 8px;
-  border-left: 1px solid var(--color-border-strong);
+  padding: 0 10px;
+  font-family: var(--font-sans);
   font-size: var(--text-md);
+  font-weight: 400;
   text-align: center;
 }
 
-.lobby-capsule-grid > :nth-child(-n + 4) {
-  border-bottom: 1px solid var(--color-border-strong);
-}
-
-.lobby-capsule-team {
+/* The name as drawn (regular Arial, not the name face), cut short with an ellipsis: the trigger's
+   own inline-flex would clip it bare. */
+.lobby-capsule-cell .lobby-capsule-team,
+.lobby-capsule-cell .lobby-capsule-referee {
+  display: inline-block;
   max-width: 100%;
   overflow: hidden;
   color: inherit;
-  font-family: var(--font-name);
+  font: inherit;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.lobby-capsule-cell.is-mine .lobby-capsule-team {
+.lobby-capsule-cell.is-mine {
   color: var(--color-primary);
 }
 
@@ -99,54 +143,40 @@
 }
 
 .lobby-capsule-cell.is-referee {
-  position: relative;
-  flex-direction: column;
-  gap: 1px;
   color: var(--color-referee);
-  font-weight: 700;
 }
 
-.lobby-capsule-cell.is-referee > span:first-child {
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
+/* The whistle on the capsule's bottom edge, centred under the referee. */
 .lobby-capsule-whistle {
-  display: inline-grid;
-  place-items: center;
-  width: 26px;
-  height: 11px;
+  --pill: var(--color-referee);
+  --clear-dir: 80deg;
+  position: absolute;
+  bottom: -5.8px;
+  left: 50%;
+  display: grid;
+  place-content: center;
+  width: 29.38px;
+  height: 11.6px;
   border-radius: var(--radius-full);
-  background: var(--color-referee);
+  background: var(--clear);
   color: var(--color-text);
+  transform: translateX(-50%);
 }
 
+/* The end column's lower row: the match page's pill under the join button. */
 .lobby-capsule-end {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  justify-content: center;
-  gap: 4px;
-  padding: 6px 26px 6px 10px;
-  border-left: 1px solid var(--color-border-strong);
-}
-
-.lobby-capsule-links {
-  display: flex;
-  gap: 6px;
-}
-
-.lobby-capsule-countdown,
-.lobby-capsule-state {
-  color: var(--color-text-muted);
-  font-size: var(--text-xs);
-  white-space: nowrap;
+  position: absolute;
+  top: 50%;
+  bottom: 0;
+  left: calc(68.4px + var(--cols, 4) * var(--lobby-col));
+  display: grid;
+  place-items: center;
+  width: 59.66px;
 }
 
 .lobby-capsule-live {
   --pill: var(--color-live);
+  min-width: 36px;
 }
 
 .lobby-capsule-live-dot {
@@ -157,28 +187,93 @@
   box-shadow: var(--glow-live);
 }
 
-/* The round button that leans on the capsule's end. */
-.lobby-capsule-action {
-  position: relative;
+/* The day over the letter, the time under it: navy tabs, strongest at their start. */
+.lobby-capsule-tab {
+  --pill: var(--color-surface-raised);
+  --clear-dir: 90deg;
+  --shade: url("../assets/glow/lobby-tab.png");
+  --shade-inset: -4.99px -5.01px -4.99px -5.41px;
   z-index: 2;
-  margin-left: -22px;
-  align-self: start;
-  margin-top: -4px;
+  left: 15.9px;
+  display: grid;
+  place-items: center;
+  width: 87.86px;
+  height: 19.97px;
+  border-radius: var(--radius-full);
+  font-family: var(--font-sans);
+  font-size: var(--text-md);
+  line-height: 1;
+  white-space: nowrap;
 }
 
-.lobby-join {
+.lobby-capsule-tab.is-day {
+  top: 0;
+  font-weight: 400;
+}
+
+.lobby-capsule-tab.is-time {
+  top: 82.21px;
+  font-weight: 700;
+}
+
+.pill.lobby-capsule-name {
   --pill: var(--color-current);
-  width: 56px;
-  height: 30px;
+  --clear-dir: 80deg;
+  --shade: url("../assets/glow/lobby-letter.png");
+  --shade-inset: -6.56px;
+  z-index: 2;
+  top: 33.97px;
+  left: 0;
+  width: 69.93px;
+  height: 32.81px;
+  padding: 0;
+  font-size: 23px;
+}
+
+.lobby-capsule.is-done .lobby-capsule-name {
+  --pill: var(--color-pill);
+}
+
+.lobby-capsule.is-live .lobby-capsule-name {
+  --pill: var(--color-live);
+}
+
+/* The round button on the end column's top row, just past the capsule's end. */
+.lobby-capsule-action {
+  position: absolute;
+  z-index: 2;
+  top: 15.81px;
+  right: 0;
+  width: 57.19px;
+  height: 30.2px;
+}
+
+.lobby-capsule-action .pill.lobby-join {
+  --pill: var(--color-current);
+  --shade: url("../assets/glow/lobby-action.png");
+  --shade-inset: -6.04px;
+  inset: 0;
+  width: auto;
+  height: auto;
   padding: 0;
 }
 
-.lobby-join.is-mine {
+.lobby-capsule-action .pill.lobby-join.is-mine {
   --pill: var(--color-primary);
 }
 
-.lobby-join.is-mine:hover:not(:disabled) {
+.lobby-capsule-action .pill.lobby-join.is-mine:hover:not(:disabled) {
   --pill: var(--color-danger-fill);
+}
+
+.lobby-capsule-action .pill.lobby-join:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* The glyphs on their soft shadows, centred in the button. */
+.lobby-join svg {
+  filter: drop-shadow(0 0 2.5px rgba(0, 0, 0, 0.45));
 }
 
 .lobby-join .lobby-join-leave {
@@ -193,54 +288,97 @@
   display: block;
 }
 
-.lobby-capsule-grid-wrap {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(600px, 100%), 1fr));
-  gap: var(--space-6) var(--space-5);
-}
-
-@media (max-width: 720px) {
-  .lobby-capsule {
-    grid-template-columns: 1fr;
+/* Narrower than the drawn capsule (a phone, a narrow column): the day, letter and time on one line
+   over the body, the teams two to a line on frost hairlines, the join button on the body's top
+   edge and the match page's pill at its foot. */
+@container lobby (width < 640px) {
+  .lobby-capsule-frame {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    column-gap: 6px;
+    width: auto;
+    height: auto;
   }
 
-  .lobby-capsule-head {
-    flex-direction: row;
-    justify-content: center;
-    margin: 0 0 -8px;
+  .lobby-capsule-tab,
+  .pill.lobby-capsule-name {
+    position: relative;
+    inset: auto;
+    grid-row: 1;
+  }
+
+  .lobby-capsule-tab.is-day {
+    top: auto;
+    justify-self: end;
+  }
+
+  .lobby-capsule-tab.is-time {
+    top: auto;
+    justify-self: start;
   }
 
   .lobby-capsule-body {
-    flex-direction: column;
-    padding: 14px 0 0;
+    position: relative;
+    inset: auto;
+    grid-row: 2;
+    grid-column: 1 / -1;
+    width: auto;
+    height: auto;
+    margin-top: -16px;
+    padding-top: 22px;
     border-radius: var(--radius-xl);
   }
 
-  /* Two teams a line on a phone, each line on a hairline. */
-  .lobby-capsule-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .lobby-capsule-body::before {
+    inset: -12px;
+    border-radius: inherit;
   }
 
-  .lobby-capsule-cell,
-  .lobby-capsule-grid > :nth-child(-n + 4) {
-    border-left: 0;
-    border-bottom: 1px solid var(--color-border-strong);
+  .lobby-capsule-rules {
+    display: none;
+  }
+
+  .lobby-capsule-grid {
+    position: static;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: none;
+    grid-auto-rows: 40px;
+    padding: 0;
+  }
+
+  .lobby-capsule-cell {
+    border-top: 1.875px solid color-mix(in srgb, var(--color-frost) 50%, transparent);
   }
 
   .lobby-capsule-cell:nth-child(even) {
-    border-left: 1px solid var(--color-border-strong);
+    border-left: 1.875px solid color-mix(in srgb, var(--color-frost) 50%, transparent);
+  }
+
+  .lobby-capsule-cell.is-referee {
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .lobby-capsule-whistle {
+    position: static;
+    transform: none;
   }
 
   .lobby-capsule-end {
-    flex-direction: row;
-    justify-content: space-between;
-    padding: 8px 14px;
-    border-left: 0;
-    border-top: 1px solid var(--color-border-strong);
+    position: static;
+    display: flex;
+    justify-content: flex-end;
+    width: auto;
+    padding: 8px 16px 10px;
+    border-top: 1.875px solid color-mix(in srgb, var(--color-frost) 50%, transparent);
   }
 
+  /* the join button at the foot's start, across from the match page's pill */
   .lobby-capsule-action {
-    justify-self: center;
-    margin: 8px 0 0;
+    top: auto;
+    right: auto;
+    bottom: 4px;
+    left: 16px;
   }
 }
