@@ -1,6 +1,8 @@
 /* The designs' frame is 1920×1440 (4:3). Each frame covers the window at that shape; the top one
    hangs from the window's top, the bottom one from its bottom. Every layer's box is the designs'
-   own, as a share of the frame. */
+   own, as a share of the frame. The grain is not in the frame: it tiles the window from its corner,
+   a grain per device pixel (lib/grain.ts sets --grain and --grain-size, the overlay's ground uses the
+   same), and is the flat ground until it's drawn. */
 .backdrop {
   position: fixed;
   inset: 0;
@@ -8,6 +10,15 @@
   overflow: hidden;
   pointer-events: none;
   background: var(--color-bg);
+}
+
+/* Pixelated so a fractional pixel density never blurs a grain into its neighbours. */
+.backdrop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--grain, none) 0 0 / var(--grain-size, auto) repeat;
+  image-rendering: pixelated;
 }
 
 .backdrop-frame {
@@ -29,12 +40,6 @@
   display: block;
   max-width: none;
   user-select: none;
-}
-
-.backdrop-grain {
-  inset: 0;
-  width: 100%;
-  height: 100%;
 }
 
 .backdrop-beam {

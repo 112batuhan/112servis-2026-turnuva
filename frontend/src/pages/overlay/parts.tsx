@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode }
 import { API_URL } from "../../api/client";
 import type { PublicMatch, Team } from "../../api/types";
 import { firstTo } from "../../lib/bestOf";
+import { useGrain } from "../../lib/grain";
 import type { PoolEntry } from "../../lib/matchPool";
 import type { Tally } from "../../lib/liveRoom";
 import "./Overlay.css";
@@ -34,6 +35,8 @@ export function OverlayStage({
     window.addEventListener("resize", fit);
     return () => window.removeEventListener("resize", fit);
   }, []);
+  const groundRef = useRef<HTMLDivElement>(null);
+  useGrain(groundRef, scale);
   const ground =
     holes.length > 0
       ? { clipPath: `path(evenodd, "M0 0H1920V1080H0Z ${holes.map(holePath).join(" ")}")` }
@@ -41,7 +44,7 @@ export function OverlayStage({
   return (
     <div className="ov-viewport">
       <div className={`ov-stage ${className}`} style={{ "--ov-scale": scale } as CSSProperties}>
-        <div className="ov-ground" style={ground} aria-hidden="true" />
+        <div ref={groundRef} className="ov-ground" style={ground} aria-hidden="true" />
         {children}
       </div>
     </div>
