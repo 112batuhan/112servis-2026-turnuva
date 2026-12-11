@@ -201,10 +201,19 @@
   font-weight: 700;
 }
 
+/* Each half has a fixed slot (room for "FF" or two figures) beside the blades, scored or not, so
+   the teams line up from row to row; the figures sit against the blades. */
 .fixture-score .num {
-  min-width: 1ch;
-  text-align: center;
+  min-width: 1.3em;
   animation: fixture-flash 900ms var(--ease-out);
+}
+
+.fixture-score .num:first-child {
+  text-align: right;
+}
+
+.fixture-score .num:empty {
+  animation: none;
 }
 
 .fixture-vs {
@@ -402,7 +411,11 @@
       "stage stage stage stage";
   }
 
+  /* the time drops under the date rather than run under the links */
   .fixture-when {
+    flex-wrap: wrap;
+    gap: 0 8px;
+    line-height: 1.2;
     font-size: var(--text-sm);
   }
 

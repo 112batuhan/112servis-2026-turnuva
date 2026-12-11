@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { readString, writeString } from "../lib/storage";
 import { Icon, type IconName } from "./Icon";
+import { ViewCycler } from "./ViewCycler";
 import "./bracket/BracketViewTabs.css";
 
 export type TeamView = "cards" | "rows";
@@ -26,10 +27,7 @@ export function useTeamView(key: string) {
   return [view, select] as const;
 }
 
-/**
- * The public page's switch, as the designs draw it (and the bracket's BracketViewCycler): the
- * current view's name on a glass pill between a chevron back and a chevron on.
- */
+/** The public page's view switch (`ViewCycler`, as on the bracket page): cards and rows. */
 export function TeamViewCycler({
   view,
   onChange,
@@ -37,30 +35,7 @@ export function TeamViewCycler({
   view: TeamView;
   onChange: (view: TeamView) => void;
 }) {
-  const i = VIEWS.findIndex((v) => v.view === view);
-  const other = VIEWS[(i + 1) % VIEWS.length];
-  return (
-    <div className="view-cycler" role="group" aria-label="Görünüm">
-      {(["chevronLeft", null, "chevronRight"] as const).map((icon) =>
-        icon ? (
-          <button
-            key={icon}
-            type="button"
-            className="view-cycler-arrow"
-            aria-label={`${other.label} görünümüne geç`}
-            title={other.label}
-            onClick={() => onChange(other.view)}
-          >
-            <Icon name={icon} size={18} />
-          </button>
-        ) : (
-          <span key="current" className="pill view-cycler-current" aria-live="polite">
-            {VIEWS[i]?.label}
-          </span>
-        ),
-      )}
-    </div>
-  );
+  return <ViewCycler views={VIEWS} view={view} onChange={onChange} />;
 }
 
 /** Switches a team list between cards and rows; styled like the bracket's view tabs. */

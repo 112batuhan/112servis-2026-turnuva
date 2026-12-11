@@ -1,3 +1,26 @@
+/* Beside the title: the view switch, then the stage pills a step further off, so they read as two
+   controls rather than one row. */
+.bracket-page-lead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  min-width: 0;
+}
+
+/* The view switch and every stage need more room than the other pages' leads: below 1024px they take
+   their own row under the title (SectionHead's narrow layout, earlier), so the rule keeps its length. */
+@media (max-width: 1024px) {
+  .bracket-page .section-head {
+    grid-template-columns: auto minmax(40px, 1fr) auto;
+    grid-template-areas:
+      "title rule ornament"
+      "lead lead lead"
+      "below below below";
+    row-gap: var(--space-2);
+  }
+}
+
 .bracket-page .bracket-search .input {
   height: 28px;
   border-radius: var(--radius-full);

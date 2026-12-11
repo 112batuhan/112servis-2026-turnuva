@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { readString, writeString } from "../../lib/storage";
 import { Icon, type IconName } from "../Icon";
+import { ViewCycler } from "../ViewCycler";
 import "./BracketViewTabs.css";
 
 export type BracketView = "grid" | "list" | "calendar";
@@ -105,10 +106,7 @@ const CYCLE: { view: BracketView; label: string }[] = [
   { view: "calendar", label: "Takvim" },
 ];
 
-/**
- * The public pages' way to switch the view, as the designs draw it: the current view's name on a
- * glass pill between a chevron back and a chevron on.
- */
+/** The bracket page's view switch (`ViewCycler`): Braket, Liste, Takvim, round and round. */
 export function BracketViewCycler({
   view,
   onChange,
@@ -116,32 +114,5 @@ export function BracketViewCycler({
   view: BracketView;
   onChange: (view: BracketView) => void;
 }) {
-  const i = CYCLE.findIndex((v) => v.view === view);
-  const prev = CYCLE[(i + CYCLE.length - 1) % CYCLE.length];
-  const next = CYCLE[(i + 1) % CYCLE.length];
-  return (
-    <div className="view-cycler" role="group" aria-label="Görünüm">
-      <button
-        type="button"
-        className="view-cycler-arrow"
-        aria-label={`${prev.label} görünümüne geç`}
-        title={prev.label}
-        onClick={() => onChange(prev.view)}
-      >
-        <Icon name="chevronLeft" size={18} />
-      </button>
-      <span className="pill view-cycler-current" aria-live="polite">
-        {CYCLE[i]?.label}
-      </span>
-      <button
-        type="button"
-        className="view-cycler-arrow"
-        aria-label={`${next.label} görünümüne geç`}
-        title={next.label}
-        onClick={() => onChange(next.view)}
-      >
-        <Icon name="chevronRight" size={18} />
-      </button>
-    </div>
-  );
+  return <ViewCycler views={CYCLE} view={view} onChange={onChange} />;
 }

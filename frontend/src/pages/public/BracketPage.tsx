@@ -107,12 +107,12 @@ export function BracketPage() {
         level="page"
         title="Maçlar"
         lead={
-          data && data.matches.length > 0 && <BracketViewCycler view={view} onChange={pickView} />
-        }
-        below={
+          // The view, then the stages beside it, before the rule (as Mappool, İstatistik and
+          // Pick'em set their stage pills).
           data &&
           data.matches.length > 0 && (
-            <>
+            <div className="bracket-page-lead">
+              <BracketViewCycler view={view} onChange={pickView} />
               <nav className="stage-pills" aria-label="Stage">
                 {stageGroups
                   .filter((g) => g.stage)
@@ -132,6 +132,13 @@ export function BracketPage() {
                     </button>
                   ))}
               </nav>
+            </div>
+          )
+        }
+        below={
+          data &&
+          data.matches.length > 0 && (
+            <>
               <BracketSearch query={search.query} onChange={search.setQuery} hits={search.hits} />
               {view === "grid" && <CountdownToggle on={countdown} onToggle={toggleCountdown} />}
               <LocalTimeNote />

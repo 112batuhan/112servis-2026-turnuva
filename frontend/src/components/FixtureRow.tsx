@@ -132,20 +132,16 @@ export function FixtureRow({
               : "Oynanmadı"
           }
         >
-          {halves ? (
-            <>
-              {/* Keyed by the figure, so a half that changes while live is new and flashes once. */}
-              <span key={`1:${halves[0]}`} className="num">
-                {halves[0]}
-              </span>
-              <Icon name="vs" size={13} className="fixture-vs" />
-              <span key={`2:${halves[1]}`} className="num">
-                {halves[1]}
-              </span>
-            </>
-          ) : (
-            <Icon name="vs" size={13} className="fixture-vs" />
-          )}
+          {/* Both halves are always there, empty before it's played, so the teams sit in the same
+              place on every row. Keyed by the figure, so a half that changes while live is new and
+              flashes once. */}
+          <span key={`1:${halves?.[0] ?? ""}`} className="num">
+            {halves?.[0]}
+          </span>
+          <Icon name="vs" size={13} className="fixture-vs" />
+          <span key={`2:${halves?.[1] ?? ""}`} className="num">
+            {halves?.[1]}
+          </span>
         </span>
         {side(2)}
       </Link>
