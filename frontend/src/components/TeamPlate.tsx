@@ -28,9 +28,10 @@ interface Props {
 }
 
 /**
- * A team as the designs draw it: its banner in a rounded frame, its value on a pill above, each
- * player's avatar in a pill frame at a top corner with their name and rank under it, and the team's
- * name on a glass pill along the bottom. A team over the rank limit wears its value in red.
+ * A team as Takımlar.svg draws it: its banner on a capsule, its value on a mint pill on the
+ * banner's top edge and its name on one on the bottom edge, each player's avatar in a pill frame
+ * on a side edge with their name and rank under it. A team over the rank limit wears its value in
+ * red.
  */
 export function TeamPlate({
   team,
@@ -78,6 +79,7 @@ export function TeamPlate({
         title={team.rank_warning ? RANK_WARNING_LABELS[team.rank_warning] : "Takım değeri"}
       >
         {value ?? formatTeamValue(team.team_value)}
+        {qualifier && <QualifierPlace place={qualifier} />}
       </span>
       {[left, right].map((p, i) =>
         p ? (
@@ -91,25 +93,6 @@ export function TeamPlate({
       )}
       <div className="team-plate-foot">
         <h3 className="pill team-plate-name">{name ?? team.name}</h3>
-        {qualifier && (
-          <span
-            className={
-              qualifier.eliminated
-                ? "pill pill-sm team-plate-seed is-out"
-                : "pill pill-sm team-plate-seed"
-            }
-            title={
-              qualifier.eliminated
-                ? "Eleme sıralaması: bracket'e giremedi"
-                : qualifier.pending
-                  ? "Eleme sıralaması: lobisi sürüyor"
-                  : "Eleme sıralaması"
-            }
-          >
-            Eleme #{qualifier.rank}
-            {qualifier.pending && " · sürüyor"}
-          </span>
-        )}
         {children}
       </div>
       {showMatches && (
@@ -146,6 +129,20 @@ export function TeamPlate({
         </div>
       )}
     </article>
+  );
+}
+
+/** The team's qualifier place, beside its value in the same pill: "21.365 | #7". */
+function QualifierPlace({ place }: { place: QualifierPlace }) {
+  const note = place.eliminated ? "bracket'e giremedi" : place.pending ? "lobisi sürüyor" : null;
+  const classes = ["team-plate-seed", place.eliminated && "is-out", place.pending && "is-pending"]
+    .filter(Boolean)
+    .join(" ");
+  return (
+    <span className={classes} title={`Eleme sıralaması${note ? `: ${note}` : ""}`}>
+      <span className="sr-only">, eleme sıralaması </span>#{place.rank}
+      {note && <span className="sr-only"> ({note})</span>}
+    </span>
   );
 }
 

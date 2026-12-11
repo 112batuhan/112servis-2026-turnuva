@@ -104,6 +104,8 @@
   --color-team-blue-soft: rgba(199, 255, 206, 0.16);
   --color-team-red: var(--color-purple);
   --color-team-red-soft: rgba(243, 199, 255, 0.16);
+  /* a team's value and name pills on its plate (Takımlar.svg's mint, whichever side it plays) */
+  --color-team-plate: var(--color-green);
 
   /* match codes by side of the bracket, as pills: winners (W12) green, losers (L7) red */
   --color-code-winners: var(--color-current);

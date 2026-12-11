@@ -130,10 +130,14 @@
   overflow: visible;
 }
 
+/* The banner's upload, just above the name pill, inside the banner (Takımım2.svg). */
 .my-team-banner-actions {
+  position: absolute;
+  bottom: calc(100% + var(--space-2));
+  left: 50%;
   display: flex;
   gap: var(--space-2);
-  order: -1;
+  transform: translateX(-50%);
 }
 
 .my-team-upload {

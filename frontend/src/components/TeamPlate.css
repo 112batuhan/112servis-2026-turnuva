@@ -1,11 +1,16 @@
-/* The plate's parts are placed on a fixed frame, scaled by --plate (1 in the lists, 1.85 on /team),
-   so the designs' proportions hold at both sizes. */
+/* A team as Takımlar.svg draws it, on the design's own 421 × 131 frame (1920 px wide) scaled by
+   --plate (1 in the lists, 1.85 on /team): the banner on a 275 × 107 capsule in the middle, the
+   value pill centred on its top edge and the name pill on its bottom edge, each player's avatar
+   (88 × 43) centred on a side edge with their name pill (146 × 24) and rank under it. Every part
+   is placed in design pixels (--u) so the proportions hold at any width. */
 .team-plate {
   --plate: 1;
+  /* one design pixel; unregistered, so it resolves in the parts, against this container */
+  --u: calc(100cqw / 421);
   position: relative;
-  width: calc(390px * var(--plate));
+  width: calc(421px * var(--plate));
   max-width: 100%;
-  aspect-ratio: 390 / 150;
+  aspect-ratio: 421 / 131;
   container-type: inline-size;
   isolation: isolate;
 }
@@ -25,62 +30,89 @@
   }
 }
 
-/* The banner in its rounded frame, in the middle, over the designers' shadow. */
+/* The banner on its capsule, over the designer's soft shadow (the map cover's, ~16 px round it). */
 .team-plate-banner {
   position: absolute;
-  left: 17%;
-  right: 17%;
-  top: 9%;
-  bottom: 7%;
-  overflow: hidden;
-  border-radius: 999px / 50%;
-  background: var(--color-surface-raised);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
+  top: calc(11.8 * var(--u));
+  left: calc(72.9 * var(--u));
+  z-index: 1;
+  width: calc(275.3 * var(--u));
+  height: calc(107 * var(--u));
+  border-radius: var(--radius-full);
 }
 
-.team-plate-banner img {
+.team-plate-banner::before {
+  content: "";
+  position: absolute;
+  inset: -15% -5.8%;
+  z-index: -1;
+  background: url("../assets/glow/cover.png") center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+.team-plate-banner img,
+.team-plate-monogram {
   display: block;
   width: 100%;
   height: 100%;
+  border-radius: inherit;
   object-fit: cover;
-}
-
-.team-plate-banner::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(8, 27, 43, 0.15), rgba(8, 27, 43, 0.45));
+  /* it fades in from the left as the design's banner layer does (Takımlar_ImgID127's own alpha:
+     about 35% at its left edge rising to full at its right), so the night shows through */
+  mask-image: linear-gradient(
+    to right,
+    color-mix(in srgb, #000 var(--mask-weak), transparent),
+    #000
+  );
 }
 
 .team-plate-monogram {
   display: grid;
   place-items: center;
-  height: 100%;
+  background: var(--color-surface-raised);
   color: var(--color-frost-soft);
   font-family: var(--font-display);
-  font-size: 46cqw;
+  font-size: calc(80 * var(--u));
   font-style: italic;
   line-height: 1;
 }
 
-.team-plate-value {
-  --pill: color-mix(in srgb, var(--color-frost) 38%, var(--color-pill));
+/* The value and the name: see-through mint pills, each centred on an edge of the banner. They
+   keep the site's fill (--clear) but at the design's own lighter mask for them, 14% at the left
+   rising to 56% at the right, so the white ink holds over the mint and the banner shows through.
+   Over the limit, the value goes red. */
+.pill.team-plate-value,
+.pill.team-plate-name {
+  --pill: var(--color-team-plate);
+  --clear-dir: 280deg;
+  --mask-strong: 56%;
+  --mask-mid: 30%;
+  --mask-weak: 14%;
   position: absolute;
-  top: 6%;
   left: 50%;
   z-index: 2;
-  height: 7.4cqw;
-  min-width: 30cqw;
-  padding: 0 4cqw;
-  font-size: 4.4cqw;
+  height: calc(23.6 * var(--u));
+  min-width: calc(117.7 * var(--u));
+  padding: 0 calc(13 * var(--u));
+  font-size: calc(17.9 * var(--u));
   transform: translateX(-50%);
 }
 
-.team-plate.is-warning .team-plate-value {
+/* the value in the figure face (.num), the name in the name face */
+.pill.team-plate-value {
+  top: 0;
+}
+
+.pill.team-plate-name {
+  font-family: var(--font-name);
+}
+
+.team-plate.is-warning .pill.team-plate-value {
   --pill: var(--color-danger-fill);
 }
 
-/* A player at a top corner: the avatar in a pill frame, the name on a navy pill, the rank under. */
+/* A player on a side edge of the banner: the avatar in a pill frame on the design's soft shadow,
+   the name on a navy pill, the rank under it. */
 .team-plate-player {
   position: absolute;
   top: 0;
@@ -88,52 +120,92 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: 30cqw;
+  width: calc(146 * var(--u));
   color: var(--color-text);
   text-decoration: none;
+  transform: translateX(-50%);
 }
 
 .team-plate-player.is-left {
-  left: 3%;
+  left: calc(72.9 * var(--u));
 }
 
 .team-plate-player.is-right {
-  right: 3%;
+  left: calc(348.2 * var(--u));
 }
 
 .team-plate-avatar {
+  position: relative;
+  isolation: isolate;
   display: block;
-  width: 23cqw;
-  height: 11.5cqw;
-  overflow: hidden;
+  width: calc(87.9 * var(--u));
+  height: calc(43 * var(--u));
   border-radius: var(--radius-full);
+}
+
+.team-plate-avatar::before,
+.team-plate-avatar::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.team-plate-avatar::before {
+  inset: calc(-6.4 * var(--u));
+  border-radius: 0;
+  background: url("../assets/glow/avatar.png") center / 100% 100% no-repeat;
+}
+
+/* the frame's own fill, under the picture: what shows when there's none */
+.team-plate-avatar::after {
+  inset: 0;
   background: var(--color-surface-raised);
-  box-shadow:
-    0 0 0 0.6cqw color-mix(in srgb, var(--color-frost) 40%, transparent),
-    0 4px 10px rgba(0, 0, 0, 0.4);
 }
 
 .team-plate-avatar img {
   display: block;
   width: 100%;
   height: 100%;
+  border-radius: inherit;
   object-fit: cover;
 }
 
+/* The name pill: navy, strong at its outer bottom on the left and its outer top on the right, as
+   the design's two masks run. */
 .team-plate-player-name {
-  max-width: 100%;
-  margin-top: 2cqw;
-  padding: 0.4cqw 4cqw;
+  --pill: var(--color-surface-raised);
+  --clear-dir: 348deg;
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  height: calc(24 * var(--u));
+  margin-top: calc(10.3 * var(--u));
+  padding: 0 calc(12 * var(--u));
   overflow: hidden;
   border-radius: var(--radius-full);
-  background: color-mix(in srgb, var(--color-surface) 92%, transparent);
-  font-size: 3.6cqw;
+  background: var(--clear);
+  font-size: calc(15.4 * var(--u));
+  line-height: calc(24 * var(--u));
+  text-align: center;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+.team-plate-player.is-right .team-plate-player-name {
+  --clear-dir: 160deg;
+}
+
 .team-plate-rank {
-  font-size: 3cqw;
+  max-width: 100%;
+  margin-top: calc(2.5 * var(--u));
+  overflow: hidden;
+  font-size: calc(13 * var(--u));
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  text-shadow: var(--clear-ink-shadow);
+  white-space: nowrap;
 }
 
 a.team-plate-player:hover .team-plate-player-name {
@@ -141,59 +213,76 @@ a.team-plate-player:hover .team-plate-player-name {
   text-underline-offset: 0.2em;
 }
 
-.team-plate-player.is-empty {
+a.team-plate-player:focus-visible {
+  outline: none;
+}
+
+a.team-plate-player:focus-visible .team-plate-player-name {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.team-plate-player.is-empty .team-plate-avatar,
+.team-plate-player.is-empty .team-plate-player-name {
   opacity: 0.5;
 }
 
+/* The name sits on the banner's bottom edge; the banner upload on /team sits just above it. */
 .team-plate-foot {
   position: absolute;
+  top: calc(107 * var(--u));
   left: 50%;
-  bottom: 0;
   z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1cqw;
-  max-width: 76%;
-  transform: translate(-50%, 30%);
+  gap: calc(6 * var(--u));
+  width: 96%;
+  transform: translateX(-50%);
 }
 
-.team-plate-name {
-  --pill: color-mix(in srgb, var(--color-frost) 38%, var(--color-pill));
+.pill.team-plate-name {
+  position: static;
   max-width: 100%;
-  height: auto;
-  min-height: 6.6cqw;
   margin: 0;
-  padding: 0.6cqw 5cqw;
   overflow: hidden;
-  font-family: var(--font-name);
-  font-size: 4.4cqw;
   text-overflow: ellipsis;
+  transform: none;
 }
 
+/* The team's qualifier place, beside its value in the same pill, past a thin white divider as
+   tall as the figures. Still being played, it's italic; out of the bracket, it's struck through
+   and dimmed. */
 .team-plate-seed {
-  --pill: var(--color-surface-raised);
-  height: auto;
-  padding: 0.4cqw 3cqw;
-  font-size: 3cqw;
-  font-weight: 400;
+  margin-left: calc(4 * var(--u));
+  padding-left: calc(8 * var(--u));
+  border-left: 1px solid color-mix(in srgb, var(--color-text) 55%, transparent);
+  line-height: 1;
+}
+
+.team-plate-seed.is-pending {
+  font-style: italic;
 }
 
 .team-plate-seed.is-out {
-  --pill: var(--color-danger-fill);
+  opacity: 0.6;
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
 }
 
+/* The team's matches, from a small round button on the banner, just above the name pill, clear
+   of both players' ranks. */
 .team-plate-matches-toggle {
   position: absolute;
-  right: 18%;
-  bottom: 10%;
+  top: calc(80 * var(--u));
+  left: calc(198.5 * var(--u));
   z-index: 2;
   display: grid;
   place-items: center;
-  width: 7.4cqw;
-  height: 7.4cqw;
-  min-width: 26px;
-  min-height: 26px;
+  width: calc(24 * var(--u));
+  height: calc(24 * var(--u));
+  min-width: 24px;
+  min-height: 24px;
   padding: 0;
   border: 0;
   border-radius: 50%;
@@ -232,12 +321,14 @@ a.team-plate-player:hover .team-plate-player-name {
   margin-bottom: var(--space-2);
 }
 
-/* The lists of plates: as many per row as fit, with room for the players over each plate's top and
-   the name under its foot. */
+/* The lists of plates: four across at the design's width, as many as fit below it (a plate gives
+   up some of its 421 px before a column goes), with room under each for what hangs below its
+   frame. */
 .team-plate-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr));
   justify-items: center;
-  gap: var(--space-7) var(--space-4);
+  gap: var(--space-7) var(--space-5);
+  padding-top: var(--space-3);
   padding-bottom: var(--space-5);
 }

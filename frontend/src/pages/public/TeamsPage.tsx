@@ -5,11 +5,13 @@ import { fetchPublicTeams } from "../../api/teams";
 import type { TeamList } from "../../api/types";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { RanksUpdated } from "../../components/RanksUpdated";
+import { SectionHead } from "../../components/SectionHead";
 import { TeamPlate } from "../../components/TeamPlate";
 import { TeamRow, TeamRows } from "../../components/TeamRow";
-import { TeamViewTabs, useTeamView } from "../../components/TeamViewTabs";
+import { TeamViewCycler, useTeamView } from "../../components/TeamViewTabs";
 import { teamAnchorId } from "../../lib/teamLink";
 import { usePageTitle } from "../../lib/usePageTitle";
+import "./TeamsPage.css";
 
 export function TeamsPage() {
   usePageTitle("Takımlar");
@@ -35,21 +37,25 @@ export function TeamsPage() {
 
   return (
     <div className="page">
-      <div className="page-header">
-        <h1>Kayıtlı Takımlar</h1>
-        {teams && <span className="badge">{teams.length}</span>}
-        {list?.frozen && (
-          <span className="badge badge-success" title="Takımlar kesinleşti">
-            Kesinleşti
-          </span>
-        )}
-        {list && (
-          <div className="page-header-aside">
-            <RanksUpdated at={list.ranks_updated_at} />
-            <TeamViewTabs view={view} onChange={setView} />
-          </div>
-        )}
-      </div>
+      <SectionHead
+        level="page"
+        className="teams-head"
+        title="Kayıtlı Takımlar"
+        lead={
+          teams && (
+            <>
+              <span className="section-head-count">{teams.length}</span>
+              {list?.frozen && (
+                <span className="badge badge-success" title="Takımlar kesinleşti">
+                  Kesinleşti
+                </span>
+              )}
+              <TeamViewCycler view={view} onChange={setView} />
+            </>
+          )
+        }
+        underRule={list && <RanksUpdated at={list.ranks_updated_at} />}
+      />
       <ErrorAlert message={error} onDismiss={() => setError(null)} />
       {!teams && !error && <p className="status">Yükleniyor…</p>}
       {teams?.length === 0 && <p className="status">Henüz takım yok.</p>}

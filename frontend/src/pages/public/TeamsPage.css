@@ -1,0 +1,23 @@
+/* The rank note sits under the rule, from where it starts. On phones the rule's cell is too narrow
+   for it, so it takes its own line under the count and the view switch. */
+.teams-head .section-head-under {
+  white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  .section-head.teams-head {
+    grid-template-areas:
+      "title rule ornament"
+      "lead lead lead"
+      "under under under"
+      "below below below";
+  }
+
+  .teams-head .section-head-under {
+    grid-area: under;
+    align-self: start;
+    padding-left: 0;
+    margin-bottom: 0;
+    white-space: normal;
+  }
+}

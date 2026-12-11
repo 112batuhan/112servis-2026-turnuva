@@ -48,6 +48,15 @@
   min-width: 0;
 }
 
+/* A count beside the title ("Kayıtlı Takımlar 32"), as .page-header sets one. */
+.section-head-count {
+  color: var(--color-text-muted);
+  font-family: var(--font-figure);
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
 /* The dot before the rule, the rule with round ends, the dot after it. */
 .section-head-rule {
   grid-area: rule;
