@@ -10,45 +10,87 @@
   container-type: inline-size;
 }
 
-/* The capsule: deep navy fading out towards its end, over the designers' soft shadow. Its columns
-   line up from row to row. */
+/* The capsule, as Maçlar.svg and Ana Sayfa.svg draw it: raised navy fading in from the left (0.35
+   at its start to 0.9 at its end: the pill mask read the other way, the same fill as a qualifier
+   lobby's body), over the designers' soft shadow. The code pill hangs centred on its start and the
+   live pill on its end, half outside it; the row steps in by half a pill (--fixture-tab) so they
+   stay inside the list's box. Its columns line up from row to row. */
 .fixture-row {
+  --fixture-tab: 22px;
   position: relative;
   display: grid;
   grid-template-columns:
-    minmax(52px, auto) 140px minmax(0, 1fr) 210px
-    auto 186px;
+    minmax(var(--fixture-tab), auto) 140px minmax(0, 1fr) 210px
+    auto 154px;
   grid-template-areas: "code when versus staff stage links";
   align-items: center;
   column-gap: var(--space-4);
-  min-height: 34px;
-  padding: 4px 6px 4px 4px;
+  min-height: 33px;
+  margin-inline: var(--fixture-tab);
+  /* the end keeps room for the live pill's inner half and the design's 12.7px before it, live or
+     not, so the columns stay put */
+  padding: 4px 35px 4px 0;
   border-radius: var(--radius-full);
-  background: linear-gradient(
-    90deg,
-    var(--color-surface) 0%,
-    color-mix(in srgb, var(--color-surface) 92%, transparent) 70%,
-    color-mix(in srgb, var(--color-surface) 35%, transparent) 100%
-  );
   font-size: var(--text-md);
   isolation: isolate;
 }
 
-.fixture-row::before {
+/* The shadow (5px round it in the design, a little more on the left), then the fill over it; both
+   under the pills' own shadows (z-index -1 below). */
+.fixture-row::before,
+.fixture-row::after {
   content: "";
   position: absolute;
-  inset: -4px -10px -10px;
-  z-index: -1;
-  background: url("../assets/glow/row.png") center / 100% 100% no-repeat;
-  opacity: 0.85;
+  z-index: -2;
   pointer-events: none;
+}
+
+.fixture-row::before {
+  inset: -4.95px -4.95px -4.95px -5.63px;
+  background: url("../assets/glow/row.png") center / 100% 100% no-repeat;
+}
+
+.fixture-row::after {
+  --pill: var(--color-surface-raised);
+  --clear-dir: 270deg;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--clear);
 }
 
 .fixture-row.has-actions {
   grid-template-columns:
-    minmax(52px, auto) 140px minmax(0, 1fr) 210px
-    auto 186px auto;
+    minmax(var(--fixture-tab), auto) 140px minmax(0, 1fr) 210px
+    auto 154px auto;
   grid-template-areas: "code when versus staff stage links actions";
+}
+
+/* The pills on the capsule's ends lay the designers' pill shadow under them (10.3px round, as
+   drawn) and their fill over it, so the shadow never darkens its own pill. */
+.fixture-row .fixture-edge {
+  position: relative;
+  isolation: isolate;
+  min-width: 44px;
+  background: none;
+}
+
+.fixture-row .fixture-edge::before,
+.fixture-row .fixture-edge::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.fixture-row .fixture-edge::before {
+  inset: -10.34px -10.32px;
+  background: url("../assets/glow/pill.png") center / 100% 100% no-repeat;
+}
+
+.fixture-row .fixture-edge::after {
+  inset: 0;
+  border-radius: inherit;
+  background: var(--clear);
 }
 
 .fixture-actions {
@@ -62,20 +104,22 @@
 }
 
 .fixture-row.is-potential {
-  background: none;
   box-shadow: inset 0 0 0 1px var(--color-border-strong);
   border: 1px dashed transparent;
 }
 
-.fixture-row.is-potential::before {
+.fixture-row.is-potential::before,
+.fixture-row.is-potential::after {
   display: none;
 }
 
+/* Starts half a pill before the capsule, so the code pill sits centred on its start. */
 .fixture-code-cell {
   grid-area: code;
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  margin-left: calc(-1 * var(--fixture-tab));
 }
 
 .fixture-potential {
@@ -248,13 +292,14 @@
   white-space: nowrap;
 }
 
-/* The match's page, its room and the live dot, in fixed places so they line up. */
+/* The match's page and its room in fixed places so they line up, 16.8px apart as drawn; the live
+   pill leaves the grid for the capsule's end. */
 .fixture-links {
   grid-area: links;
   display: grid;
-  grid-template-columns: 44px 1fr 40px;
+  grid-template-columns: 44px minmax(0, 1fr);
   align-items: center;
-  gap: 8px;
+  gap: 16px;
 }
 
 .fixture-room {
@@ -263,17 +308,39 @@
   text-overflow: ellipsis;
 }
 
-.fixture-live {
+/* `translate`, not `transform`, so a pressed pill's 1px still adds to it. */
+.fixture-row .fixture-live {
   --pill: var(--color-live);
+  position: absolute;
+  top: 50%;
+  right: 0;
+  translate: 50% -50%;
 }
 
+/* The white dot over the design's soft shadow, twice its size and centred under it; both drawn
+   on the dot's own pseudo-elements so they paint above the pill's fill. */
 .fixture-live-dot {
-  width: 9px;
-  height: 9px;
+  position: relative;
+  width: 11px;
+  height: 11px;
+  animation: fixture-breathe 1.8s ease-in-out infinite;
+}
+
+.fixture-live-dot::before,
+.fixture-live-dot::after {
+  content: "";
+  position: absolute;
+}
+
+.fixture-live-dot::before {
+  inset: -50%;
+  background: url("../assets/glow/live-dot.png") center / 100% 100% no-repeat;
+}
+
+.fixture-live-dot::after {
+  inset: 0;
   border-radius: 50%;
   background: var(--color-text);
-  box-shadow: var(--glow-live);
-  animation: fixture-breathe 1.8s ease-in-out infinite;
 }
 
 @keyframes fixture-breathe {
@@ -285,12 +352,12 @@
 /* Narrower: who referees and streams gives way first, then the row breaks in two lines. */
 @container (max-width: 1080px) {
   .fixture-row {
-    grid-template-columns: minmax(52px, auto) 140px minmax(0, 1fr) auto 150px;
+    grid-template-columns: minmax(var(--fixture-tab), auto) 140px minmax(0, 1fr) auto 140px;
     grid-template-areas: "code when versus stage links";
   }
 
   .fixture-row.has-actions {
-    grid-template-columns: minmax(52px, auto) 140px minmax(0, 1fr) auto 150px auto;
+    grid-template-columns: minmax(var(--fixture-tab), auto) 140px minmax(0, 1fr) auto 140px auto;
     grid-template-areas: "code when versus stage links actions";
   }
 
@@ -299,12 +366,12 @@
   }
 
   .fixture-links {
-    grid-template-columns: 40px 1fr 34px;
-    gap: 6px;
+    gap: 10px;
   }
 }
 
 @container (max-width: 640px) {
+  /* Three lines are too tall to hang pills on the ends: they come back inside, by the room. */
   .fixture-row {
     grid-template-columns: auto minmax(0, 1fr) auto;
     grid-template-areas:
@@ -312,9 +379,19 @@
       "versus versus versus"
       "stage stage stage";
     row-gap: 6px;
+    margin-inline: 0;
     padding: 8px 12px;
     border-radius: var(--radius-xl);
-    background: color-mix(in srgb, var(--color-surface) 92%, transparent);
+  }
+
+  .fixture-code-cell {
+    margin-left: 0;
+  }
+
+  .fixture-row .fixture-live {
+    position: relative;
+    top: auto;
+    translate: none;
   }
 
   .fixture-row.has-actions {
@@ -331,11 +408,11 @@
 
   .fixture-links {
     grid-template-columns: auto auto auto;
+    gap: 6px;
   }
 
   .fixture-link-gap,
-  .fixture-room-gap,
-  .fixture-live-gap {
+  .fixture-room-gap {
     display: none;
   }
 

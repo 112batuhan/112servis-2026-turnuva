@@ -46,7 +46,8 @@ function dayAndTime(iso: string): [string, string] {
  * One match as the designs' capsule: its code as a pill, the day and time, the two teams in their
  * sides' colours (team 1 green, team 2 purple, as the osu! room seats them) around the score and
  * the crossed blades, who referees and streams it, then the way to its page ("MP"), its osu! room
- * and, while it's played, the live dot. A potential match (`potential_of`) reads as one that may
+ * and, while it's played, the live dot. The code pill and the live pill hang on the capsule's two
+ * ends, half outside it, as the designs draw them. A potential match (`potential_of`) reads as one that may
  * never be played: "olası" by its code and its capsule on a dashed edge.
  */
 export function FixtureRow({
@@ -102,7 +103,9 @@ export function FixtureRow({
       title={potential ? "İki takım da bu maça gelirse oynanır" : undefined}
     >
       <span className="fixture-code-cell">
-        <span className={`pill pill-sm pill-code is-${match.side}`}>{matchCode(match)}</span>
+        <span className={`pill pill-sm pill-code fixture-edge is-${match.side}`}>
+          {matchCode(match)}
+        </span>
         {potential && <span className="fixture-potential">olası</span>}
       </span>
       <span className="fixture-when num">
@@ -188,17 +191,15 @@ export function FixtureRow({
         ) : (
           <span className="fixture-room-gap" />
         )}
-        {live ? (
+        {live && (
           <Link
             to={matchPagePath(match.id)}
-            className="pill pill-sm fixture-live"
+            className="pill pill-sm fixture-edge fixture-live"
             aria-label="Canlı: maçı takip et"
             title="Canlı takip et"
           >
             <span className="fixture-live-dot" />
           </Link>
-        ) : (
-          <span className="fixture-live-gap" />
         )}
       </span>
       {actions && <span className="fixture-actions">{actions}</span>}
