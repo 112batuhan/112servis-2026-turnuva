@@ -93,28 +93,15 @@
   background: var(--color-surface-sunken);
 }
 
-/* No banner: a quiet ground with the team's initial set large, cropped by the edge. */
+/* No banner: the top bar's trophy in its halo, on a quiet ground that clips the halo's spill. */
 .team-card-banner.is-empty {
   overflow: hidden;
   background: var(--color-surface-raised);
 }
 
-.team-card-monogram {
-  position: absolute;
-  right: -0.04em;
-  bottom: -0.24em;
-  color: var(--color-border);
-  font-family: var(--font-name);
-  font-size: 220px;
-  font-weight: 400;
-  line-height: 1;
-  pointer-events: none;
-  user-select: none;
-}
-
-.team-card-banner.is-empty .team-card-title {
-  background: none;
-  text-shadow: none;
+/* Small enough to clear the title on the banner's foot. */
+.team-card-emblem {
+  --emblem-size: 48%;
 }
 
 .team-card-banner img {

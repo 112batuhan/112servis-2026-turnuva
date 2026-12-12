@@ -1,5 +1,6 @@
 import { useMemo, type CSSProperties } from "react";
 import { API_URL } from "../../api/client";
+import { BannerEmblem } from "../../components/BannerEmblem";
 import type { BracketMatch, PublicBracket, Team } from "../../api/types";
 import { standingOf } from "../../lib/bestOf";
 import { matchCode } from "../../lib/bracket";
@@ -86,11 +87,7 @@ export function WinnerPage({
     <OverlayStage className={`wn ${SIDE_CLASS[winner]}`}>
       <Masthead title="Kazanan" />
       <div className="wn-banner">
-        {won?.banner_url ? (
-          <BannerImage team={won} />
-        ) : (
-          <span className="wn-banner-initial">{initial(won)}</span>
-        )}
+        {won?.banner_url ? <BannerImage team={won} /> : won && <BannerEmblem />}
       </div>
       <h2 className="wn-name">{won?.name}</h2>
       <ul className="wn-players" aria-label="Oyuncular">
@@ -159,8 +156,6 @@ export function WinnerPage({
 function BannerImage({ team }: { team: Team }) {
   return <img src={`${API_URL}${team.banner_url}`} alt="" />;
 }
-
-const initial = (team: Team | null) => team?.name.trim().charAt(0).toLocaleUpperCase("tr-TR") ?? "";
 
 /** Where a team goes from this match: the match it moves into and its slot there, or null when it has none. */
 function target(

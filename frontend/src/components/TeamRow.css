@@ -135,21 +135,13 @@
   object-fit: cover;
 }
 
-/* No banner: the card's initial, at the row's scale. */
+/* No banner: the top bar's trophy in its halo, at the row's scale. */
 .team-line-banner.is-empty {
   background: var(--color-surface-raised);
 }
 
-.team-line-monogram {
-  position: absolute;
-  right: -0.04em;
-  bottom: -0.24em;
-  color: var(--color-border);
-  font-family: var(--font-name);
-  font-size: 64px;
-  font-weight: 400;
-  line-height: 1;
-  user-select: none;
+.team-line-emblem {
+  --emblem-size: 66%;
 }
 
 .team-line-title {

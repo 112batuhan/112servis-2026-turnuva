@@ -1,0 +1,35 @@
+/* The trophy's square, centred across the banner's box. Everything inside is measured against it,
+   so the emblem keeps the top bar's proportions at any size: there the trophy is 84px, 13px below
+   the top of a 396px-wide halo and centred under it (NavBar.css). As there, the halo's top edge
+   is the box's top edge, so its light falls from above rather than starting mid-box. */
+.banner-emblem {
+  --emblem-size: 62%;
+  position: absolute;
+  top: calc(var(--emblem-size) * 13 / 84);
+  left: 50%;
+  height: var(--emblem-size);
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  pointer-events: none;
+  user-select: none;
+}
+
+.banner-emblem-halo {
+  position: absolute;
+  /* 13/84, 156/84 and 396/84 of the trophy */
+  top: -15.48%;
+  left: -185.71%;
+  width: 471.43%;
+  aspect-ratio: 211 / 98;
+  background: url("../assets/backdrop/halo.webp") center / 100% 100% no-repeat;
+  opacity: 0.9;
+}
+
+.banner-emblem-trophy {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  color: var(--color-text);
+  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.35));
+}

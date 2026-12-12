@@ -110,14 +110,6 @@ html.is-overlay body::after {
   object-fit: cover;
 }
 
-.ov-banner-initial {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 52px;
-  line-height: 1;
-  color: var(--ov-side);
-}
-
 .ov-team-name {
   position: absolute;
   margin: 0;
@@ -178,6 +170,7 @@ html.is-overlay body::after {
 
 /* A team's banner as a small pill. */
 .ov-banner-chip {
+  position: relative;
   display: grid;
   place-items: center;
   flex: none;
@@ -190,14 +183,6 @@ html.is-overlay body::after {
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-
-.ov-banner-chip > span {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 0.5em;
-  line-height: 1;
-  color: var(--ov-side);
 }
 
 /* ---------- the crystal ---------- */

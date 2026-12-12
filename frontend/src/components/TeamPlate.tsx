@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { API_URL } from "../api/client";
+import { BannerEmblem } from "./BannerEmblem";
 import type { Player, QualifierPlace, Team } from "../api/types";
 import { RANK_WARNING_LABELS } from "../lib/eligibility";
 import { formatBadges, formatRank, formatTeamValue } from "../lib/format";
@@ -78,8 +79,8 @@ export function TeamPlate({
         {team.banner_url ? (
           <img src={`${API_URL}${team.banner_url}`} alt="" loading="lazy" />
         ) : (
-          <span className="team-plate-monogram">
-            {Array.from(team.name)[0]?.toLocaleUpperCase("tr-TR")}
+          <span className="team-plate-empty">
+            <BannerEmblem />
           </span>
         )}
       </div>

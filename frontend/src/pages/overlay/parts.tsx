@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { API_URL } from "../../api/client";
+import { BannerEmblem } from "../../components/BannerEmblem";
 import type { PublicMatch, Team } from "../../api/types";
 import { firstTo } from "../../lib/bestOf";
 import { useGrain } from "../../lib/grain";
@@ -106,16 +107,14 @@ export function Crystal({ kind, className = "" }: { kind: CrystalKind; className
   );
 }
 
-/** A team's banner in its pill; without one, the team's initial. */
+/** A team's banner in its pill; without one, the top bar's trophy in its halo. */
 export function TeamBanner({ team, side }: { team: Team | null; side: Side }) {
   return (
     <div className={`ov-banner ${SIDE_CLASS[side]}`}>
       {team?.banner_url ? (
         <img src={`${API_URL}${team.banner_url}`} alt="" />
       ) : (
-        <span className="ov-banner-initial">
-          {team?.name.trim().charAt(0).toLocaleUpperCase("tr-TR") ?? ""}
-        </span>
+        team && <BannerEmblem />
       )}
     </div>
   );
@@ -325,7 +324,7 @@ export function Masthead({ title, line }: { title: string; line?: string | null 
   );
 }
 
-/** A team's banner as a small pill, for rows and cards; its initial without one. */
+/** A team's banner as a small pill, for rows and cards; the top bar's trophy in its halo without one. */
 export function BannerChip({
   team,
   className = "",
@@ -338,7 +337,7 @@ export function BannerChip({
       {team?.banner_url ? (
         <img src={`${API_URL}${team.banner_url}`} alt="" />
       ) : (
-        <span>{team?.name.trim().charAt(0).toLocaleUpperCase("tr-TR") ?? ""}</span>
+        team && <BannerEmblem />
       )}
     </span>
   );

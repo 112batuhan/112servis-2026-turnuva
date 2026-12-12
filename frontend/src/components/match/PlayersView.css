@@ -105,17 +105,9 @@
   object-fit: cover;
 }
 
-.room-players-monogram {
-  position: absolute;
-  right: -0.04em;
-  bottom: -0.26em;
-  color: var(--color-border);
-  font-family: var(--font-name);
-  font-size: 140px;
-  font-weight: 400;
-  line-height: 1;
-  pointer-events: none;
-  user-select: none;
+/* No banner: the top bar's trophy in its halo, small enough to clear the name on the banner's foot. */
+.room-players-emblem {
+  --emblem-size: 50%;
 }
 
 .room-players-banner .room-players-team-name {
@@ -134,11 +126,6 @@
     -1px 1px 0 var(--color-text-outline),
     1px 1px 0 var(--color-text-outline),
     0 2px 4px var(--color-text-outline);
-}
-
-.room-players-banner.is-empty .room-players-team-name {
-  background: none;
-  text-shadow: none;
 }
 
 .room-players-banner .room-players-team-count {

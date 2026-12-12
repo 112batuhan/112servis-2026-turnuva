@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { API_URL } from "../api/client";
+import { BannerEmblem } from "./BannerEmblem";
 import type { Player, QualifierPlace, Team } from "../api/types";
 import { RANK_WARNING_LABELS } from "../lib/eligibility";
 import { formatTeamValue, TEAM_NAME_MAX } from "../lib/format";
@@ -82,10 +83,8 @@ export function TeamCard<P extends Player>({
         {team.banner_url ? (
           <img src={`${API_URL}${team.banner_url}`} alt="" />
         ) : (
-          // No banner yet: the team's initial, set large, holds the space instead of an empty box.
-          <span className="team-card-monogram" aria-hidden="true">
-            {Array.from(team.name)[0]?.toLocaleUpperCase("tr-TR")}
-          </span>
+          // No banner yet: the top bar's trophy in its halo holds the space instead of an empty box.
+          <BannerEmblem className="team-card-emblem" />
         )}
         {showMatches && (
           <button

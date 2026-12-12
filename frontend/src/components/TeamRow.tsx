@@ -1,5 +1,6 @@
 import { useId, useState, type ReactNode } from "react";
 import { API_URL } from "../api/client";
+import { BannerEmblem } from "./BannerEmblem";
 import type { Player, QualifierPlace, Team } from "../api/types";
 import { RANK_WARNING_LABELS } from "../lib/eligibility";
 import { formatTeamValue, TEAM_NAME_MAX } from "../lib/format";
@@ -96,9 +97,7 @@ export function TeamRow<P extends Player>({
           {team.banner_url ? (
             <img src={`${API_URL}${team.banner_url}`} alt="" loading="lazy" />
           ) : (
-            <span className="team-line-monogram">
-              {Array.from(team.name)[0]?.toLocaleUpperCase("tr-TR")}
-            </span>
+            <BannerEmblem className="team-line-emblem" />
           )}
         </div>
         <div className="team-line-title">

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { API_URL } from "../../api/client";
+import { BannerEmblem } from "../BannerEmblem";
 import type { MatchKind, Player, Role, Team } from "../../api/types";
 import { ROLE_LABELS } from "../../auth/roles";
 import {
@@ -133,9 +134,7 @@ function TeamPlayers<P extends Player>({
           {team.banner_url ? (
             <img src={`${API_URL}${team.banner_url}`} alt="" loading="lazy" />
           ) : (
-            <span className="room-players-monogram" aria-hidden="true">
-              {Array.from(team.name)[0]?.toLocaleUpperCase("tr-TR")}
-            </span>
+            <BannerEmblem className="room-players-emblem" />
           )}
           {name}
         </div>

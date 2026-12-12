@@ -50,14 +50,6 @@
   object-fit: cover;
 }
 
-.wn-banner-initial {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 150px;
-  line-height: 1;
-  color: var(--ov-side);
-}
-
 .wn-name {
   position: absolute;
   top: 430px;

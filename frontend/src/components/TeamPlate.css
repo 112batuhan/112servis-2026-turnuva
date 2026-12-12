@@ -51,7 +51,7 @@
 }
 
 .team-plate-banner img,
-.team-plate-monogram {
+.team-plate-empty {
   display: block;
   width: 100%;
   height: 100%;
@@ -66,15 +66,11 @@
   );
 }
 
-.team-plate-monogram {
-  display: grid;
-  place-items: center;
+/* No banner: the top bar's trophy in its halo, on the raised ground, fading in with it. */
+.team-plate-empty {
+  position: relative;
+  overflow: hidden;
   background: var(--color-surface-raised);
-  color: var(--color-frost-soft);
-  font-family: var(--font-display);
-  font-size: calc(80 * var(--u));
-  font-style: italic;
-  line-height: 1;
 }
 
 /* The value and the name: see-through mint pills, each centred on an edge of the banner. They
