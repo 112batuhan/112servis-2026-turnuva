@@ -1,6 +1,6 @@
 import { del, get, patch, post, put } from "./client";
 import type {
-  DateRange,
+  PhaseSchedule,
   PrePhases,
   Category,
   ImportEntry,
@@ -43,10 +43,10 @@ export const setStageDraftOrder = (stageId: string, order: string | null) =>
   put<void>(`/api/stages/${stageId}/draft-order`, { draft_order: order });
 
 // ---- a stage's pool (everything under /api/mappool) ----
-/** The days the stage is played, for the tournament's calendar; host-only. */
-export const setStageDates = (stageId: string, dates: DateRange) =>
-  put<void>(`/api/stages/${stageId}/dates`, dates);
-/** The days of registration and screening; host-only. */
+/** The days the stage is played and its colour, for the tournament's calendar; host-only. */
+export const setStageSchedule = (stageId: string, schedule: PhaseSchedule) =>
+  put<void>(`/api/stages/${stageId}/schedule`, schedule);
+/** The days and colours of registration and screening; host-only. */
 export const setPrePhases = (phases: PrePhases) => put<void>("/api/schedule", phases);
 export const fetchSchedule = () => get<PrePhases>("/api/public/schedule");
 export const fetchStage = (id: string) => get<StageDetail>(`/api/mappool/stages/${id}`);

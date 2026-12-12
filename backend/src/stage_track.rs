@@ -42,6 +42,8 @@ pub struct PublicStage {
     pub starts_on: Option<Date>,
     #[serde(with = "opt_day")]
     pub ends_on: Option<Date>,
+    // Its colour on the calendar ("#rrggbb"); null: the default for its place.
+    pub calendar_color: Option<String>,
     // Its matches with a saved map (the qualifier's: its lobbies).
     pub played: i64,
     // Its matches being played now: with a room, not concluded.
@@ -84,6 +86,7 @@ pub fn track(rows: Vec<PublicStageRow>, progress: &TournamentProgress) -> Vec<Pu
                 best_of: r.best_of,
                 starts_on: r.starts_on,
                 ends_on: r.ends_on,
+                calendar_color: r.calendar_color,
                 played: r.played,
                 live: r.live,
                 state,
@@ -106,6 +109,7 @@ mod tests {
             best_of: None,
             starts_on: None,
             ends_on: None,
+            calendar_color: None,
             played: 0,
             live: 0,
             matches,

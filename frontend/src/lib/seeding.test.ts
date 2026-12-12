@@ -14,6 +14,7 @@ const stage = (name: string, position: number): Stage => ({
   pack_url: null,
   starts_on: null,
   ends_on: null,
+  calendar_color: null,
   created_at: "",
   updated_at: "",
 });

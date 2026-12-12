@@ -224,7 +224,7 @@ A night palette: navy grounds, one frost ink for structure, and saturated pill c
 
 ### Tertiary
 - **Mint Side** (team-blue) and **Lilac Side** (team-red): the two sides of every head-to-head on the public site, team 1 green and team 2 purple. The token names keep osu!'s sides; the referee page re-binds them to **osu! Blue** (osu-blue) and **osu! Red** (osu-red) through `.osu-team-colors`, so a referee never has to translate.
-- **Phase Ten** (phase-1 to phase-10): the tournament's phases in play order on the landing calendar (registration, screening, qualifier, then each bracket stage), set under navy **On-Phase** ink: the designs' own fills (#f3c7ff, #c7fff9, #c7ffce, #6fb51f, #0095ff, #ffdb38, #ff4c00, #ff0037, #ea00ff, #8f9ff7), the same on the days' bands and on the pills under each month; both fade them so the ground shows through.
+- **Phase Ten** (phase-1 to phase-10): the tournament's phases in play order on the landing calendar (registration, screening, qualifier, then each bracket stage), set under navy **On-Phase** ink: the designs' own fills (#f3c7ff, #c7fff9, #c7ffce, #6fb51f, #0095ff, #ffdb38, #ff4c00, #ff0037, #ea00ff, #8f9ff7), the same on the days' bands and on the pills under each month; both fade them so the ground shows through. They are the defaults: hosts can give any phase its own colour in the schedule editor, which the bands and pills then take instead.
 
 ### Neutral
 - **Lacivert Night** (bg): the ground under the backdrop, the grain's mean.

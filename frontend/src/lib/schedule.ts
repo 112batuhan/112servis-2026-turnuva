@@ -3,7 +3,8 @@ import type { PrePhases, PublicStage, StageState } from "../api/types";
 /**
  * The tournament's phases in play order, for the landing page's calendar and the top bar's phase
  * strip: registration and screening (which aren't stages, backend `schedule.rs`), then every
- * stage. Each takes the next colour of the calendar's ramp (`--phase-N` in tokens.css).
+ * stage. Each is drawn in the colour the hosts gave it, or else its place's on the calendar's
+ * ramp (`defaultPhaseColor`).
  */
 export interface Phase {
   key: string;
@@ -12,14 +13,31 @@ export interface Phase {
   startsOn: string | null;
   endsOn: string | null;
   state: StageState;
-  /** Its colour on the calendar's days and its pill, `var(--phase-N)`: the designs' full fill,
-   *  which the band's and the pill's fades let the ground through. */
+  /** Its colour on the calendar's days and its pill, "#rrggbb" or `var(--phase-N)`: the designs'
+   *  full fill, which the band's and the pill's fades let the ground through. */
   color: string;
   /** The stage, for the phases that are one. */
   stage?: PublicStage;
 }
 
 const PHASE_COLORS = 10;
+
+/**
+ * Each phase's place on the calendar's ramp, which picks its default colour: registration first,
+ * screening second, then the stages in play order (the qualifier first). The places are fixed, so
+ * a phase keeps its colour whether or not the ones before it have their days yet.
+ */
+export const PHASE_SLOT = { registration: 0, screening: 1, firstStage: 2 } as const;
+
+/** The default colour of the phase at `slot` (PHASE_SLOT): its step of the `--phase-N` ramp. */
+export function defaultPhaseColor(slot: number): string {
+  return `var(--phase-${(slot % PHASE_COLORS) + 1})`;
+}
+
+/** The stages in play order, as the public list and the calendar have them: the qualifier first. */
+export function inPlayOrder<S extends { is_qualifier: boolean }>(stages: S[]): S[] {
+  return [...stages].sort((a, b) => Number(b.is_qualifier) - Number(a.is_qualifier));
+}
 
 /** Today as "YYYY-MM-DD" in the viewer's own time zone. */
 export function todayKey(now = new Date()): string {
@@ -43,10 +61,11 @@ export function buildPhases(
   pre: PrePhases | null,
   today = todayKey(),
 ): Phase[] {
-  const phases: Omit<Phase, "color">[] = [];
+  const phases: Phase[] = [];
   // Once any stage is under way or over, the phases before it are over whatever their days say.
   const stagesStarted = stages.some((s) => s.state !== "upcoming");
-  const prePhase = (key: string, name: string, range: PrePhases["registration"] | undefined) => {
+  const prePhase = (key: keyof PrePhases, name: string) => {
+    const range = pre?.[key];
     if (!range || (!range.starts_on && !range.ends_on)) return;
     phases.push({
       key,
@@ -54,29 +73,28 @@ export function buildPhases(
       startsOn: range.starts_on,
       endsOn: range.ends_on,
       state: stagesStarted ? "done" : stateByDays(range.starts_on, range.ends_on, today),
+      color: range.color ?? defaultPhaseColor(PHASE_SLOT[key]),
     });
   };
-  prePhase("registration", "Kayıtlar", pre?.registration);
-  prePhase("screening", "Screening", pre?.screening);
+  prePhase("registration", "Kayıtlar");
+  prePhase("screening", "Screening");
   // Two phases can't both be current: the later one wins, as the tournament has moved on to it.
   const lastCurrent = phases.map((p) => p.state).lastIndexOf("current");
   phases.forEach((p, i) => {
     if (p.state === "current" && i < lastCurrent) p.state = "done";
   });
-  for (const stage of stages) {
+  stages.forEach((stage, i) => {
     phases.push({
       key: stage.id,
       name: stage.name,
       startsOn: stage.starts_on,
       endsOn: stage.ends_on,
       state: stage.state,
+      color: stage.calendar_color ?? defaultPhaseColor(PHASE_SLOT.firstStage + i),
       stage,
     });
-  }
-  return phases.map((p, i) => {
-    const n = (i % PHASE_COLORS) + 1;
-    return { ...p, color: `var(--phase-${n})` };
   });
+  return phases;
 }
 
 /** The phase whose days hold `day` ("YYYY-MM-DD"); the later one when two overlap. */

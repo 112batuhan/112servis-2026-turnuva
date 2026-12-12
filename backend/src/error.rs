@@ -364,6 +364,8 @@ pub enum PoolError {
     BadBestOf,
     #[error("a phase can't end before it starts")]
     DatesOutOfOrder,
+    #[error("a phase's colour is written #rrggbb")]
+    BadPhaseColor,
     #[error("the order needs at least one ban or pick")]
     DraftOrderEmpty,
     #[error("each step is p1, p2, b1 or b2, and * only at the end")]
@@ -403,6 +405,7 @@ impl PoolError {
             | Self::UnknownStage
             | Self::BadBestOf
             | Self::DatesOutOfOrder
+            | Self::BadPhaseColor
             | Self::DraftOrderEmpty
             | Self::DraftOrderStep
             | Self::DraftOrderTooLong

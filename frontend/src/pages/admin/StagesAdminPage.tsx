@@ -315,8 +315,12 @@ export function StagesAdminPage() {
         <ScheduleEditor
           stages={stages}
           onError={setError}
-          onStageDates={(id, dates) =>
-            setStages((list) => list && list.map((s) => (s.id === id ? { ...s, ...dates } : s)))
+          onStageSchedule={(id, { color, ...dates }) =>
+            setStages(
+              (list) =>
+                list &&
+                list.map((s) => (s.id === id ? { ...s, ...dates, calendar_color: color } : s)),
+            )
           }
         />
       )}

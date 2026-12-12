@@ -89,6 +89,8 @@ export interface Stage {
   /** The days it's played ("YYYY-MM-DD"), for the tournament's calendar; null: not set. */
   starts_on: string | null;
   ends_on: string | null;
+  /** Its colour on the calendar ("#rrggbb"); null: the default for its place (lib/schedule.ts). */
+  calendar_color: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -110,6 +112,8 @@ export interface PublicStage {
   /** The days it's played ("YYYY-MM-DD"); null: not set. */
   starts_on: string | null;
   ends_on: string | null;
+  /** Its colour on the calendar ("#rrggbb"); null: the default for its place (lib/schedule.ts). */
+  calendar_color: string | null;
   /** Its matches with a saved map (the qualifier's: its lobbies). */
   played: number;
   /** Its matches being played now: a room open, not concluded. */
@@ -117,16 +121,20 @@ export interface PublicStage {
   state: StageState;
 }
 
-/** A phase's days, "YYYY-MM-DD" each, either null while not set (backend `schedule.rs`). */
-export interface DateRange {
+/**
+ * A phase on the calendar (backend `schedule.rs`): its days, "YYYY-MM-DD" each, either null while
+ * not set, and its colour, "#rrggbb" or null for the default for its place (lib/schedule.ts).
+ */
+export interface PhaseSchedule {
   starts_on: string | null;
   ends_on: string | null;
+  color: string | null;
 }
 
 /** The phases before the first stage, which aren't stages (`GET /api/public/schedule`). */
 export interface PrePhases {
-  registration: DateRange;
-  screening: DateRange;
+  registration: PhaseSchedule;
+  screening: PhaseSchedule;
 }
 
 /** What a pool category is: its maps' rules (backend/src/category.rs, lib/category.ts). */

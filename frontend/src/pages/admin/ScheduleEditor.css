@@ -39,3 +39,54 @@
 .schedule-table .input {
   color-scheme: dark;
 }
+
+.schedule-color {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* The phase's colour as the calendar draws its days: a band, rounded at both ends, fading from the
+   mask's strong end to its weak one over the page (PhaseCalendar.css), so the pick reads as it
+   will on the landing page. The picker's own swatch is hidden; the input draws the band itself. */
+.schedule-swatch {
+  width: 48px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--swatch) var(--mask-strong), transparent),
+    color-mix(in srgb, var(--swatch) var(--mask-mid), transparent) var(--mask-mid-at),
+    color-mix(in srgb, var(--swatch) var(--mask-weak), transparent)
+  );
+  cursor: pointer;
+  appearance: none;
+}
+
+.schedule-swatch::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.schedule-swatch::-webkit-color-swatch {
+  opacity: 0;
+}
+
+.schedule-swatch::-moz-color-swatch {
+  opacity: 0;
+}
+
+.schedule-swatch:hover {
+  border-color: var(--color-frost);
+}
+
+.schedule-swatch:focus-visible {
+  outline: 2px solid var(--color-frost);
+  outline-offset: 2px;
+}
+
+/* The reset keeps its place while there's nothing to reset, so the rows don't shift. */
+.schedule-color .is-hidden {
+  visibility: hidden;
+}

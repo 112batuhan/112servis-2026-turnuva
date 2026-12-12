@@ -4,8 +4,12 @@ import "./PhaseCalendar.css";
 
 const WEEKDAYS = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
 
-/** The weeks of a month, Monday first; days outside it are null. */
-function weeksOf(month: Date): (Date | null)[][] {
+/**
+ * The weeks of a month, Monday first; days outside it are null. Padded with empty weeks to `rows`,
+ * so a short month (a February that starts on a Monday fills only four) stands as tall as the
+ * others.
+ */
+function weeksOf(month: Date, rows = 0): (Date | null)[][] {
   const first = new Date(month.getFullYear(), month.getMonth(), 1);
   const days = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
   const lead = (first.getDay() + 6) % 7;
@@ -14,6 +18,7 @@ function weeksOf(month: Date): (Date | null)[][] {
   while (cells.length % 7) cells.push(null);
   const weeks: (Date | null)[][] = [];
   for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7));
+  while (weeks.length < rows) weeks.push(Array.from({ length: 7 }, () => null));
   return weeks;
 }
 
@@ -40,6 +45,7 @@ export function PhaseCalendar({ phases }: { phases: Phase[] }) {
   const months = calendarMonths(phases);
   if (months.length === 0) return null;
   const today = todayKey();
+  const rows = Math.max(...months.map((m) => weeksOf(m).length));
 
   return (
     <div className="phase-calendar">
@@ -48,7 +54,7 @@ export function PhaseCalendar({ phases }: { phases: Phase[] }) {
         const showYear = mi === 0 || month.getMonth() === 0;
         const monthKey = dayKey(month).slice(0, 7);
         const starting = phases.filter((p) => p.startsOn?.startsWith(monthKey));
-        const weeks = weeksOf(month);
+        const weeks = weeksOf(month, rows);
         return (
           <figure key={monthKey} className="phase-month">
             <div className="phase-month-card">
