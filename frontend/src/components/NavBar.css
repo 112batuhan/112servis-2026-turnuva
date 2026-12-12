@@ -76,6 +76,17 @@
   background: var(--color-hover);
 }
 
+/* A page the hosts haven't opened yet: its name a darker grey, leading nowhere; hovering it says
+   why (its title). */
+.topbar-link.is-locked {
+  color: var(--color-text-locked);
+  cursor: default;
+}
+
+.topbar-link.is-locked:hover {
+  background: none;
+}
+
 /* The current page: the glass pill, see-through like every pill. */
 .topbar-link.is-active {
   --pill: color-mix(in srgb, var(--color-frost) 42%, var(--color-pill));

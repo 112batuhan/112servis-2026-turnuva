@@ -11,6 +11,7 @@ import { PhaseCalendar } from "../../components/PhaseCalendar";
 import { SectionHead } from "../../components/SectionHead";
 import { pendingGuide, SignUpGuide, type GuideKind } from "../../components/SignUpGuide";
 import { compareByTime, fixturePath, incomingSources, withPotentials } from "../../lib/bracket";
+import { isLocked, useOpenPages } from "../../lib/useOpenPages";
 import { useTournament } from "../../lib/useTournament";
 import wordmark from "../../assets/lettering/wordmark.svg";
 import kayitOl from "../../assets/lettering/kayit-ol.svg";
@@ -29,7 +30,7 @@ const SOCIALS = [
 /**
  * The front page, as the designs draw it: the wordmark, the tournament in a sentence beside the
  * sign-up buttons and its links, the calendar of its phases, then the coming matches and the
- * latest results as match capsules.
+ * latest results as match capsules, each list only when it has any.
  */
 export function LandingPage() {
   const { user } = useAuth();
@@ -38,6 +39,7 @@ export function LandingPage() {
   const teamsById = useMemo(() => new Map(bracket?.teams.map((t) => [t.id, t])), [bracket]);
   const sources = useMemo(() => incomingSources(matches), [matches]);
   const myTeamId = bracket?.my_team_id ?? null;
+  const openPages = useOpenPages();
   // Signed out, the sign-up buttons open the guide to signing up; it also opens again on its own
   // when a visitor comes back from the osu! or Discord step of it.
   const [guide, setGuide] = useState<GuideKind | null>(pendingGuide);
@@ -150,32 +152,26 @@ export function LandingPage() {
 
       {loaded && (
         <>
-          <section className="landing-section" aria-labelledby="landing-upcoming">
-            {upcoming.length > 0 && (
+          {upcoming.length > 0 && (
+            <section className="landing-section" aria-labelledby="landing-upcoming">
               <LocalTimeNote subject="saatler" className="landing-time-note" />
-            )}
-            <SectionHead
-              id="landing-upcoming"
-              title="Sıradaki Maçlar"
-              below={
-                <Link to="/bracket" className="landing-more">
-                  Bütün maçlar
-                  <Icon name="arrowRight" size={14} />
-                </Link>
-              }
-            />
-            <div className="landing-list">
-              {upcoming.length > 0 ? (
+              <SectionHead
+                id="landing-upcoming"
+                title="Sıradaki Maçlar"
+                below={
+                  !isLocked(openPages, "bracket") && (
+                    <Link to="/bracket" className="landing-more">
+                      Bütün maçlar
+                      <Icon name="arrowRight" size={14} />
+                    </Link>
+                  )
+                }
+              />
+              <div className="landing-list">
                 <ul className="fixture-list">{upcoming.map(row)}</ul>
-              ) : (
-                <p className="landing-empty">
-                  {matches.length === 0
-                    ? "Bracket maçları henüz açıklanmadı."
-                    : "Planlanmış maç kalmadı."}
-                </p>
-              )}
-            </div>
-          </section>
+              </div>
+            </section>
+          )}
 
           {results.length > 0 && (
             <section className="landing-section" aria-labelledby="landing-results">

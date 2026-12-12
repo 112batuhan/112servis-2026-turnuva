@@ -75,6 +75,7 @@ enum ServerMsg<'a> {
     },
     Bancho,
     Notifications,
+    Pages,
     Presence {
         match_id: Uuid,
         viewers: &'a [Viewer],
@@ -366,6 +367,11 @@ impl Live {
                 },
             );
         }
+    }
+
+    // A host opened or locked a public page, so every top bar reads which are open again.
+    pub fn pages_changed(&self) {
+        self.emit(&ServerMsg::Pages, false);
     }
 
     // A bot connected, dropped, or took or left a room; staff only.

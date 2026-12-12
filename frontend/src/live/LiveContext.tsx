@@ -35,7 +35,9 @@ export type LiveEvent =
   /** Staff: a bot connected, dropped, or took or left a room. */
   | { type: "bancho" }
   /** The signed-in user's notifications changed (one arrived, was read or answered, or was replaced). */
-  | { type: "notifications" };
+  | { type: "notifications" }
+  /** A host opened or locked a public page's top bar link. */
+  | { type: "pages" };
 
 type ServerMsg =
   | LiveEvent
@@ -133,7 +135,11 @@ export function LiveProvider({ children }: { children: ReactNode }) {
         setConnected(true);
         if (viewing.current) sendViewing();
         if (watching.current) sendWatch();
-        if (reconnecting) for (const handler of handlers.current) handler({ type: "bracket" });
+        if (reconnecting)
+          for (const handler of handlers.current) {
+            handler({ type: "bracket" });
+            handler({ type: "pages" });
+          }
       };
       ws.onmessage = (e) => {
         let msg: ServerMsg;

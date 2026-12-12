@@ -131,6 +131,12 @@ export interface PhaseSchedule {
   color: string | null;
 }
 
+/**
+ * A public page the hosts open when the tournament gets there; until then its top bar link is
+ * greyed out (backend `db::settings::PublicPage`). `GET /api/public/pages` lists the open ones.
+ */
+export type PublicPage = "mappool" | "qualifiers" | "bracket" | "stats" | "pickem";
+
 /** The phases before the first stage, which aren't stages (`GET /api/public/schedule`). */
 export interface PrePhases {
   registration: PhaseSchedule;

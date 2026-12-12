@@ -11,7 +11,7 @@ use uuid::Uuid;
 use super::ReorderBody;
 use crate::{
     auth::AuthUser,
-    db,
+    db::{self, settings::PublicPage},
     discord::jobs::Job,
     draft::DraftOrder,
     error::{AppError, GeneralError, PoolError},
@@ -38,6 +38,8 @@ pub fn routes() -> Router<AppState> {
         .route("/schedule", put(set_pre_phases))
         .route("/public/stages", get(list_public_stages))
         .route("/public/schedule", get(public_schedule))
+        .route("/public/pages", get(open_pages))
+        .route("/settings/pages", put(set_page_open))
 }
 
 // GET /api/stages — every stage, published or not; readable by whoever may view the
@@ -265,6 +267,31 @@ async fn set_stage_schedule(
 // screening); the stages' own days come with `/public/stages`.
 async fn public_schedule(State(state): State<AppState>) -> Result<impl IntoResponse, AppError> {
     Ok(Json(db::stages::pre_phases(&state.db).await?))
+}
+
+// GET /api/public/pages — no auth. The public pages the hosts have opened; the top bar
+// greys out the links to the others.
+async fn open_pages(State(state): State<AppState>) -> Result<impl IntoResponse, AppError> {
+    Ok(Json(db::settings::open_pages(&state.db).await?))
+}
+
+#[derive(Debug, Deserialize)]
+pub struct PageOpenBody {
+    page: PublicPage,
+    open: bool,
+}
+
+// PUT /api/settings/pages — host-only. Opens or locks one public page's top bar link;
+// answers with the open pages after it.
+async fn set_page_open(
+    State(state): State<AppState>,
+    user: AuthUser,
+    Json(body): Json<PageOpenBody>,
+) -> Result<impl IntoResponse, AppError> {
+    user.require_role(Role::Host)?;
+    let open = db::settings::set_page_open(&state.db, body.page, body.open).await?;
+    state.live.pages_changed();
+    Ok(Json(open))
 }
 
 // PUT /api/schedule — host-only. The days and colours of registration and screening.

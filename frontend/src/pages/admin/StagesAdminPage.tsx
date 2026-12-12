@@ -44,6 +44,7 @@ import { readString, removeString, writeString } from "../../lib/storage";
 import { rememberStage } from "./mappool/useStageEditor";
 import "../../components/bracket/BracketViewTabs.css";
 import { usePageTitle } from "../../lib/usePageTitle";
+import { PageLocks } from "./PageLocks";
 import { ScheduleEditor } from "./ScheduleEditor";
 import "./StagesAdminPage.css";
 
@@ -310,6 +311,8 @@ export function StagesAdminPage() {
           })}
         </ol>
       )}
+
+      <PageLocks onError={setError} />
 
       {stages && stages.length > 0 && (
         <ScheduleEditor

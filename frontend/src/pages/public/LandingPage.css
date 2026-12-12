@@ -183,10 +183,6 @@
   color: var(--color-frost);
 }
 
-.landing-empty {
-  color: var(--color-text-muted);
-}
-
 /* Over the upcoming matches' head, above its rule. */
 .landing-time-note {
   margin-bottom: var(--space-3);

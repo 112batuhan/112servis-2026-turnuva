@@ -3,7 +3,9 @@ import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { loginWithOsu } from "../api/auth";
 import { useAuth } from "../auth/AuthContext";
 import { canAccess, canPlay, isStaff } from "../auth/roles";
+import type { PublicPage } from "../api/types";
 import { ADMIN_TABS, isAdminPath } from "../lib/adminTabs";
+import { isLocked, useOpenPages } from "../lib/useOpenPages";
 import { useTournament } from "../lib/useTournament";
 import halo from "../assets/backdrop/halo.webp";
 import { Icon } from "./Icon";
@@ -28,6 +30,44 @@ export function NavBar() {
 const pillLink = ({ isActive }: { isActive: boolean }) =>
   isActive ? "topbar-link is-active" : "topbar-link";
 
+const LOCKED_HINT = "Turnuva ilerledikçe bu sayfa açılacak";
+
+/**
+ * A top bar link to a page the hosts open when the tournament gets there (/admin/stages): until
+ * then its name is greyed out and leads nowhere. The page itself still answers at its address.
+ */
+function PageLink({
+  page,
+  to,
+  open,
+  children,
+}: {
+  page: PublicPage;
+  to: string;
+  open: ReadonlySet<PublicPage> | null;
+  children: string;
+}) {
+  if (!isLocked(open, page)) {
+    return (
+      <NavLink to={to} className={pillLink}>
+        {children}
+      </NavLink>
+    );
+  }
+  // Still in the tab order, so the reason can be reached without a mouse.
+  return (
+    <span
+      className="topbar-link is-locked"
+      role="link"
+      aria-disabled="true"
+      tabIndex={0}
+      title={LOCKED_HINT}
+    >
+      {children}
+    </span>
+  );
+}
+
 /**
  * The public pages' top bar, as the designs draw it: the links split around the trophy; under the
  * left half's the tournament's phases, under the right half's the match on now (or next) and the
@@ -38,6 +78,7 @@ function PublicBar() {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
   const { phases, bracket } = useTournament();
+  const open = useOpenPages();
 
   useEffect(() => {
     const root = document.documentElement;
@@ -62,18 +103,18 @@ function PublicBar() {
           <NavLink to="/rules" className={pillLink}>
             Kurallar
           </NavLink>
-          <NavLink to="/mappool" className={pillLink}>
-            Mappool
-          </NavLink>
           <NavLink to="/teams" className={pillLink}>
             Takımlar
           </NavLink>
-          <NavLink to="/qualifiers" className={pillLink}>
+          <PageLink page="mappool" to="/mappool" open={open}>
+            Mappool
+          </PageLink>
+          <PageLink page="qualifiers" to="/qualifiers" open={open}>
             Qualifier
-          </NavLink>
-          <NavLink to="/bracket" className={pillLink}>
+          </PageLink>
+          <PageLink page="bracket" to="/bracket" open={open}>
             Maçlar
-          </NavLink>
+          </PageLink>
         </nav>
         <PhaseStrip phases={phases} />
       </div>
@@ -86,12 +127,12 @@ function PublicBar() {
       <div className="topbar-half is-right">
         <div className="topbar-row">
           <nav className="topbar-links" aria-label="Turnuva">
-            <NavLink to="/stats" className={pillLink}>
+            <PageLink page="stats" to="/stats" open={open}>
               İstatistik
-            </NavLink>
-            <NavLink to="/pickem" className={pillLink}>
+            </PageLink>
+            <PageLink page="pickem" to="/pickem" open={open}>
               Pick'em
-            </NavLink>
+            </PageLink>
             <NavLink to="/staff" className={pillLink}>
               Ekip
             </NavLink>

@@ -294,6 +294,11 @@ UPDATE app_settings
 SET screening_starts_on = current_date - 14, screening_ends_on = current_date - 11
 WHERE screening_starts_on IS NULL AND screening_ends_on IS NULL;
 
+-- The seed has data for every page, so their top bar links all start open.
+UPDATE app_settings
+SET open_pages = '{mappool,qualifiers,bracket,stats,pickem}'
+WHERE open_pages = '{}';
+
 -- Map pools for the seeded stages, from real ranked maps: for each stage and mod, the
 -- most played map whose star rating fits that stage's band (rising from 5.0* in the
 -- qualifiers to 5.9* in the grand final, with HR, DT and TB picked lower or higher to

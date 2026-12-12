@@ -31,6 +31,8 @@
   --color-text: #ffffff;
   --color-text-muted: #b5c4c9;
   --color-text-subtle: #8fa3ab;
+  /* a top bar link to a page not open yet: greyed out a step past subtle, still legible */
+  --color-text-locked: #5f7178;
 
   /* frost: the designs' titles and the long rules under them, ending in a snowflake */
   --color-frost: #c7fff9;
