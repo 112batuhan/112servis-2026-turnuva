@@ -58,10 +58,12 @@
   background: var(--clear);
 }
 
+/* The actions' track is the button's own size, not auto: a row whose match has no bell (one
+   already played) keeps the empty track, so its columns stay in line with the rest of the list. */
 .fixture-row.has-actions {
   grid-template-columns:
     minmax(var(--fixture-tab), auto) 140px minmax(0, 1fr) 210px
-    auto 154px auto;
+    auto 154px var(--icon-button-size);
   grid-template-areas: "code when versus staff stage links actions";
 }
 
@@ -366,7 +368,9 @@
   }
 
   .fixture-row.has-actions {
-    grid-template-columns: minmax(var(--fixture-tab), auto) 140px minmax(0, 1fr) auto 140px auto;
+    grid-template-columns:
+      minmax(var(--fixture-tab), auto) 140px minmax(0, 1fr) auto 140px
+      var(--icon-button-size);
     grid-template-areas: "code when versus stage links actions";
   }
 
@@ -404,7 +408,7 @@
   }
 
   .fixture-row.has-actions {
-    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-columns: auto minmax(0, 1fr) auto var(--icon-button-size);
     grid-template-areas:
       "code when links actions"
       "versus versus versus versus"
