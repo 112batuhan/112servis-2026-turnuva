@@ -188,10 +188,7 @@ export function BracketAdminPage() {
                 editable={isHost}
                 onMove={editor.move}
                 onAdd={isHost ? (x, y) => add(x, y) : undefined}
-                onShowInCalendar={showInCalendar}
                 countdown={countdown}
-                showRefereeRoom={isReferee}
-                presence={presence}
               />
             )}
             {view === "list" && (

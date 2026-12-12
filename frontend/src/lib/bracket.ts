@@ -214,15 +214,16 @@ export function compareByCode(a: BracketMatch, b: BracketMatch): number {
 }
 
 // The editor's board. Positions are stored in board units so cards snap to a grid;
-// every card is the same size.
+// every card is the same size. A card's cell holds its capsule with room round it for the pills on
+// its edges (BracketMatchCard.css), so cards one under another can sit cell to cell.
 export const BOARD = {
   /** Pixels per board unit. */
   unit: 20,
   cardW: 12,
-  cardH: 5,
-  /** The spacing "Maç ekle" lays new matches out on: a card plus a gap. */
+  cardH: 4,
+  /** The spacing "Maç ekle" lays new matches out on: a card plus a gap across, cell to cell down. */
   pitchX: 15,
-  pitchY: 6,
+  pitchY: 4,
 };
 
 export interface Point {

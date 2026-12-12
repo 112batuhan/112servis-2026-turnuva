@@ -83,6 +83,7 @@
   width: var(--bracket-card-w);
   height: var(--bracket-card-h);
   border-radius: var(--radius-md);
+  transition: opacity var(--duration-fast) ease;
 }
 
 .bracket-slot.is-clickable {
@@ -96,20 +97,52 @@
   touch-action: none;
 }
 
-.bracket-slot:hover .bm-card {
-  border-color: var(--color-border-strong);
+/* The states ring the capsule, not the cell: hover a hairline, the viewer's own matches green, the
+   selected one frost, a drop that would overlap another card red. */
+.bracket-slot:hover .bm-card-body {
+  outline-color: var(--color-border-strong);
 }
 
-.bracket-slot.is-mine .bm-card {
-  border-color: var(--color-current);
+.bracket-slot.is-mine .bm-card-body {
+  outline-color: var(--color-current);
 }
 
-.bracket-slot.is-selected .bm-card {
-  border-color: var(--color-frost);
-  box-shadow: 0 0 0 1px var(--color-frost);
+.bracket-slot.is-selected .bm-card-body {
+  outline-color: var(--color-frost);
 }
 
-/* Not found by the search. */
+/* A card with a match page is a link to it, filling the cell. */
+.bracket-slot-link {
+  display: block;
+  width: 100%;
+  height: 100%;
+  color: inherit;
+  text-decoration: none;
+  -webkit-user-drag: none;
+}
+
+/* Keyboard focus rings the capsule too, rather than the cell's square corners. */
+.bracket-slot:focus-visible,
+.bracket-slot-link:focus-visible {
+  outline: none;
+}
+
+.bracket-slot:focus-visible .bm-card-body,
+.bracket-slot-link:focus-visible .bm-card-body {
+  outline-color: var(--color-frost);
+}
+
+/* A picked stage's matches are ringed in frost and the rest fade back, so the stage reads as one
+   set across both sides of the bracket. */
+.bracket-slot.is-highlighted .bm-card-body {
+  outline-color: var(--color-frost);
+}
+
+.bracket-slot.is-faded {
+  opacity: 0.4;
+}
+
+/* Not found by the search (wins over the stage's fade, being the stronger). */
 .bracket-slot.is-dimmed {
   opacity: 0.3;
 }
@@ -118,13 +151,12 @@
   z-index: 1;
 }
 
-.bracket-slot.is-dragging .bm-card {
+.bracket-slot.is-dragging .bm-card-body::before {
   box-shadow: var(--shadow-popover);
 }
 
-.bracket-slot.is-blocked .bm-card {
-  border-color: var(--color-danger);
-  box-shadow: 0 0 0 1px var(--color-danger);
+.bracket-slot.is-blocked .bm-card-body {
+  outline-color: var(--color-danger);
 }
 
 .bracket-controls {

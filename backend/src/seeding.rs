@@ -72,10 +72,11 @@ pub fn first_round(teams: usize) -> Vec<(usize, usize)> {
     order.into_iter().map(|s| (s, teams + 1 - s)).collect()
 }
 
-// Where a round sits on the editor's board, in board units: a card is 12x5, rounds are 15
+// Where a round sits on the editor's board, in board units: a card is 12x4 (its cell holds the
+// pills on its edges, so rows sit cell to cell), rounds are 15
 // apart, and the losers side sits under the winners side, one round to the right.
 const ROUND_GAP: i32 = 15;
-const ROW_PITCH: i32 = 6;
+const ROW_PITCH: i32 = 4;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PlannedMatch {
@@ -295,19 +296,19 @@ mod tests {
             (m.pos_x, m.pos_y, m.week)
         };
         assert_eq!(at(Side::Winners, 1), (0, 0, 0));
-        assert_eq!(at(Side::Winners, 17), (15, 3, 1));
-        assert_eq!(at(Side::Winners, 25), (30, 9, 2));
-        assert_eq!(at(Side::Winners, 29), (45, 21, 3));
-        assert_eq!(at(Side::Winners, 31), (60, 45, 4));
-        assert_eq!(at(Side::Winners, 32), (135, 84, 5));
-        assert_eq!(at(Side::Winners, 33), (151, 84, 5));
-        assert_eq!(at(Side::Losers, 1), (15, 102, 1));
-        assert_eq!(at(Side::Losers, 9), (30, 102, 2));
-        assert_eq!(at(Side::Losers, 17), (45, 105, 2));
-        assert_eq!(at(Side::Losers, 21), (60, 105, 3));
-        assert_eq!(at(Side::Losers, 25), (75, 111, 3));
-        assert_eq!(at(Side::Losers, 29), (105, 123, 4));
-        assert_eq!(at(Side::Losers, 30), (120, 123, 5));
+        assert_eq!(at(Side::Winners, 17), (15, 2, 1));
+        assert_eq!(at(Side::Winners, 25), (30, 6, 2));
+        assert_eq!(at(Side::Winners, 29), (45, 14, 3));
+        assert_eq!(at(Side::Winners, 31), (60, 30, 4));
+        assert_eq!(at(Side::Winners, 32), (135, 56, 5));
+        assert_eq!(at(Side::Winners, 33), (151, 56, 5));
+        assert_eq!(at(Side::Losers, 1), (15, 68, 1));
+        assert_eq!(at(Side::Losers, 9), (30, 68, 2));
+        assert_eq!(at(Side::Losers, 17), (45, 70, 2));
+        assert_eq!(at(Side::Losers, 21), (60, 70, 3));
+        assert_eq!(at(Side::Losers, 25), (75, 74, 3));
+        assert_eq!(at(Side::Losers, 29), (105, 82, 4));
+        assert_eq!(at(Side::Losers, 30), (120, 82, 5));
     }
 
     // Plays every match with team 1 winning: each team's losses, how many matches were

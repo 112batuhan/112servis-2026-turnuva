@@ -465,7 +465,7 @@ JOIN slots s ON s.category_id = c.id AND s.position = p.slot_pos;
 -- matches (see below).
 -- Every match has a dummy referee or dummy teams, so clear.sql removes it. Numbers
 -- continue after any bracket that's already there, and it's placed to its right.
--- Positions are in board units (20px); a card is 12x5, rounds are 15 apart and the
+-- Positions are in board units (20px); a card is 12x4, rows 4 apart, rounds are 15 apart and the
 -- losers side sits under the winners side, one round to the right.
 DO $$
 DECLARE
@@ -505,21 +505,21 @@ BEGIN
     -- first `done` are concluded, and with `live` the next one has a room but no result.
     FOR rnd IN
         SELECT * FROM (VALUES
-            ('w1', 'winners'::bracket_side, 16, 0,   0,   6,  interval '-6 days',  interval '1 hour',  16, false, 'Round of 32'),
-            ('w2', 'winners', 8,  15,  3,   12, interval '-4 days',    interval '1 hour',  8,  false, 'Round of 16'),
-            ('w3', 'winners', 4,  30,  9,   24, interval '-3 hours',   interval '1 hour',  3,  true,  'Quarterfinals'),
-            ('w4', 'winners', 2,  45,  21,  48, interval '2 days',     interval '2 hours', 0,  false, 'Semifinals'),
-            ('w5', 'winners', 1,  60,  45,  0,  interval '3 days 4 hours', interval '0', 0, false, 'Finals'),
-            ('gf', 'winners', 1,  135, 84,  0,  NULL,                  NULL,               0,  false, 'Grand Final'),
-            ('gr', 'winners', 1,  151, 84,  0,  NULL,                  NULL,               0,  false, 'Grand Final'),
-            ('l1', 'losers',  8,  15,  102, 6,  interval '-3 days',    interval '1 hour',  8,  false, 'Round of 16'),
-            ('l2', 'losers',  8,  30,  102, 6,  interval '-6 hours',   interval '1 hour',  6,  true,  'Quarterfinals'),
-            ('l3', 'losers',  4,  45,  105, 12, interval '1 day',      interval '1 hour',  0,  false, 'Quarterfinals'),
-            ('l4', 'losers',  4,  60,  105, 12, interval '1 day 6 hours', interval '1 hour', 0, false, 'Semifinals'),
-            ('l5', 'losers',  2,  75,  111, 24, interval '2 days 6 hours', interval '1 hour', 0, false, 'Semifinals'),
-            ('l6', 'losers',  2,  90,  111, 24, interval '3 days',     interval '1 hour',  0,  false, 'Finals'),
-            ('l7', 'losers',  1,  105, 123, 0,  NULL,                  NULL,               0,  false, 'Finals'),
-            ('l8', 'losers',  1,  120, 123, 0,  NULL,                  NULL,               0,  false, 'Grand Final')
+            ('w1', 'winners'::bracket_side, 16, 0,   0,   4,  interval '-6 days',  interval '1 hour',  16, false, 'Round of 32'),
+            ('w2', 'winners', 8,  15,  2,   8,  interval '-4 days',    interval '1 hour',  8,  false, 'Round of 16'),
+            ('w3', 'winners', 4,  30,  6,   16, interval '-3 hours',   interval '1 hour',  3,  true,  'Quarterfinals'),
+            ('w4', 'winners', 2,  45,  14,  32, interval '2 days',     interval '2 hours', 0,  false, 'Semifinals'),
+            ('w5', 'winners', 1,  60,  30,  0,  interval '3 days 4 hours', interval '0', 0, false, 'Finals'),
+            ('gf', 'winners', 1,  135, 56,  0,  NULL,                  NULL,               0,  false, 'Grand Final'),
+            ('gr', 'winners', 1,  151, 56,  0,  NULL,                  NULL,               0,  false, 'Grand Final'),
+            ('l1', 'losers',  8,  15,  68,  4,  interval '-3 days',    interval '1 hour',  8,  false, 'Round of 16'),
+            ('l2', 'losers',  8,  30,  68,  4,  interval '-6 hours',   interval '1 hour',  6,  true,  'Quarterfinals'),
+            ('l3', 'losers',  4,  45,  70,  8,  interval '1 day',      interval '1 hour',  0,  false, 'Quarterfinals'),
+            ('l4', 'losers',  4,  60,  70,  8,  interval '1 day 6 hours', interval '1 hour', 0, false, 'Semifinals'),
+            ('l5', 'losers',  2,  75,  74,  16, interval '2 days 6 hours', interval '1 hour', 0, false, 'Semifinals'),
+            ('l6', 'losers',  2,  90,  74,  16, interval '3 days',     interval '1 hour',  0,  false, 'Finals'),
+            ('l7', 'losers',  1,  105, 82,  0,  NULL,                  NULL,               0,  false, 'Finals'),
+            ('l8', 'losers',  1,  120, 82,  0,  NULL,                  NULL,               0,  false, 'Grand Final')
         ) AS v (key, side, matches, x, y, pitch, starts, step, done, live, stage)
     LOOP
         FOR idx IN 0 .. rnd.matches - 1 LOOP

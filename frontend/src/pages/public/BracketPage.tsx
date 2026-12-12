@@ -25,7 +25,9 @@ import { SectionHead } from "../../components/SectionHead";
 import {
   fixturePath,
   groupByStage,
+  hasMatchPage,
   incomingSources,
+  matchPagePath,
   withPotentials,
   withScore,
   type StageGroup,
@@ -53,7 +55,6 @@ export function BracketPage() {
     setView(next);
   };
   const pickView = (next: typeof view) => openView(next, selectedId);
-  const showInCalendar = (id: string) => openView("calendar", id);
   // A team's match history links to a match on the grid.
   useLinkedMatch((id) => openView("grid", id));
 
@@ -91,15 +92,23 @@ export function BracketPage() {
   // The stages the matches are played in, in play order, for the pills under the title.
   const stageGroups = useMemo(() => groupByStage(withPotentials(matches)), [matches]);
   const [stageId, setStageId] = useState<string | null>(null);
+  // What the board last fitted itself to (a new object each pick, so picking it again refits).
+  const [fitStage, setFitStage] = useState<{ ids: ReadonlySet<string> } | null>(null);
   const pickStage = (id: string) => {
-    if (view === "list") {
-      setStageId((s) => (s === id ? null : id));
-      return;
-    }
-    // On the board and the calendar a stage pill goes to its first match.
-    const first = stageGroups.find((g) => g.stage?.id === id)?.matches[0];
-    if (first) openView(view, first.potential_of ?? first.id);
+    // On the list it shows only that stage; on the board it lights every match of it and fits them
+    // all in the view; on the calendar it greys out the other days (and leaves a day without it).
+    // Pressed again, it lets go.
+    const next = stageId === id ? null : id;
+    setStageId(next);
+    if (view === "grid" && next)
+      setFitStage({ ids: new Set(matches.filter((m) => m.stage?.id === next).map((m) => m.id)) });
   };
+  // The matches the board lights for the picked stage.
+  const stageMatchIds = useMemo(
+    () =>
+      stageId ? new Set(matches.filter((m) => m.stage?.id === stageId).map((m) => m.id)) : null,
+    [matches, stageId],
+  );
 
   return (
     <div className="page bracket-page">
@@ -121,11 +130,9 @@ export function BracketPage() {
                       key={g.stage!.id}
                       type="button"
                       className={
-                        view === "list" && stageId === g.stage!.id
-                          ? "pill pill-sm pill-current"
-                          : "pill pill-sm"
+                        stageId === g.stage!.id ? "pill pill-sm pill-current" : "pill pill-sm"
                       }
-                      aria-pressed={view === "list" ? stageId === g.stage!.id : undefined}
+                      aria-pressed={stageId === g.stage!.id}
                       onClick={() => pickStage(g.stage!.id)}
                     >
                       {g.stage!.name}
@@ -159,8 +166,10 @@ export function BracketPage() {
               {...shared}
               centerOn={focus}
               onSelect={setSelectedId}
-              onShowInCalendar={showInCalendar}
+              linkOf={(m) => (hasMatchPage(m) ? matchPagePath(m.id) : null)}
               countdown={countdown}
+              highlighted={stageMatchIds}
+              fitOn={fitStage}
             />
           )}
           {view === "list" && (
@@ -176,7 +185,12 @@ export function BracketPage() {
             />
           )}
           {view === "calendar" && (
-            <BracketCalendar {...shared} focusId={focus?.id} onSelect={setSelectedId} />
+            <BracketCalendar
+              {...shared}
+              focusId={focus?.id}
+              onSelect={setSelectedId}
+              stageId={stageId}
+            />
           )}
         </>
       )}

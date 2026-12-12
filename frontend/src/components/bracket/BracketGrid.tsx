@@ -10,7 +10,8 @@ import {
   type MouseEvent,
   type PointerEvent,
 } from "react";
-import type { BracketMatch, RefereeViewer, Team } from "../../api/types";
+import { Link } from "react-router-dom";
+import type { BracketMatch, Team } from "../../api/types";
 import { stageLabel } from "../../lib/bestOf";
 import {
   BOARD,
@@ -28,10 +29,30 @@ import "./BracketGrid.css";
 const UNIT = BOARD.unit;
 const CARD_W = BOARD.cardW * UNIT;
 const CARD_H = BOARD.cardH * UNIT;
-const HEADER_H = 24;
+// Where the card (BracketMatchCard.css) draws its capsule, in pixels from the cell's top left: the
+// lines leave from its end between the score pills and come into its round start.
+const CAPSULE = {
+  left: 20,
+  top: 8,
+  width: 200,
+  height: 64,
+  /** The vs glyph's line, between the two sides, where the code and round pills meet. */
+  middle: 40,
+  /** Each side's line, for the lines that come into a slot. */
+  sides: [26, 54] as const,
+};
+const CAPSULE_R = CAPSULE.height / 2;
+
+/** How far in from the cell's left edge the capsule's round start is at line `y`. */
+function capsuleInset(y: number) {
+  const dy = y - (CAPSULE.top + CAPSULE_R);
+  return CAPSULE.left + CAPSULE_R - Math.sqrt(Math.max(0, CAPSULE_R * CAPSULE_R - dy * dy));
+}
 const PAD = UNIT;
 // How far the pointer moves before a press becomes a drag (of a card or the view).
 const DRAG_THRESHOLD = 4;
+// How long the view takes to glide to a new place.
+const GLIDE_MS = 480;
 const MIN_SCALE = 0.25;
 const MAX_SCALE = 2;
 // One click of the zoom buttons.
@@ -76,21 +97,21 @@ interface Props {
   selectedId?: string | null;
   /** Centres the view on this match at 100%, again each time a new object is passed. */
   centerOn?: { id: string } | null;
+  /** Fits these matches in the view, centred, again each time a new object is passed. */
+  fitOn?: { ids: ReadonlySet<string> } | null;
   onSelect?: (id: string | null) => void;
   /** Turns on dragging, keyboard nudging and adding matches. */
   editable?: boolean;
   onMove?: (id: string, x: number, y: number) => void;
   onAdd?: (x: number, y: number) => void;
-  /** Makes each card's time a button that opens the calendar on that match. */
-  onShowInCalendar?: (id: string) => void;
+  /** Where a click on each card leads (the match page), or null to select it instead. */
+  linkOf?: (m: BracketMatch) => string | null;
   /** Shows the time left until each match instead of its date. */
   countdown?: boolean;
-  /** Adds a link to each match's referee room. */
-  showRefereeRoom?: boolean;
   /** The ids of the matches the search finds, or null when not searching; the rest are dimmed. */
   hits?: Set<string> | null;
-  /** Who has each match's referee page open, by match id (admin only). */
-  presence?: ReadonlyMap<string, RefereeViewer[]>;
+  /** The ids of the matches to light (a picked stage's), or null; the rest fade back. */
+  highlighted?: Set<string> | null;
 }
 
 const clampScale = (s: number) => Math.min(MAX_SCALE, Math.max(MIN_SCALE, s));
@@ -114,15 +135,15 @@ export function BracketGrid({
   viewerId,
   selectedId,
   centerOn,
+  fitOn,
   onSelect,
   editable,
   onMove,
   onAdd,
-  onShowInCalendar,
+  linkOf,
   countdown,
-  showRefereeRoom,
   hits,
-  presence,
+  highlighted,
 }: Props) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const boardRef = useRef<HTMLDivElement>(null);
@@ -176,29 +197,73 @@ export function BracketGrid({
 
   // ---------- view ----------
 
-  /** Fits every match in the frame, never zooming in past 100%. */
-  const recenter = useCallback(() => {
-    const frame = viewportRef.current;
-    if (!frame) return;
-    const w = frame.clientWidth;
-    const h = frame.clientHeight;
-    if (matches.length === 0) {
-      setView({ x: 0, y: 0, scale: 1 });
-      return;
-    }
-    const minX = px(Math.min(...matches.map((m) => m.pos_x)));
-    const minY = py(Math.min(...matches.map((m) => m.pos_y)));
-    const maxX = px(Math.max(...matches.map((m) => m.pos_x + BOARD.cardW)));
-    const maxY = py(Math.max(...matches.map((m) => m.pos_y + BOARD.cardH)));
-    const scale = clampScale(
-      Math.min(1, (w - 2 * FIT_MARGIN) / (maxX - minX), (h - 2 * FIT_MARGIN) / (maxY - minY)),
-    );
-    setView({
-      scale,
-      x: w / 2 - ((minX + maxX) / 2) * scale,
-      y: h / 2 - ((minY + maxY) / 2) * scale,
-    });
-  }, [matches]);
+  // A move the page makes (fitting a stage, recentering, the zoom buttons, going to a match)
+  // glides there; the board's centre travels straight while the zoom changes evenly, easing out.
+  // Anything the hand does (pan, pinch, wheel, dragging a card) stops it where it is.
+  const glide = useRef<{ frame: number; target: View } | null>(null);
+  const stopGlide = useCallback(() => {
+    if (glide.current) cancelAnimationFrame(glide.current.frame);
+    glide.current = null;
+  }, []);
+  useEffect(() => stopGlide, [stopGlide]);
+
+  /** Moves the view to `target`, gliding unless `smooth` is off or motion is reduced. */
+  const moveTo = useCallback(
+    (target: View, smooth = true) => {
+      stopGlide();
+      const frame = viewportRef.current;
+      if (!smooth || !frame || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        setView(target);
+        return;
+      }
+      const from = viewRef.current;
+      const w = frame.clientWidth / 2;
+      const h = frame.clientHeight / 2;
+      // The board point at the frame's centre, before and after.
+      const c0 = { x: (w - from.x) / from.scale, y: (h - from.y) / from.scale };
+      const c1 = { x: (w - target.x) / target.scale, y: (h - target.y) / target.scale };
+      const start = performance.now();
+      const step = (now: number) => {
+        const t = Math.min(1, (now - start) / GLIDE_MS);
+        const e = 1 - (1 - t) ** 4;
+        const scale = from.scale * (target.scale / from.scale) ** e;
+        const cx = c0.x + (c1.x - c0.x) * e;
+        const cy = c0.y + (c1.y - c0.y) * e;
+        setView(t < 1 ? { scale, x: w - cx * scale, y: h - cy * scale } : target);
+        if (t < 1) glide.current = { frame: requestAnimationFrame(step), target };
+        else glide.current = null;
+      };
+      glide.current = { frame: requestAnimationFrame(step), target };
+    },
+    [stopGlide],
+  );
+
+  /** Fits `shown` in the frame, centred, never zooming in past 100%. */
+  const fit = useCallback(
+    (shown: BracketMatch[], smooth = false) => {
+      const frame = viewportRef.current;
+      if (!frame) return;
+      const w = frame.clientWidth;
+      const h = frame.clientHeight;
+      if (shown.length === 0) {
+        moveTo({ x: 0, y: 0, scale: 1 }, smooth);
+        return;
+      }
+      const minX = px(Math.min(...shown.map((m) => m.pos_x)));
+      const minY = py(Math.min(...shown.map((m) => m.pos_y)));
+      const maxX = px(Math.max(...shown.map((m) => m.pos_x + BOARD.cardW)));
+      const maxY = py(Math.max(...shown.map((m) => m.pos_y + BOARD.cardH)));
+      const scale = clampScale(
+        Math.min(1, (w - 2 * FIT_MARGIN) / (maxX - minX), (h - 2 * FIT_MARGIN) / (maxY - minY)),
+      );
+      moveTo(
+        { scale, x: w / 2 - ((minX + maxX) / 2) * scale, y: h / 2 - ((minY + maxY) / 2) * scale },
+        smooth,
+      );
+    },
+    [moveTo],
+  );
+  const recenter = useCallback((smooth = false) => fit(matches, smooth), [fit, matches]);
 
   // Opens recentered once there's something to show, unless it opens on a linked match.
   const fitted = useRef(false);
@@ -208,13 +273,30 @@ export function BracketGrid({
     const m = centerOn && matches.find((m) => m.id === centerOn.id);
     if (!frame || !m || centered.current === centerOn) return;
     centered.current = centerOn;
+    // Glides there once the board is showing; the page opening on a match starts there.
+    const showing = fitted.current;
     fitted.current = true;
-    setView({
-      scale: 1,
-      x: frame.clientWidth / 2 - px(m.pos_x) - CARD_W / 2,
-      y: frame.clientHeight / 2 - py(m.pos_y) - CARD_H / 2,
-    });
-  }, [centerOn, matches]);
+    moveTo(
+      {
+        scale: 1,
+        x: frame.clientWidth / 2 - px(m.pos_x) - CARD_W / 2,
+        y: frame.clientHeight / 2 - py(m.pos_y) - CARD_H / 2,
+      },
+      showing,
+    );
+  }, [centerOn, matches, moveTo]);
+
+  // Fits a set of matches (a picked stage's), again each time a new object is passed.
+  const fittedOn = useRef<{ ids: ReadonlySet<string> } | null>(null);
+  useLayoutEffect(() => {
+    if (!fitOn || fittedOn.current === fitOn) return;
+    const shown = matches.filter((m) => fitOn.ids.has(m.id));
+    if (shown.length === 0) return;
+    fittedOn.current = fitOn;
+    // Counts as the opening view, so the board doesn't refit over it.
+    fitted.current = true;
+    fit(shown, true);
+  }, [fitOn, matches, fit]);
 
   // Opens on the whole bracket when it's readable at that size; otherwise on the viewer's next
   // match (or the next one to be played) at a readable zoom, which the recenter button widens.
@@ -258,6 +340,7 @@ export function BracketGrid({
   /** Pans just enough to bring a card fully into the frame, e.g. when it gets keyboard focus. */
   function reveal(m: BracketMatch) {
     const frame = viewportRef.current!;
+    stopGlide();
     setView((v) => {
       const left = v.x + px(m.pos_x) * v.scale;
       const top = v.y + py(m.pos_y) * v.scale;
@@ -271,9 +354,16 @@ export function BracketGrid({
     });
   }
 
-  function zoomCentered(factor: number) {
+  /** The zoom buttons: to `scale(current)` about the frame's centre, gliding. Clicks in quick
+   *  succession build on where the last one is heading, so none is lost. */
+  function zoomCentered(scaleOf: (current: number) => number) {
     const frame = viewportRef.current!;
-    zoomAt(factor, frame.clientWidth / 2, frame.clientHeight / 2);
+    const v = glide.current?.target ?? viewRef.current;
+    const cx = frame.clientWidth / 2;
+    const cy = frame.clientHeight / 2;
+    const scale = clampScale(scaleOf(v.scale));
+    const k = scale / v.scale;
+    moveTo({ scale, x: cx - (cx - v.x) * k, y: cy - (cy - v.y) * k });
   }
 
   // React's wheel listeners are passive, so the page would scroll along; this one isn't.
@@ -281,6 +371,7 @@ export function BracketGrid({
     const frame = viewportRef.current!;
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
+      stopGlide();
       // Lines (Firefox) to roughly pixels; capped so one notch never jumps too far.
       const delta = Math.max(-100, Math.min(100, e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY));
       const rect = frame.getBoundingClientRect();
@@ -288,7 +379,7 @@ export function BracketGrid({
     };
     frame.addEventListener("wheel", onWheel, { passive: false });
     return () => frame.removeEventListener("wheel", onWheel);
-  }, [zoomAt]);
+  }, [zoomAt, stopGlide]);
 
   /** A client point on the board, in board pixels. */
   function boardPoint(clientX: number, clientY: number): Point {
@@ -334,6 +425,8 @@ export function BracketGrid({
 
   const frameProps = {
     onPointerDown: (e: PointerEvent<HTMLDivElement>) => {
+      // Any press on the board (a pan, a pinch, a card) takes over from a glide.
+      stopGlide();
       pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (pointers.current.size === 2) {
         startPinch();
@@ -431,7 +524,6 @@ export function BracketGrid({
     transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})`,
     "--bracket-card-w": `${CARD_W}px`,
     "--bracket-card-h": `${CARD_H}px`,
-    "--bracket-header-h": `${HEADER_H}px`,
     "--bracket-unit": `${UNIT}px`,
   } as CSSProperties;
 
@@ -489,27 +581,40 @@ export function BracketGrid({
           const mine =
             viewerId !== undefined && (m.referee?.id === viewerId || m.streamer?.id === viewerId);
           const code = m.stage ? `${matchCode(m)} (${stageLabel(m.stage)})` : matchCode(m);
+          // Outside the editor a card with a match page opens it; the rest are selected.
+          const href = editable ? null : (linkOf?.(m) ?? null);
+          const selectable = onSelect && !href;
           const classes = [
             "bracket-slot",
             m.id === selectedId && "is-selected",
             mine && "is-mine",
             dragging && "is-dragging",
             dragging && drag.blocked && "is-blocked",
-            onSelect && "is-clickable",
+            (selectable || href) && "is-clickable",
             hits && !hits.has(m.id) && "is-dimmed",
+            highlighted && (highlighted.has(m.id) ? "is-highlighted" : "is-faded"),
           ]
             .filter(Boolean)
             .join(" ");
+          const card = (
+            <BracketMatchCard
+              match={m}
+              teams={teams}
+              sources={sources.get(m.id) ?? [null, null]}
+              myTeamId={myTeamId}
+              countdown={countdown}
+            />
+          );
           return (
             <div
               key={m.id}
               className={classes}
               style={{ left: px(pos.x), top: py(pos.y) }}
-              role={onSelect ? "button" : undefined}
-              tabIndex={onSelect ? 0 : undefined}
-              aria-pressed={onSelect ? m.id === selectedId : undefined}
+              role={selectable ? "button" : undefined}
+              tabIndex={selectable ? 0 : undefined}
+              aria-pressed={selectable ? m.id === selectedId : undefined}
               aria-label={
-                onSelect
+                selectable
                   ? `${code} maçını seç${editable ? " (ok tuşlarıyla taşı)" : ""}`
                   : undefined
               }
@@ -563,7 +668,7 @@ export function BracketGrid({
               onPointerCancel={() => setDrag(null)}
               onFocus={(e) => {
                 // Only keyboard focus; a click on a half-visible card mustn't move the view under it.
-                if (e.currentTarget.matches(":focus-visible")) reveal(m);
+                if (e.target instanceof Element && e.target.matches(":focus-visible")) reveal(m);
               }}
               onMouseEnter={() => setHovered(m.id)}
               onMouseLeave={() => setHovered(null)}
@@ -572,10 +677,10 @@ export function BracketGrid({
                   suppressClick.current = false;
                   return;
                 }
-                onSelect?.(m.id === selectedId ? null : m.id);
+                if (selectable) onSelect(m.id === selectedId ? null : m.id);
               }}
               onKeyDown={(e) => {
-                if (onSelect && (e.key === "Enter" || e.key === " ")) {
+                if (selectable && (e.key === "Enter" || e.key === " ")) {
                   e.preventDefault();
                   onSelect(m.id === selectedId ? null : m.id);
                 } else if (editable) {
@@ -583,53 +688,66 @@ export function BracketGrid({
                 }
               }}
             >
-              <BracketMatchCard
-                match={m}
-                teams={teams}
-                sources={sources.get(m.id) ?? [null, null]}
-                myTeamId={myTeamId}
-                onShowInCalendar={onShowInCalendar}
-                countdown={countdown}
-                showRefereeRoom={showRefereeRoom}
-                watchers={presence?.get(m.id)}
-              />
+              {href ? (
+                <Link
+                  to={href}
+                  className="bracket-slot-link"
+                  aria-label={`${code} maç sayfası`}
+                  draggable={false}
+                >
+                  {card}
+                </Link>
+              ) : (
+                card
+              )}
             </div>
           );
         })}
       </div>
 
       <div className="bracket-controls">
-        <IconButton icon="minus" label="Uzaklaştır" onClick={() => zoomCentered(1 / ZOOM_STEP)} />
+        <IconButton
+          icon="minus"
+          label="Uzaklaştır"
+          onClick={() => zoomCentered((s) => s / ZOOM_STEP)}
+        />
         <button
           type="button"
           className="bracket-zoom-level"
           title="%100'e dön"
           aria-label={`Yakınlaştırma %${Math.round(view.scale * 100)}, %100'e dön`}
-          onClick={() => zoomCentered(1 / view.scale)}
+          onClick={() => zoomCentered(() => 1)}
         >
           %{Math.round(view.scale * 100)}
         </button>
-        <IconButton icon="plus" label="Yakınlaştır" onClick={() => zoomCentered(ZOOM_STEP)} />
-        <IconButton icon="recenter" label="Ortala" onClick={recenter} />
+        <IconButton
+          icon="plus"
+          label="Yakınlaştır"
+          onClick={() => zoomCentered((s) => s * ZOOM_STEP)}
+        />
+        <IconButton icon="recenter" label="Ortala" onClick={() => recenter(true)} />
       </div>
     </div>
   );
 }
 
-// From the middle of the source's right edge into the target's slot on its left edge.
-// Loser lines turn closer to the target so they don't run along the winner lines. A
-// target that isn't to the right is reached through the gap above it.
+// From the source capsule's end, between its score pills, into the target capsule's round start:
+// a winner's line into its middle, where the two that meet there join as in the designs; a loser's
+// into its slot's side, so a line dropping in from the other bracket stays apart. Loser lines turn
+// closer to the target so they don't run along the winner lines. A target that isn't to the right
+// is reached through the gap above it.
 function linkPath(from: Point, to: Point, slot: 1 | 2, outcome: "winner" | "loser"): string {
-  const sx = PAD + from.x * UNIT + CARD_W;
-  const sy = PAD + from.y * UNIT + CARD_H / 2;
-  const tx = PAD + to.x * UNIT;
-  const ty = PAD + to.y * UNIT + HEADER_H + ((CARD_H - HEADER_H) / 2) * (slot - 0.5);
+  const sx = PAD + from.x * UNIT + CAPSULE.left + CAPSULE.width;
+  const sy = PAD + from.y * UNIT + CAPSULE.middle;
+  const line = outcome === "winner" ? CAPSULE.middle : CAPSULE.sides[slot - 1];
+  const tx = PAD + to.x * UNIT + capsuleInset(line);
+  const ty = PAD + to.y * UNIT + line;
   if (tx - sx >= UNIT) {
     const midX = sx + (tx - sx) * (outcome === "winner" ? 0.5 : 0.75);
     return `M ${sx} ${sy} H ${midX} V ${ty} H ${tx}`;
   }
-  const outX = sx + UNIT / 2;
-  const inX = tx - UNIT / 2;
+  const outX = PAD + from.x * UNIT + CARD_W + UNIT / 2;
+  const inX = PAD + to.x * UNIT - UNIT / 2;
   const laneY = PAD + to.y * UNIT - UNIT / 2;
   return `M ${sx} ${sy} H ${outX} V ${laneY} H ${inX} V ${ty} H ${tx}`;
 }

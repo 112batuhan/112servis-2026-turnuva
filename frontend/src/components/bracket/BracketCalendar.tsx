@@ -38,6 +38,8 @@ interface Props {
   showUnscheduled?: boolean;
   /** The ids of the matches the search finds, or null when not searching; only they are shown. */
   hits?: Set<string> | null;
+  /** A picked stage: the days and matches outside it are greyed out. */
+  stageId?: string | null;
 }
 
 const WEEKDAYS = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
@@ -127,6 +129,7 @@ export function BracketCalendar({
   showRefereeRoom,
   showUnscheduled,
   hits,
+  stageId,
 }: Props) {
   const matches = useMemo(() => {
     const rows = withPotentials(allMatches);
@@ -158,6 +161,30 @@ export function BracketCalendar({
     // Only when the search changes, not when the user pages through months.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hits]);
+
+  // Picking a stage keeps an open day only if one of its matches is played that day; otherwise the
+  // calendar goes back to the month, the day's own if the stage plays in it, else the stage's first.
+  useEffect(() => {
+    if (!stageId) return;
+    const starts = matches
+      .filter((m) => m.stage?.id === stageId && m.starts_at)
+      .map((m) => new Date(m.starts_at!))
+      .sort((a, b) => a.getTime() - b.getTime());
+    if (day && starts.some((at) => dayKey(at) === dayKey(day))) return;
+    const shown = day ? new Date(day.getFullYear(), day.getMonth(), 1) : month;
+    const inShown = starts.some(
+      (at) => at.getFullYear() === shown.getFullYear() && at.getMonth() === shown.getMonth(),
+    );
+    setDay(null);
+    setMonth(
+      inShown || starts.length === 0
+        ? shown
+        : new Date(starts[0].getFullYear(), starts[0].getMonth(), 1),
+    );
+    // Only when a stage is picked, not when the user pages through days or months.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stageId]);
+  const offStage = (m: BracketMatch) => stageId != null && m.stage?.id !== stageId;
 
   const byDay = useMemo(() => {
     const map = new Map<string, BracketMatch[]>();
@@ -206,6 +233,7 @@ export function BracketCalendar({
       isMine(m) && "is-mine",
       rowMatchId(m) === selectedId && "is-selected",
       potential && "is-potential",
+      offStage(m) && "is-off-stage",
     ]
       .filter(Boolean)
       .join(" ");
@@ -338,7 +366,14 @@ export function BracketCalendar({
           chip={chip}
         />
       ) : (
-        <MonthGrid month={month} today={today} byDay={byDay} isMine={isMine} onOpenDay={setDay} />
+        <MonthGrid
+          month={month}
+          today={today}
+          byDay={byDay}
+          isMine={isMine}
+          stageId={stageId ?? null}
+          onOpenDay={setDay}
+        />
       )}
 
       {unscheduled.length > 0 && (
@@ -356,11 +391,13 @@ interface MonthGridProps {
   today: string;
   byDay: Map<string, BracketMatch[]>;
   isMine: (m: BracketMatch) => boolean;
+  /** A picked stage: the days it isn't played on are greyed out and its name is lit on the rest. */
+  stageId: string | null;
   onOpenDay: (day: Date) => void;
 }
 
 /** Six weeks (or five) with each day's match count and stages; a day opens its timeline. */
-function MonthGrid({ month, today, byDay, isMine, onOpenDay }: MonthGridProps) {
+function MonthGrid({ month, today, byDay, isMine, stageId, onOpenDay }: MonthGridProps) {
   // Six weeks from the Monday on or before the 1st.
   const start = new Date(month);
   start.setDate(1 - ((month.getDay() + 6) % 7));
@@ -383,9 +420,10 @@ function MonthGrid({ month, today, byDay, isMine, onOpenDay }: MonthGridProps) {
           const key = dayKey(d);
           const dayMatches = byDay.get(key) ?? [];
           const count = dayMatches.length;
-          const stages = groupByStage(dayMatches).flatMap((g) => (g.stage ? [g.stage.name] : []));
+          const stages = groupByStage(dayMatches).flatMap((g) => (g.stage ? [g.stage] : []));
           const classes = [
             "cal-day",
+            stageId && !stages.some((s) => s.id === stageId) && "is-off-stage",
             d.getMonth() !== month.getMonth() && "is-outside",
             key === today && "is-today",
             count > 0 && "has-matches",
@@ -396,7 +434,11 @@ function MonthGrid({ month, today, byDay, isMine, onOpenDay }: MonthGridProps) {
           const live = dayMatches.some((m) => isLive(m));
           const summary =
             count > 0
-              ? [`${count} maç`, ...(live ? ["şu an oynanan maç var"] : []), ...stages].join(", ")
+              ? [
+                  `${count} maç`,
+                  ...(live ? ["şu an oynanan maç var"] : []),
+                  ...stages.map((s) => s.name),
+                ].join(", ")
               : "maç yok";
           return (
             <button
@@ -409,8 +451,10 @@ function MonthGrid({ month, today, byDay, isMine, onOpenDay }: MonthGridProps) {
               <span className="cal-day-number">{d.getDate()}</span>
               {stages.length > 0 && (
                 <span className="cal-day-stages" aria-hidden="true">
-                  {stages.map((name) => (
-                    <span key={name}>{name}</span>
+                  {stages.map((s) => (
+                    <span key={s.id} className={s.id === stageId ? "is-picked" : undefined}>
+                      {s.name}
+                    </span>
                   ))}
                 </span>
               )}

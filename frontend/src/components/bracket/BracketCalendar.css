@@ -79,6 +79,22 @@
   color: var(--color-text-subtle);
 }
 
+/* A stage is picked and isn't played this day: greyed out, as the board fades the other stages'
+   matches, so the stage's days stand out across the month. */
+.cal-day.is-off-stage {
+  background: var(--color-surface-sunken);
+}
+
+.cal-day.is-off-stage > * {
+  opacity: 0.35;
+  filter: grayscale(1);
+}
+
+.cal-day-stages > .is-picked {
+  color: var(--color-frost);
+  font-weight: 700;
+}
+
 .cal-day-number {
   padding: 0 var(--space-1);
   font-size: var(--text-xs);
@@ -282,6 +298,12 @@
 
 .cal-match.is-selected {
   border-color: var(--color-primary);
+}
+
+/* Another stage's match while a stage is picked. */
+.cal-match.is-off-stage {
+  opacity: 0.35;
+  filter: grayscale(1);
 }
 
 .cal-match[role="button"] {

@@ -20,9 +20,13 @@ import "./BracketPage.css";
 // critically damped spring, written straight to the board's transform each frame, so a held arrow
 // in the dock reads as one smooth move rather than a series of steps.
 
-// Card layout in board pixels: the code and time over the two team rows.
-const HEAD_H = 26;
-const ROW_H = (CARD_H - HEAD_H) / 2;
+// Card layout in board pixels: the card sits INSET into its cell top and bottom, so cards one under
+// another keep a gap (the board stacks cells edge to edge), with the code and time over the two
+// team rows.
+const INSET = 4;
+const BOX_H = CARD_H - 2 * INSET;
+const HEAD_H = 20;
+const ROW_H = (BOX_H - HEAD_H) / 2;
 
 export function BracketPage({
   bracket,
@@ -81,7 +85,7 @@ function linkPath(
   const sx = from.pos_x * UNIT + CARD_W;
   const sy = from.pos_y * UNIT + CARD_H / 2;
   const tx = to.pos_x * UNIT;
-  const ty = to.pos_y * UNIT + HEAD_H + ROW_H * (slot - 0.5);
+  const ty = to.pos_y * UNIT + INSET + HEAD_H + ROW_H * (slot - 0.5);
   if (tx - sx >= UNIT) {
     const midX = sx + (tx - sx) * (outcome === "winner" ? 0.5 : 0.75);
     return `M ${sx} ${sy} H ${midX} V ${ty} H ${tx}`;
@@ -119,7 +123,7 @@ function Card({
   return (
     <div
       className={`br-card ${live ? "is-live" : ""} ${onStream ? "is-on-stream" : ""} ${match.concluded_at ? "is-done" : ""}`}
-      style={{ left: match.pos_x * UNIT, top: match.pos_y * UNIT } as CSSProperties}
+      style={{ left: match.pos_x * UNIT, top: match.pos_y * UNIT + INSET } as CSSProperties}
     >
       <div className="br-head">
         <span className={`br-code is-${match.side}`}>{matchCode(match)}</span>
