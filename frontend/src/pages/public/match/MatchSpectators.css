@@ -62,6 +62,7 @@
   flex-direction: column;
   width: min(280px, calc(100vw - 24px));
   max-height: min(380px, calc(100svh - 24px));
+  padding-bottom: var(--space-2);
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-md);
   background: var(--color-surface-raised);
@@ -126,8 +127,7 @@
   font-weight: 400;
 }
 
-.match-spectators-guests,
-.match-spectators-note {
+.match-spectators-guests {
   margin: 0;
   padding: 0 var(--space-3);
 }
@@ -140,11 +140,4 @@
 
 .match-spectators-list ul + .match-spectators-guests {
   border-top: 1px solid var(--color-border);
-}
-
-.match-spectators-note {
-  padding-top: var(--space-2);
-  padding-bottom: var(--space-3);
-  color: var(--color-text-subtle);
-  font-size: var(--text-xs);
 }

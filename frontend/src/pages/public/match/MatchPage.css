@@ -1,129 +1,157 @@
-/* The public match page wears the referee page's cockpit (components/match/Cockpit.css); this adds what
-   spectators get instead of the referee's controls. */
+/* /match/:id as Maçlar3.svg draws it (1920 px wide): "Maçlar ‹ Braket W1" on the page's rule, the
+   room's facts over the chat, then three navy panels, pool 468 · match 776 · chat 467, the side
+   ones 39 px round and the middle one 65. The cockpit (components/match/Cockpit.css) still decides
+   the narrower layouts and the phone's tabs. */
 
-/* The top row: the way back and the match's code, the facts beside them, and the match's state
-   pinned to the right. A grid rather than the referee header's wrapping flex, so the state keeps its
-   place however long the facts run; on a phone the facts drop under the code and the state stays on
-   the first line. */
-.match-header {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-areas:
-    "lead meta state"
-    "note note note";
-  align-items: baseline;
-  gap: var(--space-2) var(--space-5);
-  padding-bottom: var(--space-3);
+/* The way back: a frost chevron, then a light mint pill in navy ink; the match's code after it. */
+.match-head {
+  margin-bottom: 0;
 }
 
-.match-time-note {
-  grid-area: note;
-}
-
-.match-header-lead {
-  grid-area: lead;
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-3);
-  min-width: 0;
-}
-
-.match-header .referee-title {
-  margin: 0;
-  line-height: 1;
-}
-
-/* The code as the designs' pill, in its bracket side's colour; the referee page keeps it in ink. */
-.match-header .referee-title {
-  font-family: var(--font-name);
-  font-style: normal;
-  color: var(--color-text);
-}
-
-.match-code {
+.match-back {
   display: inline-flex;
   align-items: center;
-  height: 30px;
-  padding: 0 14px;
-  border-radius: var(--radius-full);
-  --pill: var(--color-code-winners);
-  background: var(--clear);
-  color: var(--color-on-code);
-  text-shadow: var(--clear-ink-shadow);
-  font-family: var(--font-figure);
-  font-size: var(--text-xl);
-  font-variant-numeric: tabular-nums;
-  vertical-align: middle;
-}
-
-.match-code.is-losers {
-  --pill: var(--color-code-losers);
-}
-
-/* The way back as a frosted glass pill led by a chevron. */
-.match-header .referee-back {
-  display: inline-flex;
-  align-items: center;
-  height: 26px;
-  padding: 0 12px;
-  border-radius: var(--radius-full);
-  --pill: color-mix(in srgb, var(--color-green) 70%, var(--color-pill));
-  background: var(--clear);
-  color: var(--color-text);
-  text-shadow: var(--clear-ink-shadow);
-  font-size: var(--text-md);
+  gap: 2px;
+  color: var(--color-frost);
   text-decoration: none;
 }
 
-.match-header .referee-back:hover {
+.match-back-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  min-width: 78px;
+  justify-content: center;
+  padding: 0 12px;
+  border-radius: var(--radius-full);
+  --pill: var(--color-green);
+  background: var(--clear);
+  color: var(--color-surface-raised);
+  font-size: var(--text-md);
+}
+
+.match-back:hover .match-back-pill {
   filter: brightness(1.08);
 }
 
-/* When, which pool, who referees and streams: labels muted, the values in ink, set apart by dots. */
-.match-meta {
-  grid-area: meta;
+.match-back:focus-visible {
+  outline: none;
+}
+
+.match-back:focus-visible .match-back-pill {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.pill.match-code {
+  --pill: var(--color-code-winners);
+  height: 20px;
+  min-width: 42px;
+  padding: 0 9px;
+  font-family: var(--font-figure);
+  font-size: var(--text-base);
+}
+
+.pill.match-code.is-losers {
+  --pill: var(--color-code-losers);
+}
+
+/* The time zone note at the start; the referee, the streamer, the room and its state at the end,
+   over the chat as drawn. */
+.match-facts {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--space-1) var(--space-2);
-  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-5);
+  margin-top: calc(-1 * var(--space-2));
+}
+
+.match-time-note {
   margin: 0;
 }
 
-.match-meta > * + *::before {
-  content: "·";
-  margin-right: var(--space-2);
+.match-facts-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2) var(--space-3);
+  margin-left: auto;
+}
+
+.match-staff {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 30px;
+  padding: 0 14px 0 3px;
+  border-radius: var(--radius-full);
+  --pill: var(--color-surface-raised);
+  background: var(--clear);
+  font-family: var(--font-name);
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.match-staff-badge {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  --pill: var(--color-referee);
+  background: var(--clear);
+  color: var(--color-text);
+}
+
+.match-staff-badge.is-streamer {
+  --pill: var(--color-streamer);
+}
+
+.match-staff.is-none .match-staff-badge {
+  opacity: 0.45;
+}
+
+.match-staff.is-none .match-staff-name {
   color: var(--color-text-subtle);
+  font-family: var(--font-sans);
+  font-size: var(--text-md);
 }
 
-.match-meta-time {
-  color: var(--color-text);
-  font-family: var(--font-figure);
-  font-size: var(--text-base);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
+.match-staff .discord-mention {
+  color: var(--color-text-muted);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
 }
 
-.match-meta-value {
-  color: var(--color-text);
-  font-weight: 600;
+/* The room's id, magenta into osu!, and a finished match's green check, at the drawn size. */
+.pill.match-mp {
+  height: 30px;
+  min-width: 120px;
+  padding: 0 18px;
+  font-size: 21px;
 }
 
-/* The one live mark on the page: "Canlı" with its glowing dot, large, in a frost capsule with who's
-   watching beside it. */
+.pill.match-done {
+  height: 30px;
+  min-width: 57px;
+  padding: 0 16px;
+}
+
+/* Live: "Canlı" with its glowing dot in a red capsule with who's watching beside it. */
 .match-onair {
-  grid-area: state;
-  align-self: center;
   display: inline-flex;
   align-items: stretch;
-  height: 40px;
+  height: 30px;
   border: 1px solid color-mix(in srgb, var(--color-live) 45%, transparent);
   border-radius: var(--radius-full);
   background: var(--color-live-soft);
 }
 
 .match-onair > .live-mark {
-  padding: 0 var(--space-4) 0 var(--space-3);
+  padding: 0 var(--space-3);
+  font-size: var(--text-lg);
 }
 
 .match-onair > .match-spectators {
@@ -131,169 +159,236 @@
   border-radius: 0 var(--radius-full) var(--radius-full) 0;
 }
 
-/* A finished match says so in the same place, quietly. */
-.match-done {
-  grid-area: state;
-  align-self: center;
-  color: var(--color-success);
-  font-family: var(--font-figure);
-  font-size: var(--text-xl);
-  font-weight: 800;
-  line-height: 1;
+/* The three panels at the design's proportions, one screen tall; each scrolls inside. */
+.referee-cockpit.match-cockpit {
+  grid-template-columns: minmax(300px, 468fr) minmax(0, 776fr) minmax(300px, 467fr);
+  gap: 16px;
+  height: max(640px, calc(100svh - 130px));
+}
+
+.mpanel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 12px 38px 28px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  border-radius: 39px;
+  background: var(--panel-fill);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.3);
+  scrollbar-color: var(--color-border-strong) transparent;
+  scrollbar-width: thin;
+}
+
+/* A panel's head: its name, what it's of at the end, a frost rule under both. */
+.mpanel-head {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: 10px;
+  padding-bottom: 6px;
+}
+
+.mpanel-head::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 3.75px;
+  border-radius: var(--radius-full);
+  background: var(--color-frost);
+}
+
+.mpanel-title {
+  margin: 0;
+  color: var(--color-text);
+  font-family: var(--font-name);
+  font-size: 22.5px;
+  font-style: normal;
+  line-height: 1.15;
+}
+
+.mpanel-aside {
+  overflow: hidden;
+  color: var(--color-text);
+  font-size: 15px;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-@container referee-page (max-width: 760px) {
-  .match-header {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-      "lead state"
-      "meta meta"
-      "note note";
-    gap: var(--space-2) var(--space-3);
+.mpanel-note {
+  margin: var(--space-2) 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-md);
+}
+
+/* The middle column: the match's time, the two teams, the score and the pick'em. */
+.mpanel.mcenter {
+  container: mcenter / inline-size;
+  gap: var(--space-5);
+  padding: 12px 32px 32px;
+  border-radius: 65px;
+}
+
+.mversus {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mversus-time {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 22.5px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.mversus-sides {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 27px;
+}
+
+/* Each side under a round-ended rule in its colour, who's in the room at the rule's end, then its
+   plate. A decided match's loser falls back. */
+.mversus-side {
+  --side: var(--color-frost);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding-top: 6px;
+}
+
+.mversus-side::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3.75px;
+  border-radius: var(--radius-full);
+  background: var(--side);
+}
+
+.mversus-side.is-team-blue {
+  --side: var(--color-team-blue);
+}
+
+.mversus-side.is-team-red {
+  --side: var(--color-team-red);
+}
+
+.mversus-side.is-loser .team-plate {
+  opacity: 0.6;
+}
+
+.mversus-note {
+  align-self: flex-end;
+  min-height: 1.2em;
+  margin: 0 0 4px;
+  color: var(--color-text);
+  font-size: 15px;
+  line-height: 1.2;
+}
+
+.mversus-side .team-plate {
+  margin-top: 4px;
+}
+
+/* A side not known yet: the plate's outline, dashed, saying so. */
+.mversus-tbd {
+  display: grid;
+  place-items: center;
+  width: min(100%, 421px);
+  aspect-ratio: 421 / 131;
+  border: 1.5px dashed var(--color-border-strong);
+  border-radius: var(--radius-full);
+  color: var(--color-text-subtle);
+  font-style: italic;
+}
+
+.mversus-lobby {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  justify-items: center;
+  gap: var(--space-6) var(--space-4);
+  padding: var(--space-3) 0 var(--space-4);
+}
+
+/* The chat column wears the same panel (its fill is already --panel-fill, ChatRow.css). */
+.match-page .chat-panel.match-chat {
+  padding: 12px 39px 20px;
+  border-radius: 39px;
+}
+
+/* Narrower: the match and the chat share the screen, the pool goes under them, two maps a row. */
+@container referee-page (max-width: 1180px) {
+  .referee-cockpit.match-cockpit {
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
+    height: auto;
   }
 
-  /* The line wraps, and a dot would start the next one: spacing alone sets them apart. */
-  .match-meta {
-    gap: 0 var(--space-3);
+  .referee-cockpit-pool .mpanel {
+    overflow: visible;
   }
 
-  .match-meta > * + *::before {
-    content: none;
+  .referee-cockpit-pool .mpool-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    column-gap: 40px;
+  }
+}
+
+@container mcenter (max-width: 600px) {
+  .mversus-sides {
+    gap: 14px;
+  }
+}
+
+/* A phone: the two sides one over the other, so each plate keeps its size. */
+@container mcenter (max-width: 440px) {
+  .mversus-sides {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
   }
 
-  .match-onair {
-    height: 36px;
-  }
-
-  .match-onair > .live-mark {
-    padding: 0 var(--space-3) 0 var(--space-3);
+  .mversus-time {
     font-size: var(--text-lg);
   }
 }
 
-/* The room bar's link out to osu!, at its end. */
-.match-osu-link {
-  margin-left: auto;
-}
-
-/* A finished match's team cards: the teams page's ruled cards, two to a row, each ruled in its
-   side's colour instead of ink, as the live players are. */
-.match-team-grid {
-  gap: var(--space-5) var(--space-4);
-}
-
-.match-team-grid .match-team-side {
-  min-width: 0;
-}
-
-.match-team-grid .match-team-side.is-team-red .team-card {
-  border-top-color: var(--color-team-red);
-}
-
-.match-team-grid .match-team-side.is-team-blue .team-card {
-  border-top-color: var(--color-team-blue);
-}
-
-/* The grid follows the match column, not the window. */
-@container lobby-panel (max-width: 560px) {
-  .match-team-grid {
+/* A phone: one column at a time, the page the one scroller. */
+@container referee-page (max-width: 760px) {
+  .referee-cockpit.match-cockpit {
     grid-template-columns: minmax(0, 1fr);
+    gap: 0;
   }
-}
 
-/* Before the room is open, in the map clock's place: the start time as a figure, its countdown,
-   and what will appear. */
-.match-waiting {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  padding: var(--space-3) var(--space-4);
-  border: 1px dashed var(--color-border-strong);
-  border-radius: var(--radius-md);
-}
+  .referee-cockpit .mpanel,
+  .match-page .chat-panel.match-chat {
+    overflow: visible;
+    padding-inline: 24px;
+    border-radius: 28px;
+  }
 
-.match-waiting-title {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--space-1) var(--space-3);
-  margin: 0;
-  font-family: var(--font-name);
-  font-size: var(--text-xl);
-  font-weight: 400;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.1;
-}
+  .referee-cockpit-pool .mpool-list {
+    display: flex;
+  }
 
-.match-waiting-countdown {
-  color: var(--color-text-muted);
-  font-size: var(--text-md);
-  font-weight: 600;
-}
+  .mpanel.mcenter {
+    padding-inline: 14px;
+    border-radius: 28px;
+  }
 
-.match-waiting-text {
-  max-width: 60ch;
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-}
+  .match-facts {
+    margin-top: 0;
+  }
 
-/* The public match page opens like every page: "Maçlar", then the way back and the match's code. */
-.match-head {
-  margin-bottom: var(--space-3);
-}
-
-.match-back {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  height: 26px;
-  padding: 0 12px 0 6px;
-  border-radius: var(--radius-full);
-  --pill: color-mix(in srgb, var(--color-green) 70%, var(--color-pill));
-  background: var(--clear);
-  color: var(--color-text);
-  text-shadow: var(--clear-ink-shadow);
-  font-size: var(--text-md);
-  text-decoration: none;
-}
-
-.match-back:hover {
-  filter: brightness(1.08);
-}
-
-.match-head .match-code {
-  height: 26px;
-  font-size: var(--text-lg);
-}
-
-.match-code.is-lobby {
-  --pill: var(--color-current);
-}
-
-.match-head-teams {
-  color: var(--color-text-muted);
-  font-family: var(--font-name);
-}
-
-.match-head .match-meta {
-  grid-area: auto;
-}
-
-.match-head .match-time-note {
-  grid-area: auto;
-}
-
-.match-head .match-done {
-  gap: 6px;
-}
-
-/* A finished match's teams as the teams page shows them, side by side. */
-.match-team-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
-  justify-items: center;
-  gap: var(--space-6) var(--space-4);
-  padding: var(--space-4) 0 var(--space-5);
+  .match-facts-end {
+    justify-content: flex-start;
+    margin-left: 0;
+  }
 }

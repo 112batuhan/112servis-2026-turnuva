@@ -17,7 +17,7 @@ import {
 import { poolEntries, type MatchData, type MatchTeam, type PoolEntry } from "../../lib/matchPool";
 import "./ScoreSheet.css";
 
-interface PlayerLine {
+export interface PlayerLine {
   key: string;
   name: string;
   /** "HDHR", "NM", or "?" when they weren't read. */
@@ -32,7 +32,11 @@ interface PlayerLine {
  * left out unless the players picked their own mods, since the referee adds it to every other
  * map. "?" is a player whose mods weren't read (the chat only knows them from !mp settings).
  */
-function playerLines(result: MapResult, freemod: boolean, roster: RosterPlayer[]): PlayerLine[] {
+export function playerLines(
+  result: MapResult,
+  freemod: boolean,
+  roster: RosterPlayer[],
+): PlayerLine[] {
   return result.scores
     .map((score, i) => {
       const r = scorer(score, roster);

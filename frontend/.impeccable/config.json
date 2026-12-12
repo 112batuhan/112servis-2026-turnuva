@@ -20,6 +20,33 @@
         ],
         "createdAt": "2026-12-09T12:23:35.511Z",
         "reason": "agent judgment: .landing-signup/.landing-staff are full pill buttons with border 0; the flagged inset 0 -3px shadow is the glossy pill's lower edge from the designers' KAYIT OL mockup, not a side-tab card accent"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "src/pages/public/match/MatchPool.css"
+        ],
+        "createdAt": "2026-12-12T13:54:29.665Z",
+        "reason": "Claude: full-width horizontal 3.75px rule from Maçlar3.svg (pseudo-element, inset left+right 0), not a one-sided card border"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "src/pages/public/match/MatchSheet.css"
+        ],
+        "createdAt": "2026-12-12T13:54:29.671Z",
+        "reason": "Claude: full-width horizontal 3.75px rule from Maçlar3.svg (pseudo-element, inset left+right 0), not a one-sided card border"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "src/pages/public/match/MatchPage.css"
+        ],
+        "createdAt": "2026-12-12T13:54:29.676Z",
+        "reason": "Claude: full-width horizontal 3.75px rule from Maçlar3.svg (pseudo-element, inset left+right 0), not a one-sided card border"
       }
     ]
   }

@@ -1,0 +1,637 @@
+/* Maçlar3.svg's score sheet. Its rows share one grid: the picker's star and the order hang left of
+   the frost rule (--lead), then the slot pill, the map, each team's score pill and the caret. An
+   opened map's two score pills grow down into columns that hold its players' scores. */
+.msheet {
+  --lead: 62px;
+  --score-w: 88px;
+  --sheet-cols: 20px 26px 58px minmax(0, 1fr) var(--score-w) var(--score-w) 28px;
+  --score-cols: 2;
+  display: flex;
+  flex-direction: column;
+  padding-left: var(--lead);
+}
+
+.msheet.is-lobby {
+  --sheet-cols: 20px 26px 58px minmax(0, 1fr) minmax(120px, 210px) 28px;
+  --score-cols: 1;
+}
+
+/* "Skor", the match score in the middle, where it stands at the end; the frost rule under all. */
+.msheet-head {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: end;
+  gap: var(--space-3);
+  padding-bottom: 9px;
+}
+
+.msheet-head::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 3.75px;
+  border-radius: var(--radius-full);
+  background: var(--color-frost);
+}
+
+.msheet-status {
+  grid-column: 3;
+  justify-self: end;
+  margin: 0;
+  padding-bottom: 3px;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  text-align: right;
+}
+
+.msheet-scoreline {
+  display: flex;
+  align-items: flex-end;
+  gap: 7px;
+  margin: 0;
+}
+
+/* Each figure on a pill in its side's colour: the side ahead on a full one, the other's figure
+   standing on a low one, as drawn. */
+.msheet-figure {
+  --pill: var(--color-team-blue);
+  position: relative;
+  isolation: isolate;
+  display: inline-grid;
+  place-items: end center;
+  min-width: 52px;
+  height: 34px;
+  padding: 0 10px;
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  line-height: 0.86;
+  text-shadow: var(--clear-ink-shadow);
+}
+
+.msheet-figure::before {
+  content: "";
+  position: absolute;
+  inset: 52% 0 0;
+  z-index: -1;
+  border-radius: var(--radius-full);
+  background: var(--clear);
+  transition: inset var(--duration-base, 240ms) var(--ease-out);
+}
+
+.msheet-figure.is-ahead::before {
+  inset: 4px 0 0;
+}
+
+.msheet-figure.is-team-red {
+  --pill: var(--color-team-red);
+}
+
+.msheet-figure.is-second {
+  --clear-dir: 280deg;
+  order: 2;
+}
+
+.msheet-vs {
+  order: 1;
+  align-self: center;
+  color: var(--color-text-subtle);
+}
+
+.msheet-vs.is-live {
+  color: var(--color-live);
+}
+
+/* Where the match stands, under the rule while it's played. */
+.msheet-standing {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-md);
+}
+
+.msheet-standing strong {
+  color: var(--color-text);
+}
+
+.msheet-standing.is-team-blue .msheet-standing-team {
+  color: var(--color-team-blue);
+}
+
+.msheet-standing.is-team-red .msheet-standing-team {
+  color: var(--color-team-red);
+}
+
+.msheet-standing.is-over {
+  color: var(--color-warning);
+}
+
+.msheet-empty {
+  padding: var(--space-4) 0 var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-md);
+}
+
+.msheet-empty p {
+  max-width: 62ch;
+  margin: 0 0 var(--space-1);
+}
+
+.msheet-waiting-time {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  color: var(--color-text);
+  font-family: var(--font-name);
+  font-size: var(--text-xl);
+}
+
+.msheet-countdown {
+  color: var(--color-frost);
+  font-family: var(--font-figure);
+  font-size: var(--text-xl);
+  font-weight: 700;
+  word-spacing: 0.15em;
+}
+
+/* The maps. */
+.msheet-list {
+  display: flex;
+  flex-direction: column;
+  margin: 8px 0 0 calc(-1 * var(--lead));
+  padding: 0;
+  list-style: none;
+}
+
+.msheet-map {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--sheet-cols);
+  align-items: center;
+  column-gap: 8px;
+  row-gap: 3px;
+  padding: 4px 0;
+}
+
+/* Maps part on the design's navy line, from the rule's start to its end. */
+.msheet-map + .msheet-map::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  right: 0;
+  left: var(--lead);
+  height: 2px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+}
+
+/* Every cell of a map's first line is pinned to its column, so an opened map's score pills can
+   span down over its players' lines. */
+.msheet-pickmark {
+  display: grid;
+  place-items: center;
+  grid-row: 1;
+  grid-column: 1;
+}
+
+.msheet-order,
+.msheet-place {
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 1;
+  text-align: center;
+}
+
+.msheet-order {
+  grid-row: 1;
+  grid-column: 2;
+  font-style: italic;
+}
+
+.msheet-map.is-manual .msheet-order {
+  display: grid;
+  place-items: center;
+  color: var(--color-text-muted);
+}
+
+.pill.msheet-label {
+  --pill: var(--cat, var(--color-pill));
+  grid-row: 1;
+  grid-column: 3;
+  height: 24px;
+  min-width: 52px;
+  padding: 0 8px;
+  font-family: var(--font-name);
+  font-size: var(--text-lg);
+}
+
+.msheet-map-text {
+  display: flex;
+  flex-direction: column;
+  grid-row: 1;
+  grid-column: 4;
+  min-width: 0;
+}
+
+.msheet-map-title {
+  overflow: hidden;
+  font-family: var(--font-name);
+  font-size: 15px;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.msheet-sub {
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A team's score on a map: the site's see-through pill (--clear, the one mask), its colour the
+   team's own for the map's winner and the team's mixed into navy for the other side, so the lit
+   one stands out by colour, not by a mask of its own. Team 2's runs the other way, as drawn. */
+.msheet-score {
+  --side: var(--color-team-blue);
+  --pill: color-mix(in srgb, var(--side) 38%, var(--color-surface-raised));
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  grid-row: 1;
+  grid-column: 5;
+  height: 24px;
+  border-radius: var(--radius-full);
+  background: var(--clear);
+  color: var(--color-text);
+  text-shadow: var(--clear-ink-shadow);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transition: border-radius var(--duration-fast) var(--ease-out);
+}
+
+.msheet-score.is-team-red {
+  --side: var(--color-team-red);
+}
+
+.msheet-score.is-second {
+  --clear-dir: 280deg;
+  grid-column: 6;
+}
+
+.msheet-score.is-winner {
+  --pill: var(--side);
+  font-weight: 700;
+  text-shadow:
+    0 0 2px rgba(0, 0, 0, 0.55),
+    var(--clear-ink-shadow);
+}
+
+.msheet-map.is-ignored .msheet-score {
+  --pill: var(--color-pill);
+  opacity: 0.6;
+}
+
+/* Opened, the pills grow down into rounded columns over the players. */
+.msheet-map.is-open .msheet-score:not(.is-lead) {
+  grid-row: 1 / span var(--span, 1);
+  align-self: stretch;
+  align-items: flex-start;
+  height: auto;
+  padding-top: 4px;
+  border-radius: 10px;
+}
+
+/* A lobby: the team ahead and its score on one navy pill. */
+.msheet-score.is-lead {
+  --pill: var(--color-surface);
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: 0 12px;
+}
+
+.msheet-score.is-lead.is-none {
+  justify-content: center;
+  color: var(--color-text-muted);
+}
+
+.msheet-lead-name {
+  overflow: hidden;
+  font-family: var(--font-name);
+  text-overflow: ellipsis;
+}
+
+.icon-btn.msheet-toggle {
+  grid-row: 1;
+  grid-column: -2;
+  width: 28px;
+  height: 28px;
+  color: var(--color-frost);
+}
+
+.icon-btn.msheet-toggle svg {
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.icon-btn.msheet-toggle.is-open svg {
+  transform: rotate(180deg);
+}
+
+/* An opened map's players, best first, each score in its team's column. */
+.msheet-player {
+  display: contents;
+}
+
+.msheet-player > * {
+  grid-row: var(--row);
+}
+
+.msheet-place {
+  grid-column: 3;
+}
+
+.msheet-player-name {
+  grid-column: 4;
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--font-name);
+  font-size: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.msheet-player-name.is-team-blue {
+  color: var(--color-team-blue);
+}
+
+.msheet-player-name.is-team-red {
+  color: var(--color-team-red);
+}
+
+.msheet-mods {
+  margin-left: var(--space-2);
+  color: var(--color-text-muted);
+  font-family: var(--font-figure);
+  font-size: var(--text-sm);
+}
+
+.msheet-player-score {
+  position: relative;
+  z-index: 1;
+  grid-column: 5;
+  color: var(--color-text);
+  text-shadow: var(--clear-ink-shadow);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.msheet-player-score.is-second {
+  grid-column: 6;
+}
+
+.msheet-player-score.is-failed {
+  color: var(--color-text-muted);
+  text-decoration: line-through;
+}
+
+/* The map being played, opened: each player with their mods beside the name, as on a played map;
+   a player not in the room fades back. */
+.msheet-away {
+  margin-left: var(--space-2);
+  color: var(--color-text-subtle);
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  font-style: italic;
+}
+
+.msheet-player.is-away .msheet-player-name {
+  opacity: 0.5;
+}
+
+.msheet-player-team {
+  margin-left: var(--space-2);
+  color: var(--color-text-muted);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+}
+
+.msheet-player.is-others {
+  display: block;
+  grid-column: 4 / -1;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+/* A lobby's map, opened: each team, its players and their scores. */
+.msheet-lobby {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  grid-column: 3 / -1;
+  margin: 4px 0 2px;
+  padding: 0;
+  list-style: none;
+}
+
+.msheet-lobby li {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: 8px;
+}
+
+.msheet-lobby-team {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.msheet-lobby-name {
+  font-family: var(--font-name);
+  font-size: 15px;
+}
+
+.msheet-lobby-players {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.msheet-lobby-players .is-failed {
+  text-decoration: line-through;
+}
+
+.msheet-lobby-score {
+  padding-right: 36px;
+  font-size: var(--text-base);
+}
+
+/* The map on in the room, first: the time left in the score columns over a bar that fills. */
+.msheet-map.is-now .msheet-order {
+  color: var(--color-live-ink);
+}
+
+.msheet-now-tag {
+  color: var(--color-live-ink);
+  font-weight: 700;
+}
+
+.msheet-clock {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: var(--space-2);
+  grid-column: 5 / span var(--score-cols);
+  grid-row: 1;
+  min-width: 0;
+}
+
+.msheet-clock-figure {
+  font-size: var(--text-lg);
+}
+
+.msheet-map.is-playing .msheet-clock-figure {
+  color: var(--color-live-ink);
+}
+
+.msheet-clock-caption {
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.msheet-clock-bar {
+  grid-column: 1 / -1;
+  height: 4px;
+  margin-top: 4px;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--color-frost) 16%, transparent);
+}
+
+.msheet-clock-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-live);
+  transform-origin: left center;
+  transition: transform 250ms linear;
+}
+
+.msheet-note {
+  margin: var(--space-3) 0 0;
+  color: var(--color-text-subtle);
+  font-size: var(--text-xs);
+}
+
+/* Narrow: the star and the order come inside the column and the scores take less room. */
+@container mcenter (max-width: 600px) {
+  .msheet {
+    --lead: 0px;
+    --score-w: 76px;
+    --sheet-cols: 16px 18px 50px minmax(0, 1fr) var(--score-w) var(--score-w) 24px;
+  }
+
+  .msheet.is-lobby {
+    --sheet-cols: 16px 18px 50px minmax(0, 1fr) minmax(96px, 150px) 24px;
+  }
+
+  .msheet-map {
+    column-gap: 5px;
+  }
+
+  .msheet-head {
+    grid-template-columns: auto auto;
+    justify-content: space-between;
+  }
+
+  .msheet-status {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: start;
+    text-align: left;
+  }
+
+  .msheet-score,
+  .msheet-player-score {
+    font-size: var(--text-sm);
+  }
+
+  .pill.msheet-label {
+    min-width: 0;
+    padding: 0 6px;
+    font-size: var(--text-md);
+  }
+}
+
+/* A phone: the picker's star gives way to the order in its colour, and a map's name may take two
+   lines, so the two scores still fit beside it. */
+@container mcenter (max-width: 440px) {
+  .msheet {
+    --score-w: 64px;
+    --sheet-cols: 0 18px 44px minmax(0, 1fr) var(--score-w) var(--score-w) 22px;
+  }
+
+  .msheet.is-lobby {
+    --sheet-cols: 0 18px 44px minmax(0, 1fr) minmax(84px, 120px) 22px;
+  }
+
+  .msheet-pickmark {
+    display: none;
+  }
+
+  .msheet-map.is-picked-blue .msheet-order {
+    color: var(--color-team-blue);
+  }
+
+  .msheet-map.is-picked-red .msheet-order {
+    color: var(--color-team-red);
+  }
+
+  .msheet-map-title {
+    display: -webkit-box;
+    font-size: var(--text-sm);
+    line-height: 1.2;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .pill.msheet-label {
+    height: 22px;
+    padding: 0 5px;
+    font-size: var(--text-sm);
+  }
+
+  .msheet-score,
+  .msheet-player-score {
+    font-size: var(--text-xs);
+  }
+
+  .msheet-player-name {
+    font-size: var(--text-sm);
+  }
+
+  .msheet-mods {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .msheet-figure::before,
+  .msheet-clock-bar > span {
+    transition: none;
+  }
+}

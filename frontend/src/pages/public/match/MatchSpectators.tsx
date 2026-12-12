@@ -117,7 +117,6 @@ export function MatchSpectators({ spectators }: { spectators: Spectators }) {
               <span className="num">{guests}</span> giriş yapmamış izleyici
             </p>
           )}
-          <p className="match-spectators-note">osu! ile giriş yapanlar adıyla görünür.</p>
         </div>
       )}
     </>

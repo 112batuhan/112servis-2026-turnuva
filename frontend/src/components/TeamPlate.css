@@ -222,6 +222,13 @@ a.team-plate-player:focus-visible .team-plate-player-name {
   outline-offset: 2px;
 }
 
+/* Live on the match page: a player who isn't in the room fades back. */
+.team-plate-player.is-away .team-plate-avatar,
+.team-plate-player.is-away .team-plate-player-name {
+  opacity: 0.45;
+  filter: grayscale(0.6);
+}
+
 .team-plate-player.is-empty .team-plate-avatar,
 .team-plate-player.is-empty .team-plate-player-name {
   opacity: 0.5;

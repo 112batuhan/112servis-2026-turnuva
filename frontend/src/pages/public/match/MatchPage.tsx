@@ -1,41 +1,34 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
-import { Countdown } from "../../../components/Countdown";
+import type { Player, Team } from "../../../api/types";
 import { DiscordMention } from "../../../components/DiscordMention";
 import { ErrorAlert } from "../../../components/ErrorAlert";
-import { LocalTimeNote } from "../../../components/LocalTimeNote";
-import { LiveMark } from "../../../components/LiveMark";
 import { Icon } from "../../../components/Icon";
+import { LiveMark } from "../../../components/LiveMark";
+import { LocalTimeNote } from "../../../components/LocalTimeNote";
 import { SectionHead } from "../../../components/SectionHead";
-import { TeamPlate } from "../../../components/TeamPlate";
-import { normalizeName, type SlotTeam } from "../../../lib/bancho";
-import { stageLabel } from "../../../lib/bestOf";
+import { TeamPlate, type PlayerState } from "../../../components/TeamPlate";
+import { CockpitTabs, panelProps, TABS, useCockpit } from "../../../components/match/Cockpit";
+import { normalizeName, sameName, type SlotTeam } from "../../../lib/bancho";
 import { bracketMatchPath } from "../../../lib/bracket";
 import { formatMatchTime } from "../../../lib/format";
-import { MapClock } from "../../../components/match/MapClock";
-import { ScoreSheet } from "../../../components/match/ScoreSheet";
-import { poolEntries } from "../../../lib/matchPool";
-import { draftPhase, PoolView, TurnStatus } from "../../../components/match/PoolView";
-import { CockpitTabs, panelProps, TABS, useCockpit } from "../../../components/match/Cockpit";
-import { PlayersView } from "../../../components/match/PlayersView";
-import { staffRole, useRoomStaff } from "../../../lib/roomStaff";
 import { roomLabel, roomTitle } from "../../../lib/liveRoom";
+import { poolEntries } from "../../../lib/matchPool";
+import { useMatchPage, type MatchPageState } from "../../../lib/useMatchPage";
 import { usePageTitle } from "../../../lib/usePageTitle";
 import { MatchChat } from "./MatchChat";
+import { DraftMark, MatchPool } from "./MatchPool";
 import { MatchPickem } from "./MatchPickem";
+import { MatchSheet } from "./MatchSheet";
 import { MatchSpectators } from "./MatchSpectators";
-import { useMatchPage, type MatchPageState } from "../../../lib/useMatchPage";
 import "../../../components/match/Cockpit.css";
-import "../../../components/match/MapClock.css";
-import "../../../components/match/ScoreSheet.css";
-import "../../../components/match/PoolView.css";
-import "../../../components/match/PlayersView.css";
 import "./MatchPage.css";
 
 /**
- * /match/:matchId — a match as its referee runs it, for everyone, live: the pool with the draft,
- * the map on with its clock, the players in their slots with their mods, the score sheet and the
- * room's chat. The referee page's cockpit without anything that runs the room.
+ * /match/:matchId as Maçlar3.svg draws it, live: the pool with each team's bans and the marks of
+ * what was banned and picked, the match in the middle (its time, the two teams' plates, the score
+ * sheet and the pick'em) and the room's chat. On a phone, one column at a time under the cockpit's
+ * tabs, each tab saying where its column stands.
  */
 export function MatchPage() {
   const { matchId = "" } = useParams();
@@ -70,8 +63,7 @@ function MatchView({ matchId }: { matchId: string }) {
   const bracket = match.kind === "bracket";
   const teamName = (id: string | null) =>
     match.teams.find((t) => t.id === id)?.name ?? "Belirlenmedi";
-  // With both teams known, the score sheet names them.
-  const named = page.tally !== null && page.teams.length === 2;
+  const room = match.rooms.length > 0 ? match.rooms[match.rooms.length - 1] : null;
 
   return (
     <div className="page referee-page match-page" ref={pageRef}>
@@ -86,91 +78,58 @@ function MatchView({ matchId }: { matchId: string }) {
               className="match-back"
               aria-label={bracket ? "Braket'e dön" : "Qualifier lobilerine dön"}
             >
-              <Icon name="chevronLeft" size={16} />
-              {bracket ? "Braket" : "Lobi"}
+              <Icon name="chevronLeft" size={18} className="match-back-chevron" />
+              <span className="match-back-pill">{bracket ? "Braket" : "Lobi"}</span>
             </Link>
-            <span className={match.side ? `match-code is-${match.side}` : "match-code is-lobby"}>
+            <span className={`pill match-code is-${match.side ?? "lobby"}`}>
               {roomLabel(match)}
             </span>
-            {bracket ? (
-              <span className={named ? "sr-only" : "match-head-teams"}>
-                {teamName(match.team1_id)} vs {teamName(match.team2_id)}
-              </span>
-            ) : (
-              <span className="match-head-teams">{match.teams.length} takım</span>
-            )}
-          </>
-        }
-        below={
-          <>
-            <p className="referee-meta match-meta">
-              {match.starts_at && (
-                <time className="match-meta-time" dateTime={match.starts_at}>
-                  {formatMatchTime(match.starts_at)}
-                </time>
-              )}
-              {match.stage && (
-                <span className="match-meta-value">
-                  {match.kind === "bracket" ? stageLabel(match.stage) : match.stage.name}
-                </span>
-              )}
-              <span>
-                Hakem{" "}
-                {match.referee ? (
-                  <>
-                    <span className="match-meta-value">{match.referee.username}</span>{" "}
-                    <DiscordMention player={match.referee} fallback="" />
-                  </>
-                ) : (
-                  "henüz yok"
-                )}
-              </span>
-              {bracket && (
-                <span>
-                  Yayıncı{" "}
-                  {match.streamer ? (
-                    <span className="match-meta-value">{match.streamer.username}</span>
-                  ) : (
-                    "henüz yok"
-                  )}
-                </span>
-              )}
-            </p>
-            {match.starts_at && <LocalTimeNote subject="saatler" className="match-time-note" />}
-          </>
-        }
-        aside={
-          <>
-            {match.rooms.length > 0 && (
-              <a
-                className="pill pill-osu num"
-                href={match.rooms[match.rooms.length - 1].url}
-                target="_blank"
-                rel="noreferrer"
-                title="osu!'daki maç odası"
-              >
-                {match.rooms[match.rooms.length - 1].mp_id}
-              </a>
-            )}
-            {page.live ? (
-              <div className="match-onair">
-                <LiveMark large />
-                {page.spectators && <MatchSpectators spectators={page.spectators} />}
-              </div>
-            ) : (
-              match.concluded_at && (
-                <span
-                  className="pill pill-current match-done"
-                  title={match.forfeit_slot ? "Hükmen bitti" : "Bitti"}
-                >
-                  <Icon name="checkBold" size={16} />
-                  {match.forfeit_slot ? "Hükmen bitti" : "Bitti"}
-                </span>
-              )
-            )}
+            <span className="sr-only">
+              {bracket
+                ? `${teamName(match.team1_id)} vs ${teamName(match.team2_id)}`
+                : `${match.teams.length} takım`}
+            </span>
           </>
         }
       />
+
+      {/* Who runs and streams it, its room and where it stands, over the chat as drawn. */}
+      <div className="match-facts">
+        {match.starts_at && <LocalTimeNote subject="saatler" className="match-time-note" />}
+        <div className="match-facts-end">
+          <StaffPill role="referee" name={match.referee?.username ?? null}>
+            {match.referee && <DiscordMention player={match.referee} fallback="" />}
+          </StaffPill>
+          {bracket && <StaffPill role="streamer" name={match.streamer?.username ?? null} />}
+          {room && (
+            <a
+              className="pill pill-osu match-mp num"
+              href={room.url}
+              target="_blank"
+              rel="noreferrer"
+              title="osu!'daki maç odası"
+            >
+              {room.mp_id}
+            </a>
+          )}
+          {page.live ? (
+            <div className="match-onair">
+              <LiveMark large />
+              {page.spectators && <MatchSpectators spectators={page.spectators} />}
+            </div>
+          ) : (
+            match.concluded_at && (
+              <span
+                className="pill pill-current match-done"
+                title={match.forfeit_slot ? "Hükmen bitti" : "Maç bitti"}
+              >
+                <Icon name="checkBold" size={18} />
+                <span className="sr-only">{match.forfeit_slot ? "Hükmen bitti" : "Maç bitti"}</span>
+              </span>
+            )
+          )}
+        </div>
+      </div>
 
       <div className="referee-bar" ref={barRef}>
         <CockpitTabs
@@ -194,21 +153,25 @@ function MatchView({ matchId }: { matchId: string }) {
         <ErrorAlert message={loadError} />
       </div>
 
-      <div className="referee-cockpit" data-tab={tab}>
+      <div className="referee-cockpit match-cockpit" data-tab={tab}>
         {TABS.map(({ id }) => (
           <div key={id} className={`referee-cockpit-${id}`} {...(compact && panelProps(id))}>
             {id === "pool" && (
-              <PoolView
+              <MatchPool
                 room={match}
-                currentEntry={match.concluded_at ? undefined : page.currentEntry}
-                played={page.played}
-                draft={page.draft}
-                phase={
-                  page.live && page.teams.length === 2 ? draftPhase(page.turn, page.standing) : null
-                }
+                currentEntry={page.currentEntry}
+                turn={page.turn}
+                standing={page.standing}
+                live={page.live}
               />
             )}
-            {id === "room" && <MatchColumn page={page} />}
+            {id === "room" && (
+              <section className="mpanel mcenter" aria-label="Maç">
+                <Versus page={page} />
+                <MatchSheet page={page} />
+                <MatchPickem match={match} />
+              </section>
+            )}
             {id === "chat" && (
               <MatchChat
                 rooms={roomChats}
@@ -228,164 +191,120 @@ function MatchView({ matchId }: { matchId: string }) {
   );
 }
 
-/**
- * The middle column, as on the referee page without its controls: the room, the map on with its
- * clock, the players in their slots, then the score over every map played.
- */
-function MatchColumn({ page }: { page: MatchPageState }) {
-  const { match, lobby, roster, findRoster, teams, tally, finished } = page;
-  // Staff in the room are named by their role rather than left as strangers.
-  const staff = useRoomStaff();
-  if (!match) return null;
-  const current = match.rooms.length > 0 ? match.rooms[match.rooms.length - 1] : null;
-
+/** The referee or the streamer on a navy pill led by their role's badge, as the match rows have them. */
+function StaffPill({
+  role,
+  name,
+  children,
+}: {
+  role: "referee" | "streamer";
+  name: string | null;
+  children?: ReactNode;
+}) {
+  const label = role === "referee" ? "Hakem" : "Yayıncı";
   return (
-    <section className="lobby-panel" aria-label="Maç">
-      <header className="lobby-header">
-        <div className="lobby-bar">
-          {current ? (
-            <h2 className="lobby-title">
-              <a
-                href={current.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                title="osu!'da maç sayfası"
-              >
-                #mp_{current.mp_id}
-              </a>
-              {match.rooms.length > 1 && (
-                <span className="lobby-title-count">{match.rooms.length}. oda</span>
-              )}
-            </h2>
-          ) : (
-            <h2 className="lobby-title is-empty">Oda henüz açılmadı</h2>
-          )}
-          {lobby.playing && <span className="badge badge-success">Oynanıyor</span>}
-          {lobby.closed && <span className="badge badge-danger">Kapandı</span>}
-          {current && (
-            <a
-              className="btn btn-secondary btn-sm match-osu-link"
-              href={current.url}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              osu!'da aç
-            </a>
-          )}
-        </div>
-      </header>
-
-      <div className="lobby-body">
-        {/* A finished match's room says nothing more: the score sheet is its record. */}
-        {current ? (
-          !match.concluded_at && (
-            <MapClock
-              lobby={lobby}
-              currentEntry={page.currentEntry}
-              mapStartedAt={page.mapStartedAt}
-              emptyText="Odada henüz map yok. Hakem bir map seçince burada görünür."
-            />
-          )
-        ) : (
-          <Waiting page={page} />
-        )}
-        {match.concluded_at ? (
-          <MatchTeamCards page={page} />
-        ) : (
-          <PlayersView
-            kind={match.kind}
-            teams={match.teams}
-            roster={roster}
-            lobby={lobby}
-            findRoster={findRoster}
-            staffRoleOf={(slot) => staffRole(staff, slot)}
-            banners
-          />
-        )}
-        <ScoreSheet
-          room={match}
-          teams={teams}
-          tally={tally}
-          finished={finished}
-          roster={roster}
-          status={<SheetStatus page={page} />}
-        />
-        <MatchPickem match={match} />
-      </div>
-    </section>
+    <span className={`match-staff${name ? "" : " is-none"}`}>
+      <span className={`match-staff-badge is-${role}`} title={label}>
+        <Icon name={role === "referee" ? "whistle" : "headset"} size={16} />
+      </span>
+      <span className="sr-only">{label}: </span>
+      <span className="match-staff-name">
+        {name ?? (role === "referee" ? "Hakem yok" : "Yayın yok")}
+      </span>
+      {children}
+    </span>
   );
 }
 
 /**
- * A finished match's teams as the teams page shows them: each one's card, ruled in its side's
- * colour (blue then red in a bracket match), since the room's state no longer says anything.
+ * The head of the middle column: when it's played, then the teams on their plates, each side under
+ * a rule in its colour with, at the rule's end, who of it is in the room (or that it won). A
+ * lobby's teams are plates two to a row.
  */
-function MatchTeamCards({ page }: { page: MatchPageState }) {
-  const { match, roster } = page;
+function Versus({ page }: { page: MatchPageState }) {
+  const { match, lobby } = page;
   if (!match) return null;
-  if (match.teams.length === 0) return <p className="muted">Bu maçta takım yok.</p>;
-  const colorOf = (id: string) => roster.find((r) => r.team.id === id)?.color ?? null;
-  return (
-    <section className="team-grid is-ruled match-team-grid" aria-label="Takımlar">
-      {match.teams.map((team) => {
-        const color = colorOf(team.id);
-        return (
-          <div key={team.id} className={`match-team-side${color ? ` is-team-${color}` : ""}`}>
-            <TeamPlate team={team} />
-          </div>
-        );
-      })}
-    </section>
-  );
-}
+  const live = page.live && match.concluded_at === null && match.rooms.length > 0;
+  const slotOf = (p: Player) =>
+    lobby.slots.find((s) => s.userId === p.osu_id || sameName(s.username, p.username));
+  const playerState = live
+    ? (p: Player): PlayerState => ({ away: !slotOf(p), awayLabel: "Odada değil" })
+    : undefined;
+  const inRoom = (team: Team<Player>) => team.players.filter((p) => slotOf(p)).length;
 
-/** Before the room is open: when the match starts, and what will show up here. */
-function Waiting({ page }: { page: MatchPageState }) {
-  const { match } = page;
-  if (!match) return null;
-  if (match.concluded_at) {
+  const time = (
+    <p className="mversus-time">
+      {match.starts_at ? (
+        <time dateTime={match.starts_at}>{formatMatchTime(match.starts_at)}</time>
+      ) : (
+        "Saati henüz belli değil"
+      )}
+    </p>
+  );
+
+  if (match.kind !== "bracket") {
     return (
-      <div className="match-waiting">
-        <p className="match-waiting-title">Maç oda açılmadan sonuçlandı.</p>
-      </div>
+      <header className="mversus is-lobby">
+        {time}
+        {match.teams.length === 0 ? (
+          <p className="mpanel-note">Bu lobide henüz takım yok.</p>
+        ) : (
+          <div className="mversus-lobby">
+            {match.teams.map((team) => (
+              <TeamPlate key={team.id} team={team} playerState={playerState} />
+            ))}
+          </div>
+        )}
+      </header>
     );
   }
-  const future = match.starts_at !== null && new Date(match.starts_at).getTime() > Date.now();
+
+  const winner =
+    match.concluded_at === null
+      ? null
+      : match.forfeit_slot
+        ? match.forfeit_slot === 1
+          ? 2
+          : 1
+        : (match.team1_score ?? 0) > (match.team2_score ?? 0)
+          ? 1
+          : (match.team2_score ?? 0) > (match.team1_score ?? 0)
+            ? 2
+            : null;
+  const sides = [
+    { slot: 1, id: match.team1_id, color: "blue" },
+    { slot: 2, id: match.team2_id, color: "red" },
+  ] as const;
+
   return (
-    <div className="match-waiting">
-      <p className="match-waiting-title">
-        {match.starts_at ? (
-          <>
-            <time dateTime={match.starts_at}>{formatMatchTime(match.starts_at)}</time>
-            {future && (
-              <Countdown to={match.starts_at} suffix="kaldı" className="match-waiting-countdown" />
-            )}
-          </>
-        ) : (
-          "Maçın saati henüz belli değil"
-        )}
-      </p>
-      <p className="match-waiting-text">
-        Hakem odayı açınca oyuncular, oynanan map ve skor burada canlı görünür; sayfayı yenilemen
-        gerekmez.
-      </p>
-    </div>
+    <header className="mversus">
+      {time}
+      <div className="mversus-sides">
+        {sides.map(({ slot, id, color }) => {
+          const team = match.teams.find((t) => t.id === id);
+          let note: ReactNode = null;
+          if (team && live) note = `${inRoom(team)}/${team.players.length} odada`;
+          else if (winner === slot) note = "Kazandı";
+          return (
+            <div
+              key={slot}
+              className={`mversus-side is-team-${color}${winner !== null && winner !== slot ? " is-loser" : ""}`}
+            >
+              <p className="mversus-note">{note}</p>
+              {team ? (
+                <TeamPlate team={team} playerState={playerState} />
+              ) : (
+                <div className="mversus-tbd">Belirlenmedi</div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </header>
   );
 }
 
-/** Under the score sheet's title: whether the score is still moving. */
-function SheetStatus({ page }: { page: MatchPageState }) {
-  const { match, teams, live } = page;
-  if (!match) return null;
-  if (match.forfeit_slot) return <>Hükmen: {teams[match.forfeit_slot - 1]?.name} çekildi</>;
-  if (match.concluded_at) return <>Maç bitti</>;
-  if (live) {
-    return <span title="Odanın botu map bittikçe skoru kaydeder">Map bittikçe güncellenir</span>;
-  }
-  return <>Henüz başlamadı</>;
-}
-
-/** The phone's pool tab: the next ban or pick by the stage's order, its team in their colour. */
+/** The phone's pool tab: the next ban or pick, its team in their colour. */
 function PoolStatus({ page }: { page: MatchPageState }) {
   const { match, teams, turn, live, standing } = page;
   if (!match) return null;
@@ -394,7 +313,12 @@ function PoolStatus({ page }: { page: MatchPageState }) {
     return <span className="num">{maps} map</span>;
   if (standing?.kind === "tiebreaker") return <span>Tiebreaker</span>;
   if (!turn) return <span className="num">{maps} map</span>;
-  return <TurnStatus turn={turn} />;
+  return (
+    <span className="referee-tab-turn">
+      <DraftMark kind={turn.kind} team={turn.team} size={14} />
+      {turn.kind === "ban" ? "Ban" : "Pick"}
+    </span>
+  );
 }
 
 /** The phone's match tab: the score in the sides' colours, lit while a map plays. */
@@ -434,10 +358,7 @@ function RoomStatus({ page }: { page: MatchPageState }) {
   );
 }
 
-/**
- * The phone's chat tab: new lines waiting, or how many there are (the header already says the match
- * is live), or that it's reconnecting.
- */
+/** The phone's chat tab: new lines waiting, how many there are, or that it's reconnecting. */
 function ChatStatus({
   unread,
   live,

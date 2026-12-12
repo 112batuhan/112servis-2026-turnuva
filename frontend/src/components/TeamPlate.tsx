@@ -25,6 +25,14 @@ interface Props {
   children?: ReactNode;
   /** In place of the name pill's text (an editable name on /team). */
   name?: ReactNode;
+  /** A player's state where the plate is shown live (the match page): `away` dims one not in the room. */
+  playerState?: (player: Player) => PlayerState | undefined;
+}
+
+export interface PlayerState {
+  away?: boolean;
+  /** Why they're dimmed, read out and in the tooltip. */
+  awayLabel?: string;
 }
 
 /**
@@ -42,6 +50,7 @@ export function TeamPlate({
   highlight,
   children,
   name,
+  playerState,
 }: Props) {
   const [matchesOpen, setMatchesOpen] = useState(false);
   const overlayRef = useRef<HTMLDivElement>(null);
@@ -83,7 +92,12 @@ export function TeamPlate({
       </span>
       {[left, right].map((p, i) =>
         p ? (
-          <PlayerCorner key={p.id} player={p} side={i === 0 ? "left" : "right"} />
+          <PlayerCorner
+            key={p.id}
+            player={p}
+            side={i === 0 ? "left" : "right"}
+            state={playerState?.(p)}
+          />
         ) : (
           <span key={i} className={`team-plate-player is-${i === 0 ? "left" : "right"} is-empty`}>
             <span className="team-plate-avatar" />
@@ -146,13 +160,22 @@ function QualifierPlace({ place }: { place: QualifierPlace }) {
   );
 }
 
-function PlayerCorner({ player, side }: { player: Player; side: "left" | "right" }) {
+function PlayerCorner({
+  player,
+  side,
+  state,
+}: {
+  player: Player;
+  side: "left" | "right";
+  state?: PlayerState;
+}) {
   return (
     <a
-      className={`team-plate-player is-${side}`}
+      className={`team-plate-player is-${side}${state?.away ? " is-away" : ""}`}
       href={`https://osu.ppy.sh/users/${player.osu_id}`}
       target="_blank"
       rel="noopener noreferrer"
+      title={state?.away ? state.awayLabel : undefined}
     >
       <span className="team-plate-avatar">
         {player.avatar_url && <img src={player.avatar_url} alt="" loading="lazy" />}
@@ -163,6 +186,7 @@ function PlayerCorner({ player, side }: { player: Player; side: "left" | "right"
         {formatBadges(player.badge_count)}
         {player.country_code && player.country_code !== "TR" && ` · ${player.country_code}`}
       </span>
+      {state?.away && state.awayLabel && <span className="sr-only">, {state.awayLabel}</span>}
     </a>
   );
 }

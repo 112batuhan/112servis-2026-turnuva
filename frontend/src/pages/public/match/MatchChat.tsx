@@ -76,8 +76,8 @@ export function MatchChat({
 
   return (
     <section className="chat-panel match-chat" aria-label="Oda sohbeti">
-      <header className="match-chat-head">
-        <h2 className="match-chat-title">Oda sohbeti</h2>
+      <header className="mpanel-head match-chat-head">
+        <h2 className="mpanel-title">Sohbet</h2>
         <label
           className="match-chat-filter"
           title="BanchoBot'un oda kurulum mesajlarını (girişler, slotlar, ayarlar, sayaçlar) ve hakemin !mp komutlarını gizler"

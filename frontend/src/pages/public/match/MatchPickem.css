@@ -1,20 +1,38 @@
-/* The match page's pick'em panel, under the score sheet in the match column: headed like the sheet
-   (a title over a heavy rule), then the ballot or the revealed split. */
+/* The match page's pick'em, under the score sheet in the match column: headed like the sheet (a
+   bold name over a frost rule), then the ballot or the revealed split. It hangs from the same
+   line as the sheet's rule, past the sheet's order column. */
 .match-pickem {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
   flex-shrink: 0;
+  padding-left: var(--sheet-lead, 62px);
 }
 
+@container mcenter (max-width: 600px) {
+  .match-pickem {
+    padding-left: 0;
+  }
+}
+
+/* Headed as Maçlar3 heads the score: the name in bold over a round-ended frost rule. */
 .match-pickem-head {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
   gap: var(--space-2) var(--space-3);
-  padding-bottom: var(--space-2);
-  border-bottom: var(--rule-heavy);
+  padding-bottom: 9px;
+}
+
+.match-pickem-head::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 3.75px;
+  border-radius: var(--radius-full);
+  background: var(--color-frost);
 }
 
 .match-pickem-head-main {
@@ -27,9 +45,9 @@
 .match-pickem-title {
   margin: 0;
   font-family: var(--font-name);
-  font-size: var(--text-xl);
-  font-weight: 400;
-  line-height: 1;
+  font-size: 22.5px;
+  font-style: normal;
+  line-height: 1.1;
 }
 
 .match-pickem-status {
