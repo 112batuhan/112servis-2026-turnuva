@@ -1,5 +1,5 @@
 import { Fragment, type CSSProperties, type ReactNode } from "react";
-import { type BBHeading, type BBNode, safeUrl, textOf } from "../lib/bbcode";
+import { type BBHeading, type BBNode, safeUrl, shownChildren, textOf } from "../lib/bbcode";
 import "./BBCode.css";
 
 interface Props {
@@ -32,6 +32,10 @@ const BLOCKS = new Set([
   "center",
   "box",
   "spoilerbox",
+  "table",
+  "tr",
+  "th",
+  "td",
 ]);
 const isBlock = (node: BBNode | undefined) => node?.type === "tag" && BLOCKS.has(node.name);
 
@@ -186,8 +190,7 @@ function renderTag(node: Extract<BBNode, { type: "tag" }>, ctx: Ctx): ReactNode 
       );
     }
     case "list": {
-      const items = node.children.filter((n) => n.type === "tag" && n.name === "*");
-      const rendered = renderList(items, ctx);
+      const rendered = renderList(shownChildren(node), ctx);
       // On the forum any argument makes the list numbered.
       return node.arg === null ? (
         <ul className="bbcode-list">{rendered}</ul>
@@ -197,6 +200,13 @@ function renderTag(node: Extract<BBNode, { type: "tag" }>, ctx: Ctx): ReactNode 
     }
     case "*":
       return <li>{renderList(trimEdges(node.children), ctx)}</li>;
+    case "table":
+      return renderTable(node, ctx);
+    case "tr":
+    case "th":
+    case "td":
+      // Only ever reached through their table (the parser keeps them inside one).
+      return null;
     case "centre":
     case "center":
       return <div className="bbcode-centre">{renderList(trimEdges(node.children), ctx)}</div>;
@@ -236,4 +246,47 @@ function renderTag(node: Extract<BBNode, { type: "tag" }>, ctx: Ctx): ReactNode 
         </details>
       );
   }
+}
+
+type TagNode = Extract<BBNode, { type: "tag" }>;
+
+/**
+ * A [table]: the rows made only of [th] at its top are its header (their cells head the columns), a
+ * [th] further down heads its row. Rows may have different numbers of cells, as typed. It scrolls
+ * sideways in its own box when it can't fit, rather than widening the page.
+ */
+function renderTable(node: TagNode, ctx: Ctx): ReactNode {
+  const rows = shownChildren(node) as TagNode[];
+  if (!rows.length) return null;
+  const isHeadRow = (row: TagNode) => {
+    const cells = shownChildren(row);
+    return cells.length > 0 && cells.every((c) => c.type === "tag" && c.name === "th");
+  };
+  let headCount = 0;
+  while (headCount < rows.length && isHeadRow(rows[headCount])) headCount++;
+  // Rendered in order, head first, so the headings inside hand out their anchors in order.
+  const renderRow = (row: TagNode, i: number, scope: "col" | "row") => (
+    <tr key={i}>
+      {(shownChildren(row) as TagNode[]).map((cell, j) => {
+        const content = renderList(trimEdges(cell.children), ctx);
+        return cell.name === "th" ? (
+          <th key={j} scope={scope}>
+            {content}
+          </th>
+        ) : (
+          <td key={j}>{content}</td>
+        );
+      })}
+    </tr>
+  );
+  const head = rows.slice(0, headCount).map((row, i) => renderRow(row, i, "col"));
+  const body = rows.slice(headCount).map((row, i) => renderRow(row, i, "row"));
+  return (
+    <div className="bbcode-table-wrap">
+      <table className="bbcode-table">
+        {head.length > 0 && <thead>{head}</thead>}
+        {body.length > 0 && <tbody>{body}</tbody>}
+      </table>
+    </div>
+  );
 }

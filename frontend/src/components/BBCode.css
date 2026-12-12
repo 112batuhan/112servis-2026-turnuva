@@ -135,6 +135,85 @@
   height: 14px;
 }
 
+/* ---- tables ([table], the site's own tag) ----
+   The statistics tables' manner at the rules' reading size: column heads are see-through frost
+   pills over a frost line, rows sit on hairlines, figures line up. The table is only as wide as its
+   content needs (up to the column) and scrolls sideways in its own box past that. */
+.bbcode-table-wrap {
+  max-width: 100%;
+  margin: var(--space-3) 0;
+  overflow-x: auto;
+  scrollbar-color: var(--color-border-strong) transparent;
+  scrollbar-width: thin;
+}
+
+.bbcode-table {
+  min-width: min(100%, 28em);
+  border-collapse: collapse;
+  font-size: 0.9em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.45;
+  /* Words stay whole (the rules' "anywhere" would let a narrow column split them); a table too
+     wide for the column scrolls instead. */
+  overflow-wrap: break-word;
+}
+
+.bbcode-table th,
+.bbcode-table td {
+  padding: var(--space-2) var(--space-4);
+  text-align: left;
+  vertical-align: top;
+}
+
+.bbcode-table thead tr:last-child {
+  border-bottom: 2px solid var(--color-frost);
+}
+
+.bbcode-table thead th {
+  position: relative;
+  z-index: 0;
+  padding-bottom: var(--space-3);
+  color: var(--color-text);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.bbcode-table thead th::before {
+  content: "";
+  position: absolute;
+  inset: 4px 2px 8px;
+  z-index: -1;
+  border-radius: var(--radius-full);
+  --pill: color-mix(in srgb, var(--color-frost) 38%, var(--color-pill));
+  background: var(--clear);
+}
+
+/* With no header row the frost rule still opens the table. */
+.bbcode-table > tbody:first-child {
+  border-top: 2px solid var(--color-frost);
+}
+
+.bbcode-table tbody tr + tr {
+  border-top: var(--rule);
+}
+
+/* A [th] down the table heads its row: bold, in frost. */
+.bbcode-table tbody th {
+  color: var(--color-frost);
+  font-weight: 700;
+}
+
+/* A centred table sits in the middle (flush left again once it has to scroll), its cells still
+   reading from the left. */
+.bbcode-centre .bbcode-table {
+  margin-inline: auto;
+  text-align: left;
+}
+
+.bbcode-table .bbcode-list {
+  margin: 0;
+}
+
 /* ---- boxes ---- */
 .bbcode-notice,
 .bbcode-quote,

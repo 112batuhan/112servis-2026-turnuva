@@ -34,6 +34,11 @@ const TAGS = [
   "box",
   "youtube",
   "profile",
+  // Not on the osu! forum: the site's own, for the rules' tables.
+  "table",
+  "tr",
+  "th",
+  "td",
 ] as const;
 
 export type TagName = (typeof TAGS)[number];
@@ -57,16 +62,25 @@ export function parseBBCode(source: string): BBNode[] {
     if (last?.type === "text") last.text += value;
     else children.push({ type: "text", text: value });
   };
-  /** Closes everything above the innermost open `name`; false when none is open. */
-  const closeTo = (name: TagName | TagName[]) => {
-    const names = Array.isArray(name) ? name : [name];
+  /** Where the innermost open tag of `names` is on the stack, 0 when none is (without looking past a
+      `bound`, so a row or a cell never reaches out of the table it's in). */
+  const innermost = (names: TagName[], bound: TagName[] = []) => {
     for (let i = stack.length - 1; i > 0; i--) {
-      if (names.includes(stack[i].name)) {
-        stack.length = i;
-        return true;
-      }
+      if (names.includes(stack[i].name)) return i;
+      if (bound.includes(stack[i].name)) return 0;
     }
-    return false;
+    return 0;
+  };
+  /** Closes everything above the innermost open `name`; false when none is open. */
+  const closeTo = (name: TagName | TagName[], bound: TagName[] = []) => {
+    const i = innermost(Array.isArray(name) ? name : [name], bound);
+    if (i) stack.length = i;
+    return i > 0;
+  };
+  const open = (name: TagName, arg: string | null = null) => {
+    const node: Extract<BBNode, { type: "tag" }> = { type: "tag", name, arg, children: [] };
+    top().children.push(node);
+    stack.push(node);
   };
 
   let pos = 0;
@@ -90,8 +104,27 @@ export function parseBBCode(source: string): BBNode[] {
           : name === "s" || name === "strike"
             ? ["s", "strike"]
             : [name];
-      if (name === "list") closeTo("*");
-      if (!closeTo(names)) pushText(whole);
+      const ok =
+        name === "td" || name === "th"
+          ? closeTo(["td", "th"], ["table"])
+          : name === "tr"
+            ? closeTo("tr", ["table"])
+            : closeTo(names);
+      if (!ok) pushText(whole);
+      continue;
+    }
+
+    if (name === "tr" || name === "td" || name === "th") {
+      // As in HTML, a row ends at the next row and a cell at the next cell, so their closing tags
+      // may be left out; a cell with no row open starts one. Outside a table they stay as text.
+      const at = innermost(name === "tr" ? ["table"] : ["tr", "table"]);
+      if (!at) {
+        pushText(whole);
+        continue;
+      }
+      stack.length = at + 1;
+      if (name !== "tr" && top().name === "table") open("tr");
+      open(name);
       continue;
     }
 
@@ -138,6 +171,29 @@ export function textOf(nodes: BBNode[]): string {
   return nodes.map((n) => (n.type === "text" ? n.text : textOf(n.children))).join("");
 }
 
+type TagNode = Extract<BBNode, { type: "tag" }>;
+
+const isTagNode =
+  (...names: TagName[]) =>
+  (node: BBNode): node is TagNode =>
+    node.type === "tag" && names.includes(node.name);
+
+/** What a tag shows of its children: a list only its items, a table only its rows, a row only its
+    cells; anything typed between them is left out. The renderer and headingsOf both go by this, so
+    a [heading] left out by one is left out by the other and the anchors stay in step. */
+export function shownChildren(node: TagNode): BBNode[] {
+  switch (node.name) {
+    case "list":
+      return node.children.filter(isTagNode("*"));
+    case "table":
+      return node.children.filter(isTagNode("tr"));
+    case "tr":
+      return node.children.filter(isTagNode("th", "td"));
+    default:
+      return node.children;
+  }
+}
+
 export interface BBHeading {
   id: string;
   title: string;
@@ -154,7 +210,7 @@ export function headingsOf(nodes: BBNode[]): BBHeading[] {
         const title = textOf(node.children).trim();
         out.push({ id: anchorFor(title, seen), title });
       } else {
-        walk(node.children);
+        walk(shownChildren(node));
       }
     }
   };

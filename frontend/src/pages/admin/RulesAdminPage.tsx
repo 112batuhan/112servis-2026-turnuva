@@ -29,6 +29,28 @@ const list =
     after: "\n[/list]",
   });
 
+/** Each selected line becomes a row, its cells split at tabs (a range pasted from a spreadsheet) or
+    at "|", the first line the header; with nothing selected, a header and one row to fill in. */
+const table: Edit = (selected) => {
+  const lines = selected.split("\n").filter((line) => line.trim());
+  const rows = lines.length
+    ? lines.map((line) => line.split(line.includes("\t") ? "\t" : "|").map((c) => c.trim()))
+    : [
+        ["Başlık", "Başlık"],
+        ["", ""],
+      ];
+  return {
+    before: "[table]\n",
+    middle: rows
+      .map((cells, i) => {
+        const tag = i === 0 ? "th" : "td";
+        return `[tr]${cells.map((c) => `[${tag}]${c}[/${tag}]`).join("")}[/tr]`;
+      })
+      .join("\n"),
+    after: "\n[/table]",
+  };
+};
+
 const TOOLS: { label: string; title: string; edit: Edit; shortcut?: string }[] = [
   { label: "Kalın", title: "[b]…[/b] (Ctrl+B)", edit: wrap("[b]", "[/b]"), shortcut: "b" },
   { label: "İtalik", title: "[i]…[/i] (Ctrl+I)", edit: wrap("[i]", "[/i]"), shortcut: "i" },
@@ -40,6 +62,12 @@ const TOOLS: { label: string; title: string; edit: Edit; shortcut?: string }[] =
   },
   { label: "Numaralı liste", title: "[list=1] ve her satır için [*]", edit: list("[list=1]") },
   { label: "Liste", title: "[list] ve her satır için [*]", edit: list("[list]") },
+  {
+    label: "Tablo",
+    title:
+      "[table], her satır için [tr], başlık hücresi [th], hücre [td]. Seçili satırlar (sekme ya da | ile ayrılmış) tabloya dönüşür, ilki başlık olur.",
+    edit: table,
+  },
   { label: "Link", title: "[url=adres]…[/url]", edit: wrap("[url=https://]", "[/url]") },
   { label: "Ortala", title: "[centre]…[/centre]", edit: wrap("[centre]", "[/centre]") },
 ];
@@ -187,7 +215,9 @@ export function RulesAdminPage() {
           <div className="rules-admin-pane">
             <div className="rules-admin-bar">
               <h2 className="rules-admin-preview-title">Önizleme</h2>
-              <span className="rules-admin-hint">osu! forumundaki BBCode etiketleri çalışır.</span>
+              <span className="rules-admin-hint">
+                osu! forumundaki BBCode etiketleri, tablolar için de [table] çalışır.
+              </span>
             </div>
             <div className="rules-admin-preview">
               {draft.trim() ? (
